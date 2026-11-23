@@ -89,8 +89,11 @@ function drawVision(){if(!vbOn)return;const pg=$('visionPg'),y=pg.scrollTop,cs=v
     :!vis.length?`<p class="vb-none">Nothing in ${esc(vbArea)} yet.</p>`:'';
   const ex=cs.some(c=>c.sample)?`<div class="vb-exb"><span><b>Examples to get you started.</b> Tap any card to make it yours.</span><button data-vbclear>Clear examples</button></div>`:'';
   const add=cs.length&&cs.length<VB_MAX?`<button class="vb-c vb-addc" data-vbnew>${PLUS_S}Add a card</button>`:'';
-  $('vbIn').innerHTML=`<div class="set-top ib-top vb-top0"><button class="icon-btn" id="vbBack" aria-label="Back">${BACK_SVG}</button>${yr}${tools}</div>
-    <div class="vb-head"><h1 class="ib-h">Vision</h1></div>
+  /* 0.336: on a computer the title comes first, the board picker sits under it and the buttons share its row */
+  const head=desk?`<div class="set-top ib-top vb-top0"><button class="icon-btn" id="vbBack" aria-label="Back">${BACK_SVG}</button></div>
+    <div class="vb-head vb-head2"><div><h1 class="ib-h">Vision</h1>${yr}</div>${tools}</div>`:`<div class="set-top ib-top vb-top0"><button class="icon-btn" id="vbBack" aria-label="Back">${BACK_SVG}</button>${yr}${tools}</div>
+    <div class="vb-head"><h1 class="ib-h">Vision</h1></div>`;
+  $('vbIn').innerHTML=`${head}
     ${ex}${cs.length?chips:''}${empty}${vis.some(vbPinned)?`<div class="vb-pins" aria-label="Pinned">${vis.filter(vbPinned).map(c=>vbCardHTML(c,vis.indexOf(c)).replace('class="vb-c ','class="vb-c vb-pinned ')).join('')}</div>`:''}${vis.length?`<div class="vb-grid" id="vbGrid">${vis.filter(c=>!vbPinned(c)).map(c=>vbCardHTML(c,vis.indexOf(c))).join('')}${add}</div>`:''}
     ${cs.length>=VB_MAX?`<p class="vb-none">${VB_MAX} cards is the most for one board, so it stays clear. Remove one to add another.</p>`:''}`;
   pg.scrollTop=y;if(vbAddArea){const i=$('vbAreaIn');if(i)i.focus()}}

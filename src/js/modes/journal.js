@@ -88,7 +88,7 @@ function jrSummary(){const n=jrDays(),ms=jrAll().filter(j=>j.mood&&j.d.slice(0,7
   const avg=ms.length?ms.reduce((a,b)=>a+b,0)/ms.length:0,word=avg>=4.5?'great':avg>=3.5?'good':avg>=2.5?'OK':avg?'low':'';
   return `<b>${n}</b> ${n===1?'day':'days'} written${word&&ms.length>=3?` · mostly <b>${word}</b> this month`:' · one line is enough'}`}
 function drawJournal(){if(!jrOn)return;const y=$('journalPg').scrollTop,desk=jrDesk(),k=jrDay||today();
-  const head=`<div class="jr-head"><span class="pg-eye">${new Date().toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'})}</span><h1 class="ib-h wn-h">Journal</h1><div class="pg-sum">${jrSummary()}</div></div>`;
+  const head=`<div class="jr-head"><h1 class="ib-h wn-h">Journal</h1><div class="pg-sum">${new Date().toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'})} · ${jrSummary()}</div></div>`;
   $('jrIn').innerHTML=`<div class="set-top ib-top"><button class="icon-btn" id="jrBack" aria-label="Back">${BACK_SVG}</button></div>${head}
     ${desk?`<div class="jr-gridx"><div class="jr-l">${jrCalHTML()}${jrEnergyHTML()}</div><div class="jr-r">${jrDayHTML(k)}${jrEarlierHTML()}</div></div>`
       :`<div class="jr-col">${jrDayHTML(k)}${k===today()?jrEnergyHTML():''}${jrEarlierHTML()}${jrCalHTML()}</div>`}`;

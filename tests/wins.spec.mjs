@@ -47,7 +47,7 @@ test('Wins is off by default; on, it gathers the week and keeps your own wins (a
   await expect(page.locator('#winsPg')).toHaveClass(/on/);
   // last week, and back (next week is never reachable)
   await page.locator('#winsPg [data-wnw="-1"]').click();
-  await expect(page.locator('#winsPg .pg-eye').first()).toContainText('Last week');
+  await expect(page.locator('#winsPg .wn-head .pg-sum')).toContainText('Last week');
   await page.locator('#winsPg [data-wnw="1"]').click();
   await expect(page.locator('#winsPg [data-wnw="1"]')).toBeDisabled();
   // another tab closes Wins; turning the mode off removes the tab, the data stays

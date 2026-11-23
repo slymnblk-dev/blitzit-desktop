@@ -23,3 +23,49 @@
   #rhIn .hg-card,#rhIn .hg-foot{max-width:none}               /* Habits week grid lines up with the title */
   .inbox-pg .pl-empty{background:none!important;box-shadow:none!important;border:0!important;padding:0!important} /* Goals: one card, not a card in a frame */
 }
+
+/* ---------- 0.336 Desktop polish round 2 (computer only) ---------- */
+@media (min-width:1100px){
+  /* ⑥ Vision: title first, board picker under it, buttons on the title row */
+  #vbIn .vb-top0{display:none}
+  #vbIn .vb-head2{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;margin:30px 0 18px}
+  #vbIn .vb-head2 .ib-h{margin:0}
+  #vbIn .vb-head2 .vb-yb{height:auto;padding:0;margin-top:8px;background:none;color:var(--muted);font-weight:600;font-size:15px}
+  #vbIn .vb-head2 .vb-yb:hover{color:var(--text)}
+  #vbIn .vb-head2 .vb-ym{left:0;right:auto}
+  #vbIn .vb-head2 .vb-tools{margin-left:0;flex-wrap:nowrap}
+  #vbIn .vb-add{background:var(--text)!important;color:var(--bg)!important;box-shadow:none!important}
+  /* ⑦ use the width */
+  #winsPg .wn-grid:has(>.wn-r:empty){grid-template-columns:minmax(0,1fr)}
+  #routinesPg .rt-grid.rt-one,#routinesPg .rt-one .rt-l{max-width:none;width:100%;display:block}
+  #routinesPg .rt-empty .rt-tpls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+  #routinesPg .rt-empty .rt-tpl{flex-direction:column;align-items:flex-start;justify-content:space-between;gap:14px;min-height:132px;padding:18px}
+  #funnelPg .ib-in{max-width:980px!important;margin-left:auto;margin-right:auto;padding-left:40px;padding-right:40px}
+  #funnelPg .fn-setup{max-width:none}
+  #funnelPg .fn-tpls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+  #funnelPg .fn-tpl{min-height:92px;justify-content:center}
+  /* ⑧ Inbox: two calm cards of equal width */
+  #inboxPg .ib2{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+  #inboxPg .ib2-half{background:var(--surface);border-radius:24px;padding:22px}
+  #inboxPg .ib2-add{background:var(--bg);border-radius:14px;padding-left:12px}
+  /* ⑨ Settings + profile open as a centred window, sections in two columns */
+  .settings{left:50%;top:50%;right:auto;bottom:auto;width:880px;max-width:calc(100vw - 80px);height:auto;max-height:calc(100vh - 80px);border-radius:28px;
+    box-shadow:0 30px 80px rgba(0,0,0,.35);transform:translate(-50%,-48%) scale(.98);opacity:0;transition:transform .3s cubic-bezier(.2,.8,.2,1),opacity .2s,visibility 0s .3s}
+  .settings.on{transform:translate(-50%,-50%);opacity:1;transition:transform .3s cubic-bezier(.2,.8,.2,1),opacity .2s}
+  .set-in{padding:12px 36px 36px;max-width:600px}
+  .set-in:has(>.cats){max-width:none}                  /* the main list uses the whole window; sub-pages stay a calm reading width */
+  .set-in .cats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;background:none;box-shadow:none}
+  .set-in .cats>.cat{background:var(--surface);border-radius:18px;border:0;box-shadow:none}
+  .set-in .cats>.cat::before,.set-in .cats>.cat::after{display:none}
+  /* ⑩ Task details: the notes box fills the panel (not in the wide view, which has its own layout) */
+  .dsheet:not(.wide) #dScroll{display:flex;flex-direction:column}
+  .dsheet:not(.wide) #dNotes.d-notes{flex:1 0 auto;min-height:260px;margin-top:12px!important;padding:16px 18px!important;border-top:0!important;border-radius:18px!important;background:var(--surface2)!important}
+  .dsheet:not(.wide) .sub-add{min-height:48px;margin-top:14px;padding:0 14px;border-radius:14px;background:var(--surface2)}
+  /* ⑪ Focus (Classic): centred title and timer */
+  .focus:not(.tide) .f-main{align-items:center;text-align:center}
+  .focus:not(.tide) :is(.f-up,.f-title,.f-time,.f-next){text-align:center;margin-left:auto;margin-right:auto}
+  .focus:not(.tide) .f-steps{display:flex;flex-direction:column;align-items:center}
+  .focus:not(.tide) .fs-list{text-align:left;width:100%;max-width:520px}
+  .focus:not(.tide) .f-cap{justify-content:center;gap:14px}
+  .focus:not(.tide) .fs-add{margin-left:auto;margin-right:auto;align-self:center}
+}

@@ -123,7 +123,7 @@ function fnAskHTML(m){const i=m.steps.findIndex(s=>s.list===fnAsk);if(i<1)return
   return `<div class="fn-ask" role="dialog" aria-label="${fnEsc(l.name)} is locked"><span class="fn-ai">${FN_LOCK}</span><b>${esc(l.name)} opens after ${esc(p.name)}</b>
     <small>${ps.goal?`${left} more in ${esc(p.name)} to go.`:`Finish something in ${esc(p.name)} first.`}</small>
     <button class="fn-main" data-fngoto="${p.id}">Go to ${esc(p.name)}</button><button class="fn-anyway" data-fnany="${l.id}">Open anyway</button></div>`}
-function fnSetupHTML(){return `<div class="fn-setup"><span class="pg-eye">Set up your funnel</span><h2 class="fn-sh">Pick a starting shape</h2>
+function fnSetupHTML(){return `<div class="fn-setup"><h2 class="fn-sh">Pick a starting shape</h2>
   <p class="fn-sp">Each step becomes a list in a new space, so its tasks work like any other task. You can rename, add or remove steps any time.</p>
   <div class="fn-tpls">${FN_TPL.map((tp,i)=>`<button class="fn-tpl" data-fntpl="${i}"><b>${tp.e?tp.e+' ':''}${esc(tp.name)}</b><small>${tp.steps.map(s=>esc(s[0])).join(' → ')}</small></button>`).join('')}</div></div>`}
 function fnEditHTML(){const steps=fnSteps();
@@ -144,8 +144,8 @@ function fnEditHTML(){const steps=fnSteps();
     <button class="fn-main fn-edone" data-fnedit>Done</button></div>`}
 function drawFunnel(){if(!fnOn)return;const pg=$('funnelPg'),y=pg.scrollTop,sp=fnSpace();
   const top=`<div class="set-top ib-top"><button class="icon-btn" id="fnBack" aria-label="Back">${BACK_SVG}</button></div>`;
-  if(!fnReady()){$('fnIn').innerHTML=`${top}<div class="fn-head"><div><span class="pg-eye">${new Date().toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long'})}</span><h1 class="ib-h wn-h">Funnel</h1></div></div>${fnSetupHTML()}`;return}
-  if(fnEdit){$('fnIn').innerHTML=`${top}<div class="fn-head"><div><span class="pg-eye">${esc(sp.name)}</span><h1 class="ib-h wn-h">Edit steps</h1></div></div>${fnEditHTML()}`;pg.scrollTop=y;return}
+  if(!fnReady()){$('fnIn').innerHTML=`${top}<div class="fn-head"><div><h1 class="ib-h wn-h">Funnel</h1><div class="pg-sum">${new Date().toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long'})}</div></div></div>${fnSetupHTML()}`;return}
+  if(fnEdit){$('fnIn').innerHTML=`${top}<div class="fn-head"><div><h1 class="ib-h wn-h">Edit steps</h1><div class="pg-sum">${esc(sp.name)}</div></div></div>${fnEditHTML()}`;pg.scrollTop=y;return}
   const m=fnModel(),left=fnLeftToday(),past=fnPast(),done=m.stats.reduce((n,s)=>n+s.c,0);
   const sum=past?`${done} finished that day · looking back`:left?`${left} to do today`:'All done for today';
   const pill=(on,attr,ic,lbl)=>on?`<button class="icon-btn fn-pill" ${attr} aria-label="${lbl}" title="${lbl}">${ic}</button>`:'';

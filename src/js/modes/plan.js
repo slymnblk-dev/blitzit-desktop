@@ -85,7 +85,7 @@ function drawPlan(){if(!pnOn)return;const y=$('planPg').scrollTop,desk=pnDesk();
   const acts=`<div class="pn-acts">${on.some(t=>t.stage!=='done')?`<button class="pn-clear" data-pnclear>Clear</button>`:''}${tp.length?`<button class="pn-auto" data-pnauto>Auto-plan</button>`:''}</div>`;
   const busyBtn=`<button class="wn-add pn-addb" data-pnbnew><span class="wn-pl">${PLUS_S}</span>Busy time</button>`;
   $('pnIn').innerHTML=`<div class="set-top ib-top"><button class="icon-btn" id="pnBack" aria-label="Back">${BACK_SVG}</button>${desk?'':acts}</div>
-    <div class="pn-head"><div><span class="pg-eye">${dayD.toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'})}</span><h1 class="ib-h wn-h">Plan</h1><div class="pg-sum">${sum}</div></div>${desk?`<div class="pn-hr2">${sw}${acts}</div>`:''}</div>${desk?'':sw}
+    <div class="pn-head"><div><h1 class="ib-h wn-h">Plan</h1><div class="pg-sum">${dayD.toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'})} · ${sum}</div></div>${desk?`<div class="pn-hr2">${sw}${acts}</div>`:''}</div>${desk?'':sw}
     ${desk?`<div class="pn-grid"><div class="pn-l">
         <span class="pg-eye pn-lbl">To place · ${tp.length}</span><div class="pn-list">${tp.length?tp.map(pnChip).join(''):`<p class="pn-empty">Everything for ${pnWord()} is on the plan.</p>`}</div>
         ${on.length?`<span class="pg-eye pn-lbl">Placed · ${on.length}</span><div class="pn-list pn-placed">${on.map(t=>`<button class="pn-chip${t.stage==='done'?' done':''}" data-pnt="${t.id}"><i></i><span>${esc(t.title)}</span><em>${pnHM(t.pl.s)}</em></button>`).join('')}</div>`:''}

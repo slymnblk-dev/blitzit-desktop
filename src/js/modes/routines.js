@@ -89,7 +89,7 @@ function drawRoutines(){if(!rtOn)return;const y=$('routinesPg').scrollTop,rs=rtA
   const sum=!rs.length?'Small rituals that run themselves':nx?`<b>${esc(nx.name)}</b> is up next · <b>${fmt(rtMins(nx))}</b>`:left?'':'All done for today';
   const editing=!desk&&rtEdit&&rtById(rtSel);
   $('rtIn').innerHTML=`<div class="set-top ib-top${editing?' rt-top-on':''}"><button class="icon-btn" id="rtBack" aria-label="Back">${BACK_SVG}</button></div>
-    ${editing?rtEditorHTML(rtById(rtSel)):`<div class="rt-head"><span class="pg-eye">${new Date().toLocaleDateString(undefined,{weekday:'long'})} · ${rtNowHM()}</span><h1 class="ib-h wn-h">Routines</h1><div class="pg-sum">${sum}</div></div>
+    ${editing?rtEditorHTML(rtById(rtSel)):`<div class="rt-head"><h1 class="ib-h wn-h">Routines</h1><div class="pg-sum">${new Date().toLocaleDateString(undefined,{weekday:'long'})} · ${rtNowHM()} · ${sum}</div></div>
     <div class="rt-grid${rs.length?'':' rt-one'}"><div class="rt-l">${rtListHTML()}</div>${desk&&rs.length?`<div class="rt-r">${rtEditorHTML(rtById(rtSel))}</div>`:''}</div>`}`;
   $('routinesPg').scrollTop=y}
 function openRoutines(){if(!routinesOn())return;

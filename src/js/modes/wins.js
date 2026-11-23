@@ -65,7 +65,7 @@ function drawWins(){if(!wnOn)return;const y=$('winsPg').scrollTop;
   const sum=n?`<b>${n}</b> ${n===1?'win':'wins'}${wnWeek===0?' so far':''}${best?` · best day <b>${best}</b>`:''}`:wnWeek===0?'Nothing in the jar yet this week':'A quiet week';
   const nav=`<div class="hp-nav"><button class="pm-btn" data-wnw="-1" aria-label="Previous week">${ARR_L}</button><button class="pm-btn" data-wnw="1" aria-label="Next week" ${wnWeek>=0?'disabled':''}>${ARR_R}</button></div>`;
   $('wnIn').innerHTML=`<div class="set-top ib-top"><button class="icon-btn" id="wnBack" aria-label="Back">${BACK_SVG}</button></div>
-    <div class="wn-head"><div><span class="pg-eye">${wnWeekLbl(wnWeek)} · ${wnRange(days)}</span><h1 class="ib-h wn-h">Wins</h1><div class="pg-sum">${sum}</div></div>
+    <div class="wn-head"><div><h1 class="ib-h wn-h">Wins</h1><div class="pg-sum">${wnWeekLbl(wnWeek)} · ${wnRange(days)} · ${sum}</div></div>
       <div class="wn-acts">${nav}${n?`<button class="wn-reelb" data-wnreel>Week reel</button>`:''}</div></div>
     <div class="wn-grid"><div class="wn-l">
       <div class="wn-jar"><div class="wn-jt"><div><span class="pg-eye wn-je">The jar</span><b class="wn-n">${n}</b></div>
