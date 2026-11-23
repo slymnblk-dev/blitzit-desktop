@@ -8,6 +8,7 @@ const sbKey=lab=>(lab.textContent||'').trim().toLowerCase();
 function sbWrap(){
   const sl=$('sLists');if(!sl)return;
   [...sl.querySelectorAll(':scope>.s-lbl2')].forEach(lab=>{
+    if(lab.classList.contains('sb-lbl'))return; /* already wrapped */
     const items=[];let n=lab.nextElementSibling;while(n&&!n.classList.contains('s-lbl2')){items.push(n);n=n.nextElementSibling}
     if(!items.length)return;
     const k=sbKey(lab),shut=!!sbFold[k],cnt=items.filter(x=>x.matches('.s-list:not(#sNewSp)')).length,here=items.some(x=>x.classList.contains('on')||!!x.querySelector('.on'));
@@ -24,3 +25,5 @@ function sbToggle(lab){const k=lab.dataset.sbk,box=lab.nextElementSibling;if(!k|
 document.addEventListener('click',e=>{const l=e.target.closest('#sLists .sb-lbl');if(!l)return;e.preventDefault();e.stopPropagation();sbToggle(l)},true);
 document.addEventListener('keydown',e=>{const l=e.target.closest&&e.target.closest('#sLists .sb-lbl');if(l&&(e.key==='Enter'||e.key===' ')){e.preventDefault();sbToggle(l)}});
 onRender('sidebar-fold',function(){sbWrap()});
+/* 0.335: pages (Habits, Goals…) redraw the sidebar through renderDesk alone, so fold there too */
+const _sbDesk=hkBelow('renderDesk','sidebar-fold',renderDesk__core);hkLayer('renderDesk','sidebar-fold',function(){_sbDesk.apply(this,arguments);try{sbWrap()}catch(err){console.error(err)}});

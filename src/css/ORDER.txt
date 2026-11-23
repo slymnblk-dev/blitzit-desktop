@@ -41,3 +41,4 @@ modes/vision.css
 modes/funnel.css
 theme/polish.css
 theme/qa-fixes.css
+shell/page-shell.css

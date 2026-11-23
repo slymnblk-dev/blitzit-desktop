@@ -2,7 +2,7 @@
 import { test, expect } from '@playwright/test';
 import { openApp, noErrors } from './helpers.mjs';
 
-const LAYERED = { render: 27, renderDesk: 10, applySettings: 11, setStage: 4, tbGo: 10, tabNow: 7, tabsList: 8, rhythmSide: 9, modesPage: 8, ciCard: 3 };   // +1 each from Funnel (0.329); ciCard layered in 0.331
+const LAYERED = { render: 27, renderDesk: 11, applySettings: 11, setStage: 4, tbGo: 10, tabNow: 7, tabsList: 8, rhythmSide: 9, modesPage: 8, ciCard: 3 };   // +1 each from Funnel (0.329); ciCard layered in 0.331; renderDesk +1 sidebar-fold (0.335)
 
 test('every layered function runs through its named layers, nobody replaced it', async ({ page }) => {
   const errors = await openApp(page);

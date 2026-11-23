@@ -1,0 +1,25 @@
+/* ---------- 0.335 Desktop polish ----------
+   ② Sidebar: modes sit under spaces and use quieter, shorter rows.
+   ③ One page shell for the list-style mode pages: same width, same title size, one calm empty state.
+   ④ Space board: the Win-the-day button is a calm white (dark in light mode) button; the sun keeps the colour. */
+@media (min-width:1100px){
+  /* ② */
+  #sLists .sb-sec[data-sb="modes"] .s-list{min-height:32px;height:32px}
+  #sLists .sb-sec[data-sb="modes"] .s-list .s-name{color:color-mix(in srgb,var(--text) 78%,transparent)}
+  #sLists .sb-sec[data-sb="modes"] .s-list.on .s-name{color:var(--text)}
+  /* ③ width + title (wide visual pages keep their own width: Vision, Funnel, goal detail) */
+  :is(#inboxPg,#rhythmPg,#goalsPg,#metricsPg,#winsPg,#routinesPg,#planPg,#journalPg) .ib-in{max-width:980px!important;margin-left:auto;margin-right:auto;padding-left:40px;padding-right:40px}
+  :is(#inboxPg,#rhythmPg,#goalsPg,#metricsPg,#winsPg,#routinesPg,#planPg,#journalPg) :is(.ib-h,.hp-h,.hb-h,.mt2-h,.wn-h){font-size:44px!important;font-weight:800!important;letter-spacing:-.045em!important;line-height:1.05!important}
+  /* ③ one calm empty state */
+  .inbox-pg :is(.rh-empty,.mt-empty .dh-empty,.mt2-empty){background:var(--surface)!important;border:0!important;border-radius:24px!important;box-shadow:none!important;padding:34px 30px!important;margin-top:20px!important;max-width:none!important;width:auto!important}
+  .inbox-pg :is(.rh-empty,.mt-empty .dh-empty,.mt2-empty) .primary{background:var(--text)!important;color:var(--bg)!important;box-shadow:none!important}
+  .inbox-pg :is(.mt-empty,.pl-empty){max-width:none;width:100%}
+  /* ④ */
+  .col-go{background:var(--text)!important;color:var(--bg)!important;box-shadow:none!important}
+  .col-go svg,.col-go .sun-ic{color:var(--today)!important;stroke:var(--today)!important}
+}
+@media (min-width:1100px){#rhIn .hp-head{max-width:none}}
+@media (min-width:1100px){
+  #rhIn .hg-card,#rhIn .hg-foot{max-width:none}               /* Habits week grid lines up with the title */
+  .inbox-pg .pl-empty{background:none!important;box-shadow:none!important;border:0!important;padding:0!important} /* Goals: one card, not a card in a frame */
+}
