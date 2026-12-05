@@ -1,4 +1,4 @@
-// Usage: (node tests/server.mjs &) then PW_CHROMIUM=<chrome> node tools/qa-crawl.mjs <outdir> [combos e.g. m-classic-dark,d-flow-light] [demo|long|empty]; read <outdir>/summary.txt. Devices: m 390, s 360, d 1400, n 1100, t 820 tablet, l landscape. CONTRAST=1 adds a contrast scan (see tools/flow-audit.mjs).
+// Usage: (node tests/server.mjs &) then PW_CHROMIUM=<chrome> node tools/qa-crawl.mjs <outdir> [combos e.g. m-classic-dark,d-flow-light] [demo|long|empty|rich]; read <outdir>/summary.txt (rich = lived-in account: habit streaks, journal, wins, KPIs/OKRs, energy). Devices: m 390, s 360, d 1400, n 1100, t 820 tablet, l landscape. CONTRAST=1 adds a contrast scan (see tools/flow-audit.mjs).
 // QA crawler: opens every page in phone/computer x Classic/Flow x light/dark and checks the page in front for
 // errors, content spilling off-screen, buttons covered by something else, small tap targets (phone), clipped text.
 // node crawl.mjs <outdir> [onlyCombo]   (needs tests/server.mjs on :4173)
@@ -96,6 +96,18 @@ for (const [dev, w, h] of DEV) for (const ui of ['classic', 'flow']) for (const 
       S.tasks.slice(0, 8).forEach((t, i) => { t.title = i % 2 ? L : 'Antidisestablishmentarianismverylongwordwithoutanyspaces' + i; t.subs = [{ id: 1, t: L, done: false }] });
       (S.goals || []).forEach(g => g.name = 'Become fluent in Japanese and pass the JLPT N2 exam in December');
       (S.habits || []).forEach(h => h.name = 'Meditate for twenty minutes before breakfast every single day');
+    }
+    if (D === 'rich') { // a lived-in account: habits with streaks, journal days, wins, KPIs and OKRs, energy check-ins
+      const day = n => { const d = new Date(); d.setDate(d.getDate() - n); return d }, done = k => { const o = {}; for (let i = 0; i < 40; i++) if ((i * 7) % k) o[dkey(day(i))] = 1; return o };
+      S.habits = [{ id: 'h1', name: 'Drink water', e: '', space: null, days: [0, 1, 2, 3, 4, 5, 6], done: done(9), created: Date.now() - 60 * 864e5 }, { id: 'h2', name: 'Read 10 pages', e: '', space: null, days: [0, 1, 2, 3, 4, 5, 6], done: done(4), created: Date.now() - 60 * 864e5 }, { id: 'h3', name: 'Walk 30 minutes', e: '', space: null, days: [1, 2, 3, 4, 5], done: done(3), created: Date.now() - 60 * 864e5 }];
+      const moods = [5, 4, 4, 3, 2, 4, 5, 3, 4, 4], lines = ['Shipped the draft.', 'Ran 5 km.', 'Too many meetings.', 'Quiet day, read a lot.', 'Call with mum.'];
+      S.journal = []; for (let i = 0; i < 18; i++) { const d = day(i), at = h => { const x = new Date(d); x.setHours(h, 0, 0, 0); return x.getTime() }; if (i % 5 === 3) continue; S.journal.push({ id: 900 + i, d: dkey(d), am: i ? 'Finish the proposal' : 'Send the Q1 proposal before lunch', pm: i ? lines[i % 5] : '', mood: i ? moods[i % 10] : undefined, en: i < 12 ? [{ at: at(9), v: 3 }, { at: at(10), v: 3 }, { at: at(14), v: 1 }, { at: at(17), v: 2 }] : [] }) }
+      S.wins = [{ id: 801, t: 'Called grandma', at: Date.now() - 864e5, kind: 'mine' }, { id: 802, t: '6 tasks done', at: Date.now() - 2 * 864e5, kind: 'day' }];
+      S.tasks.filter(t => t.stage === 'today' && !t.inbox).slice(0, 3).forEach((t, i) => { t.stage = 'done'; t.doneAt = Date.now() - i * 864e5 });
+      const sp = S.spaces[0].id, now = Date.now();
+      S.kpis = [{ id: 1, space: sp, name: 'Sales calls', target: 20, unit: '', period: 'week', better: 'up', src: 'both', kind: 'sum', created: now, log: [{ id: 2, at: now, v: 6 }, { id: 3, at: now - 864e5, v: 5 }] }];
+      S.okrs = [{ id: 3, space: sp, name: 'Grow revenue 20%', start: dkey(), end: mxQuarterEnd(), created: now, krs: [{ id: 4, name: 'New clients', from: 0, target: 10, unit: '', log: [{ id: 7, at: now, v: 4 }] }] }];
+      S.cfg.jEnergy = true;
     }
     if (D === 'empty') { S.tasks = []; S.goals = []; S.habits = []; S.routines = []; S.journal = []; S.wins = []; S.kpis = []; S.okrs = []; S.vision = []; S.blocks = []; S.demoOn = false; S.cfg.vSeeded = true }
     save(); applySettings(); goHome();
