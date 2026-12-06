@@ -128,6 +128,8 @@ test('task card: pick the space first, then its lists; "No space" holds lists wi
   await page.setViewportSize({ width: 390, height: 844 });
   const errors = await openApp(page);
   await page.evaluate(() => { S.lists.push({ id: 'lgro', name: 'Groceries', c: '#F5A35A', space: '', loose: true }); save(); goHome(); document.getElementById('addBtn').click(); });
+  await expect(page.locator('#addSpaceWrap')).toBeHidden();                 // phones: one Where pill (0.337)…
+  await page.locator('#adWhere').click();                                     // …that opens the pickers
   await expect(page.locator('#addSpaceWrap')).toBeVisible();
   await expect(page.locator('#addListWrap')).toBeVisible();                 // always shown, even with one list
   expect((await page.locator('#optSpace .opt').allInnerTexts())[0]).toBe('No space');

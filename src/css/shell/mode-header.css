@@ -1,0 +1,30 @@
+/* ---------- One header for every mode (0.337, shell/mode-header.js) ----------
+   Title + summary on the left; period switch and one coral main button on the right. Phones: the right side wraps below. */
+.inbox-pg .mh{display:flex;flex-direction:row;align-items:flex-end;justify-content:space-between;gap:14px 20px;flex-wrap:wrap;max-width:none}
+.inbox-pg .mh-t{min-width:0;display:flex;flex-direction:column;gap:8px}
+.inbox-pg .mh-h{margin:0}
+.inbox-pg .mh-sum{margin:0}
+.inbox-pg .mh-sum b{color:var(--text);font-weight:600}
+.inbox-pg .mh-r{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0}
+/* the period switch: ‹ This week › */
+.inbox-pg .mh-per{display:flex;align-items:center;gap:2px;height:44px;padding:0 4px;border-radius:999px;background:var(--surface);box-sizing:border-box}
+.inbox-pg .mh-pb{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;color:var(--text);background:none}
+.inbox-pg .mh-pb svg{width:16px;height:16px}
+.inbox-pg .mh-pb:disabled{color:var(--muted);opacity:.4;cursor:default}
+@media (hover:hover){.inbox-pg .mh-pb:not(:disabled):hover{background:var(--surface2)}}
+.inbox-pg .mh-pl{font-size:14px;font-weight:600;padding:0 6px;white-space:nowrap}
+/* the one main button */
+.inbox-pg .mh .mh-go{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:44px;padding:0 18px;border-radius:999px;background:var(--today)!important;color:#fff!important;font-size:15px;font-weight:800;white-space:nowrap;box-shadow:none!important;border:0}
+.inbox-pg .mh .mh-go svg{width:16px;height:16px}
+:root[data-ui="flow"] .inbox-pg .mh .mh-go{color:var(--fl-ink,#fff)!important}
+/* quiet extras next to it (Clear, Morning look…) */
+.inbox-pg .mh .mh-x{height:44px;padding:0 16px;border-radius:999px;background:var(--surface);color:var(--text);font-size:15px;font-weight:600;white-space:nowrap}
+@media (max-width:1099px){
+  .inbox-pg .mh{flex-direction:column;align-items:stretch;gap:14px}
+  .inbox-pg .mh-r{justify-content:space-between}
+  .inbox-pg .mh-r:not(:has(.mh-per)){justify-content:flex-start}
+  .inbox-pg .mh .mh-go,.inbox-pg .mh .mh-x,.inbox-pg .mh-per{height:40px}
+  .inbox-pg .mh-pb{width:32px;height:32px}
+}
+/* Habits on phones: its buttons sit under the title like every other mode (they used to float in the top bar) */
+@media (max-width:1099px){.inbox-pg .hp-acts.mh-r{position:static;z-index:auto}}

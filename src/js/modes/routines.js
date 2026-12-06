@@ -50,10 +50,25 @@ document.addEventListener('click',e=>{const s=e.target.closest('[data-rthstart]'
 /* ---------- the page ---------- */
 document.body.insertAdjacentHTML('beforeend','<div class="inbox-pg rh-pg rt-pg" id="routinesPg" role="region" aria-label="Routines"><div class="ib-in" id="rtIn"></div></div>');
 const rtDesk=()=>matchMedia('(min-width:1100px)').matches;
+const RT_ICO='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M5 17a7 7 0 0 1 14 0"/><path d="M3 17h18M12 5v3M6.3 8.3l2 2M17.7 8.3l-2 2"/></svg>';
+/* the next time a routine comes round, when nothing more is due today (0.337): {r, d: days from now} */
+function rtUpcoming(){const rs=rtAll().filter(r=>r.steps.length&&r.days.length);if(!rs.length)return null;const x=new Date();
+  for(let i=1;i<=7;i++){x.setDate(x.getDate()+1);const due=rs.filter(r=>r.days.includes(x.getDay())).sort((a,b)=>(a.at||'99')<(b.at||'99')?-1:1);if(due.length)return {r:due[0],d:i,day:new Date(x)}}return null}
+function rtCalm(rs){const any=rs.some(r=>rtDue(r)),up=rtUpcoming();
+  const eye=any?'All done for today':'Nothing due today';
+  if(!up)return `<div class="rt-calm"><b>${eye}</b><small>${any?'Every routine for today is finished. Nice.':'Your routines rest today.'}</small></div>`;
+  const r=up.r,when=up.d===1?'tomorrow':up.day.toLocaleDateString(undefined,{weekday:'long'}),st=rtStreak(r);
+  return `<div class="rt-calm rt-calm2" data-rtopen="${r.id}"><span class="pg-eye">${eye}</span><b>Next: ${r.e?esc(r.e)+' ':''}${esc(r.name)}, ${when}${r.at?' at '+esc(r.at):''}</b>
+    <small>${any?'Every routine for today is finished. Nice. ':''}${r.steps.length} ${r.steps.length===1?'step':'steps'} · ${fmt(rtMins(r))}${st>1?` · ${st}-day streak, rest days don’t break it`:''}</small>
+    <button class="rt-anyway" data-rtstart="${r.id}">Start anyway</button></div>`}
+/* first few steps as chips under a routine, so you see what's in it */
+function rtStepChips(r){if(!r.steps.length)return '';const n=3,more=r.steps.length-n;
+  return `<div class="rt-sc">${r.steps.slice(0,n).map(x=>`<span>${esc(x.t)}${x.m?` · ${fmt(x.m)}`:''}</span>`).join('')}${more>0?`<span>+${more}</span>`:''}</div>`}
 function rtCard(r,next){const done=rtDone(r);
   return `<div class="rt-card${rtSel===r.id&&rtDesk()?' sel':''}${done?' done':''}" data-rtopen="${r.id}">
-    <button class="rt-ct" data-rtopen="${r.id}"><b>${r.e?`<i class="rt-e">${esc(r.e)}</i>`:''}${esc(r.name)}</b><small>${done?'Done today · ':''}${esc(rtMeta(r))}${r.at||r.days.length<7?' · '+esc(rtWhen(r).toLowerCase()):''}</small></button>
-    ${r.steps.length?`<button class="rt-go" data-rtstart="${r.id}" aria-label="Start ${rtEsc(r.name)}">${done?'Again':'Start'}</button>`:''}</div>`}
+    <span class="rt-ico" aria-hidden="true">${r.e?esc(r.e):RT_ICO}</span>
+    <button class="rt-ct" data-rtopen="${r.id}"><b>${esc(r.name)}</b><small>${done?'Done today · ':''}${esc(rtMeta(r))}${r.at||r.days.length<7?' · '+esc(rtWhen(r).toLowerCase()):''}</small></button>
+    ${r.steps.length?`<button class="rt-go" data-rtstart="${r.id}" aria-label="Start ${rtEsc(r.name)}">${done?'Again':'Start'}</button>`:''}${rtStepChips(r)}</div>`}
 function rtNextCard(r){const now=r.at&&r.at<=rtNowHM();
   return `<div class="rt-next" data-rtopen="${r.id}"><div class="rt-nt"><div class="rt-nx"><span class="pg-eye rt-ne">${now?'Now':r.at?'Next':'Today'}${r.at?' · '+esc(rtWhen(r).toLowerCase()):''}</span>
       <b class="rt-nn">${r.e?`<i class="rt-e">${esc(r.e)}</i>`:''}${esc(r.name)}</b><small>${esc(rtMeta(r))}</small></div>
@@ -64,9 +79,8 @@ function rtListHTML(){const rs=rtAll(),nx=rtNext();
     <button class="wn-add rt-new" data-rtnew><span class="wn-pl">${PLUS_S}</span>Or build your own</button></div>`;
   const later=rs.filter(r=>r!==nx&&rtDue(r)&&!rtDone(r)),rest=rs.filter(r=>r!==nx&&!later.includes(r));
   const grp=(lbl,arr)=>arr.length?`<span class="pg-eye rt-lbl">${lbl}</span><div class="rt-cards">${arr.map(r=>rtCard(r)).join('')}</div>`:'';
-  return `${nx?rtNextCard(nx):`<div class="rt-calm"><b>${rs.some(r=>rtDue(r))?'All done for today':'Nothing due today'}</b><small>${rs.some(r=>rtDue(r))?'Every routine for today is finished. Nice.':'Your routines rest today.'}</small></div>`}
-    ${grp(nx?'Later today':'Today',later)}${grp(later.length||nx?'Other routines':'Your routines',rest)}
-    <button class="wn-add rt-new" data-rtnew><span class="wn-pl">${PLUS_S}</span>New routine</button>`}
+  return `${nx?rtNextCard(nx):rtCalm(rs)}
+    ${grp(nx?'Later today':'Today',later)}${grp(later.length||nx?'Other routines':'Your routines',rest)}`} /* New routine: the header's main button (0.337) */
 function rtEditorHTML(r){if(!r)return `<div class="rt-ed rt-ed0"><p class="wn-empty">Pick a routine to see its steps.</p></div>`;
   const opts=v=>[0,...RT_MINS].map(m=>`<option value="${m}"${+v===m?' selected':''}>${m?fmt(m):'No timer'}</option>`).join('');
   return `<div class="rt-ed" data-rted="${r.id}">
@@ -86,10 +100,10 @@ function rtEditorHTML(r){if(!r)return `<div class="rt-ed rt-ed0"><p class="wn-em
 function drawRoutines(){if(!rtOn)return;const y=$('routinesPg').scrollTop,rs=rtAll(),desk=rtDesk();
   if(rtSel&&!rtById(rtSel))rtSel=null;if(desk&&!rtSel&&rs.length)rtSel=(rtNext()||rs[0]).id;
   const nx=rtNext(),left=rtLeftToday();
-  const sum=!rs.length?'Small rituals that run themselves':nx?`<b>${esc(nx.name)}</b> is up next · <b>${fmt(rtMins(nx))}</b>`:left?'':'All done for today';
+  const sum=!rs.length?'Small rituals that run themselves':nx?`<b>${esc(nx.name)}</b> is up next · <b>${fmt(rtMins(nx))}</b>`:left?'':rs.some(r=>rtDue(r))?'All done for today':'a rest day';
   const editing=!desk&&rtEdit&&rtById(rtSel);
   $('rtIn').innerHTML=`<div class="set-top ib-top${editing?' rt-top-on':''}"><button class="icon-btn" id="rtBack" aria-label="Back">${BACK_SVG}</button></div>
-    ${editing?rtEditorHTML(rtById(rtSel)):`<div class="rt-head"><h1 class="ib-h wn-h">Routines</h1><div class="pg-sum">${new Date().toLocaleDateString(undefined,{weekday:'long'})} · ${rtNowHM()} · ${sum}</div></div>
+    ${editing?rtEditorHTML(rtById(rtSel)):`${mhHead({title:'Routines',h1cls:'ib-h wn-h',cls:'rt-head',sum:`${new Date().toLocaleDateString(undefined,{weekday:'long'})} · ${rtNowHM()}${sum?' · '+sum:''}`,main:rs.length?{label:`${PLUS_S}New routine`,attr:'data-rtnew'}:null})}
     <div class="rt-grid${rs.length?'':' rt-one'}"><div class="rt-l">${rtListHTML()}</div>${desk&&rs.length?`<div class="rt-r">${rtEditorHTML(rtById(rtSel))}</div>`:''}</div>`}`;
   $('routinesPg').scrollTop=y}
 function openRoutines(){if(!routinesOn())return;

@@ -26,8 +26,8 @@ function drawMetrics(){if(!mtOn)return;const y=$('metricsPg').scrollTop;if(mtSp!
   const viewSw=`<div class="mt2-seg" role="tablist" aria-label="View"><button role="tab" data-mtview="list" aria-selected="${mtView==='list'}">List</button><button role="tab" data-mtview="space" aria-selected="${mtView==='space'}">By space</button></div>`;
   const filt=mtView==='list'&&multi?`<div class="mt2-seg mt-f" role="tablist" aria-label="Space">${[['all','All'],...sps.map(s=>[s.id,(s.e?s.e+' ':'')+s.name])].map(([v,l])=>`<button role="tab" data-mtsp="${v}" aria-selected="${String(v)===String(mtSp)}">${esc(l)}</button>`).join('')}</div>`:'';
   const tracked=mtCount();
-  const head=`${mtSwitch('metrics')}<div class="mt2-head"><div class="mt2-tt"><h1 class="mt2-h">Metrics</h1><span class="mt2-sub">${tracked?`${tracked} tracked${multi?` across ${sps.length} spaces`:''}`:'KPIs and OKRs, all in one place'}</span></div>
-    <div class="mt2-acts">${all?viewSw:''}<button class="mt2-new" data-mtnewmenu>${PLUS_S}New</button></div></div>${filt?`<div class="mt2-fw">${filt}</div>`:''}`;
+  const head=`${mtSwitch('metrics')}<div class="mt2-head mh"><div class="mt2-tt mh-t"><h1 class="mt2-h mh-h">Metrics</h1><span class="mt2-sub mh-sum">${tracked?`${tracked} tracked${multi?` across ${sps.length} spaces`:''}`:'KPIs and OKRs, all in one place'}</span></div>
+    <div class="mt2-acts mh-r">${all?viewSw:''}<button class="mt2-new mh-go" data-mtnewmenu>${PLUS_S}New</button></div></div>${filt?`<div class="mt2-fw">${filt}</div>`:''}`;
   let body;
   if(!all)body=`<div class="mt-empty mt2-empty">${dhEmpty(MX_ICON,'hot','Nothing tracked yet','KPIs are numbers you keep an eye on every week. OKRs are goals for the quarter.',`<span class="mt2-eb">${dhBtn('data-mtnew="kpi"','New KPI')}${dhBtn('data-mtnew="okr"','New OKR')}</span>`)}</div>`;
   else if(mtView==='space'){

@@ -42,3 +42,5 @@ modes/funnel.css
 theme/polish.css
 theme/qa-fixes.css
 shell/page-shell.css
+shell/mode-header.css
+theme/polish-modes.css

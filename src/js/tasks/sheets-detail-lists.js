@@ -24,12 +24,17 @@ function drawAdd(){
   $('optStage').innerHTML=STAGES.filter(s=>s.id!=='done').map(s=>opt(draft.stage===s.id,s.id,s.name,color(s.id))).join('');
   $('optEst').innerHTML=[...new Set([15,30,60,120,draft.est])].filter(m=>m>0).sort((a,b)=>a-b).map(m=>opt(draft.est===m,m,fmt(m))).join(''); // a typed time (e.g. 45m) shows as its own chip
   $('saveBtn').style.background=color(draft.stage);
+  /* phones: one "Where" pill (Space › List); tap it to pick (0.337) */
+  const wl=listOf(draft.list),wsp=wl&&spaceOf(wl.space);
+  $('adWVal').innerHTML=wl&&wl.name?`${wsp&&!inSpaceMode()?`${esc(wsp.name)} <em>›</em> `:''}${esc(wl.name)}`:'Pick a list';
+  $('adWDot').style.background=wl&&wl.c||'var(--muted)';
 }
+$('adWhere').onclick=()=>{const on=!$('addSheet').classList.contains('ad-open');$('addSheet').classList.toggle('ad-open',on);$('adWhere').setAttribute('aria-expanded',on);haptic(4)};
 $('addBtn').onclick=()=>{
   const dl=defaultList(),sp0=inSpaceMode()?S.space:listOf(dl).space; // on Home too: the list you used last (0.276)
   const first=S.lists.find(l=>l.space===sp0);
   draft={stage:!S.space||S.stage==='done'?'today':S.stage,space:sp0,list:listOf(dl).space===sp0?dl:(first||{}).id,est:S.cfg.defEst};
-  $('newTitle').value='';$('saveBtn').disabled=true;drawAdd();openSheet('addSheet');
+  $('newTitle').value='';$('saveBtn').disabled=true;$('addSheet').classList.remove('ad-open');$('adWhere').setAttribute('aria-expanded','false');drawAdd();openSheet('addSheet');
   setTimeout(()=>{if($('addSheet').classList.contains('on'))$('newTitle').focus()},300);
 };
 $('optSpace').onclick=e=>{const b=e.target.closest('.opt');if(!b)return;draft.space=b.dataset.v;

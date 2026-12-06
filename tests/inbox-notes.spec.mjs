@@ -7,12 +7,13 @@ test('inbox: add tasks and notes, filter, edit, pin, turn into a task, delete', 
   await page.setViewportSize({ width: 1300, height: 860 });
   const errors = await openApp(page);
   await page.evaluate(() => { S.cfg.inbox = true; S.tasks = S.tasks.filter(t => !t.inbox); save(); openInbox(); });
-  // a task: its own add line on the left
+  // a task: the one capture bar on top (Task by default)
   await page.fill('#ibNew', 'Call the bank');
   await page.keyboard.press('Enter');
   await expect(page.locator('#inboxPg .ib-list .row')).toHaveCount(1);
-  // a note: its own add line on the right; Shift+Enter makes a new line, Enter adds it
-  await page.locator('#ibNewN').click();
+  // a note: the capture bar switches to Note; Shift+Enter makes a new line, Enter adds it
+  await page.locator('#inboxPg [data-ibk="note"]').first().click();
+  await expect(page.locator('#ibNewN')).toBeFocused();
   await page.keyboard.type('Gift ideas');
   await page.keyboard.press('Shift+Enter');
   await page.keyboard.type('A good book');

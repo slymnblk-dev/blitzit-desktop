@@ -55,7 +55,12 @@ function pnRange(){let a=pnFrom(),b=pnTo();pnOnPlan().forEach(t=>{a=Math.min(a,t
 function pnLanes(items){const out=[];let group=[],end=-1;
   const flush=()=>{const lanes=[];group.forEach(it=>{let i=lanes.findIndex(e=>e<=it.s);if(i<0){i=lanes.length;lanes.push(0)}lanes[i]=it.e;it.lane=i});group.forEach(it=>it.n=lanes.length);out.push(...group);group=[]};
   items.sort((a,b)=>a.s-b.s).forEach(it=>{if(it.s>=end&&group.length){flush()}group.push(it);end=Math.max(end,it.e)});if(group.length)flush();return out}
-function pnTimeline(){const [a,b]=pnRange(),px=pnPx(),now=pnTmr?-1:pnNowMin();
+/* today: the empty hours before now fold into one line ("08:00 – 10:00 · nothing planned"), tap to show them */
+var pnEarly=false;
+function pnFold(a0){if(pnTmr||pnEarly)return a0;const now=pnNowMin();let cut=Math.floor(now/60)*60-60;
+  pnOnPlan().forEach(t=>{cut=Math.min(cut,Math.floor(t.pl.s/60)*60)});pnBlocks().forEach(x=>{cut=Math.min(cut,Math.floor(x.s/60)*60)});
+  return cut-a0>=120?cut:a0}
+function pnTimeline(){const [a0,b]=pnRange(),a=pnFold(a0),px=pnPx(),now=pnTmr?-1:pnNowMin();
   const hrs=[];for(let h=a;h<=b;h+=60)hrs.push(`<div class="pn-hr" style="top:${(h-a)*px}px"><span>${pnHM(h)}</span></div>`);
   const items=pnLanes([...pnOnPlan().map(t=>({k:'t',t,s:t.pl.s,e:t.pl.s+pnLen(t)})),...pnBlocks().map(x=>({k:'b',x,s:x.s,e:x.s+x.len}))]);
   const blk=items.map(it=>{const top=(it.s-a)*px,h=Math.max(22,(it.e-it.s)*px-3),w=`left:calc(var(--pn-l) + (100% - var(--pn-l)) * ${it.lane}/${it.n});width:calc((100% - var(--pn-l)) / ${it.n} - 4px)`;
@@ -65,7 +70,7 @@ function pnTimeline(){const [a,b]=pnRange(),px=pnPx(),now=pnTmr?-1:pnNowMin();
     return `<div class="pn-blk task${done?' done':''}${cur?' cur':''}${tall?'':' short'}" data-pnt="${t.id}" style="top:${top}px;height:${h}px;${w}" ${pnDesk()?'draggable="true"':''} role="button" tabindex="0" aria-label="${esc(t.title)}, ${when}${done?', done':''}">
       <span class="pn-bt"><b>${esc(t.title)}</b>${tall?`<small>${when} · ${fmt(pnLen(t))}</small>`:''}</span>${cur&&tall?`<button class="pn-focus" data-pnfocus="${t.id}">Focus</button>`:''}${done?'':`<span class="pn-rs" data-pnrs="t:${t.id}" aria-hidden="true"></span>`}</div>`}).join('');
   const nowL=now>=a&&now<=b?`<div class="pn-now" style="top:${(now-a)*px}px" aria-label="Now, ${pnHM(now)}"><i></i></div>`:'';
-  return `<div class="pn-tl" id="pnTl" style="height:${(b-a)*px}px" data-a="${a}">${hrs.join('')}${blk}${nowL}<div class="pn-drop" id="pnDrop" hidden></div></div>`}
+  return `${a>a0?`<button class="pn-fold" data-pnearly><span>${pnHM(a0)} – ${pnHM(a)}</span> · nothing planned</button>`:''}<div class="pn-tl" id="pnTl" style="height:${(b-a)*px}px" data-a="${a}">${hrs.join('')}${blk}${nowL}<div class="pn-drop" id="pnDrop" hidden></div></div>`}
 /* on computers a chip is a div: Chromium won't start a drag from a <button> */
 const pnChip=t=>{const tag=pnDesk()?'div':'button';return `<${tag} class="pn-chip" data-pnplace="${t.id}" ${pnDesk()?'draggable="true" role="button" tabindex="0"':''}><i></i><span>${esc(t.title)}</span><em>${fmt(pnLen(t))}</em></${tag}>`};
 function pnBusyForm(){if(!pnBusy)return '';const b=pnBusy,lens=[15,30,45,60,90,120,180,240];
@@ -80,27 +85,29 @@ function drawPlan(){if(!pnOn)return;const y=$('planPg').scrollTop,desk=pnDesk();
   const fits=todo<=free,sum=pnTmr?(on.length?`<b>${fmt(todo)}</b> planned · <b>${fmt(free)}</b> free`:'Pick from Today and This week')
     :pnTasks().length?`<b>${fmt(todo)}</b> to do · <b>${fmt(free)}</b> free · ${fits?'it fits':`<span class="pn-over">${fmt(todo-free)} more than you have</span>`}`:'Add tasks to Today to plan your day';
   const dayD=new Date();if(pnTmr)dayD.setDate(dayD.getDate()+1);
-  const sw=`<div class="segc pn-sw" role="group" aria-label="Day"><button data-pnday="0" class="${pnTmr?'':'on'}" aria-pressed="${!pnTmr}">Today</button><button data-pnday="1" class="${pnTmr?'on':''}" aria-pressed="${pnTmr}">Tomorrow</button></div>`;
   const calBtn=`<button class="pn-cal" data-pnics>${PN_ICON}Import a calendar</button>`;
-  const acts=`<div class="pn-acts">${on.some(t=>t.stage!=='done')?`<button class="pn-clear" data-pnclear>Clear</button>`:''}${tp.length?`<button class="pn-auto" data-pnauto>Auto-plan</button>`:''}</div>`;
   const busyBtn=`<button class="wn-add pn-addb" data-pnbnew><span class="wn-pl">${PLUS_S}</span>Busy time</button>`;
-  $('pnIn').innerHTML=`<div class="set-top ib-top"><button class="icon-btn" id="pnBack" aria-label="Back">${BACK_SVG}</button>${desk?'':acts}</div>
-    <div class="pn-head"><div><h1 class="ib-h wn-h">Plan</h1><div class="pg-sum">${dayD.toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'})} · ${sum}</div></div>${desk?`<div class="pn-hr2">${sw}${acts}</div>`:''}</div>${desk?'':sw}
+  const head=mhHead({title:'Plan',h1cls:'ib-h wn-h',cls:'pn-head',sum:`${dayD.toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'})} · ${sum}`,
+    period:{label:pnTmr?'Tomorrow':'Today',prev:'data-pnday="0"',next:'data-pnday="1"',prevOff:!pnTmr,nextOff:pnTmr,prevLbl:'Today',nextLbl:'Tomorrow',aria:'Day'},
+    extra:on.some(t=>t.stage!=='done')?`<button class="mh-x pn-clear" data-pnclear>Clear</button>`:'',main:tp.length?{label:'Auto-plan',attr:'data-pnauto',cls:'pn-auto'}:null});
+  $('pnIn').innerHTML=`<div class="set-top ib-top"><button class="icon-btn" id="pnBack" aria-label="Back">${BACK_SVG}</button></div>
+    ${head}
     ${desk?`<div class="pn-grid"><div class="pn-l">
         <span class="pg-eye pn-lbl">To place · ${tp.length}</span><div class="pn-list">${tp.length?tp.map(pnChip).join(''):`<p class="pn-empty">Everything for ${pnWord()} is on the plan.</p>`}</div>
         ${on.length?`<span class="pg-eye pn-lbl">Placed · ${on.length}</span><div class="pn-list pn-placed">${on.map(t=>`<button class="pn-chip${t.stage==='done'?' done':''}" data-pnt="${t.id}"><i></i><span>${esc(t.title)}</span><em>${pnHM(t.pl.s)}</em></button>`).join('')}</div>`:''}
         ${pnBusy?pnBusyForm():busyBtn}${calBtn}
         <p class="pn-note">Drag a task onto the day, or tap it to put it in the next free spot. Auto-plan fits them around busy time, biggest impact first.</p></div>
       <div class="pn-card">${pnTimeline()}</div></div>`
-    :`${pnBusy?pnBusyForm():''}<div class="pn-card">${pnTimeline()}</div>${pnBusy?'':busyBtn+calBtn}
-      ${tp.length?`<div class="pn-tray" role="group" aria-label="Not placed"><span class="pn-tl2">Not placed</span><div class="pn-trayl">${tp.map(pnChip).join('')}</div></div>`:''}`}`;
+    :`${tp.length?`<div class="pn-tray" role="group" aria-label="Not placed"><span class="pn-tl2">Not placed · ${tp.length}</span><div class="pn-trayl">${tp.map(pnChip).join('')}</div><small class="pn-th">Tap one to put it in the next free spot</small></div>`:''}
+      ${pnBusy?pnBusyForm():''}<div class="pn-card">${pnTimeline()}</div>${pnBusy?'':busyBtn+calBtn}`}`;
   $('planPg').scrollTop=y;
   if(pnBusy){const i=$('pnBName');if(i&&!pnBusy.focused){pnBusy.focused=true;i.focus({preventScroll:false})}}}
-function pnScrollNow(){const tl=$('pnTl');if(!tl)return;const a=+tl.dataset.a,top=tl.getBoundingClientRect().top+$('planPg').scrollTop-$('planPg').getBoundingClientRect().top;
+function pnScrollNow(){const tl=$('pnTl');if(!tl||document.querySelector('#pnIn .pn-fold'))return; // folded: now is already near the top
+  const a=+tl.dataset.a,top=tl.getBoundingClientRect().top+$('planPg').scrollTop-$('planPg').getBoundingClientRect().top;
   const y=top+Math.max(0,(pnNowMin()-a-60))*pnPx();if(y>innerHeight*.4)$('planPg').scrollTop=y-120}
 function openPlan(){if(!planOn())return;
   if(ibOn)closeInbox();if(rhOn)closeRhythm();if(glOn)closeGoals();if(typeof gdOn!=='undefined'&&gdOn)closeGoal();if(typeof mtOn!=='undefined'&&mtOn)closeMetrics();if(wnOn)closeWins();if(rtOn)closeRoutines();if(typeof closeSearch==='function')closeSearch();
-  pnOn=true;pnBusy=null;pnTmr=false;drawPlan();$('planPg').classList.add('on');document.body.classList.add('ib-open');$('planPg').scrollTop=0;pnScrollNow();haptic(5);
+  pnOn=true;pnBusy=null;pnTmr=false;pnEarly=false;drawPlan();$('planPg').classList.add('on');document.body.classList.add('ib-open');$('planPg').scrollTop=0;pnScrollNow();haptic(5);
   if(typeof renderDesk==='function')renderDesk();try{drawTabs()}catch(e){}}
 function closePlan(){if(!pnOn)return;pnOn=false;pnBusy=null;$('planPg').classList.remove('on');if(!ibOn&&!rhOn&&!wnOn&&!rtOn)document.body.classList.remove('ib-open');
   const a=document.activeElement;if(a&&a.closest&&a.closest('#planPg'))a.blur();if(typeof renderDesk==='function')renderDesk();try{drawTabs()}catch(e){}}
@@ -117,6 +124,7 @@ function pnSlotMenu(el,s){const tp=pnToPlace().slice(0,6);
 $('planPg').addEventListener('click',e=>{
   if(e.target.closest('#pnBack'))return closePlan();
   if(pnResized){pnResized=false;return}
+  if(e.target.closest('[data-pnearly]')){pnEarly=true;haptic(4);drawPlan();return}
   const dy=e.target.closest('[data-pnday]');if(dy){pnTmr=dy.dataset.pnday==='1';pnBusy=null;haptic(4);drawPlan();if(!pnTmr)pnScrollNow();else $('planPg').scrollTop=0;return}
   if(e.target.closest('[data-pnics]'))return pnIcsPick();
   if(e.target.closest('[data-pnauto]'))return pnAuto();

@@ -59,6 +59,7 @@
   .set-in .cats>.cat::before,.set-in .cats>.cat::after{display:none}
   /* ⑩ Task details: the notes box fills the panel (not in the wide view, which has its own layout) */
   .dsheet:not(.wide) #dScroll{display:flex;flex-direction:column}
+  .dsheet:not(.wide) #dScroll>*{flex-shrink:0}          /* 0.337: on a short window the title and steps were squashed to nothing under the notes */
   .dsheet:not(.wide) #dNotes.d-notes{flex:1 0 auto;min-height:260px;margin-top:12px!important;padding:16px 18px!important;border-top:0!important;border-radius:18px!important;background:var(--surface2)!important}
   .dsheet:not(.wide) .sub-add{min-height:48px;margin-top:14px;padding:0 14px;border-radius:14px;background:var(--surface2)}
   /* ⑪ Focus (Classic): centred title and timer */

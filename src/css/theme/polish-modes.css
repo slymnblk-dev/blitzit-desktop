@@ -1,0 +1,153 @@
+/* ---------- Mode polish (0.337+), from the "Windaday UI Polish" canvas. One block per page. ---------- */
+
+/* ① Inbox: one capture field on top, two cards with friendly empty states (phone + computer) */
+#inboxPg .ib-head{margin-bottom:20px}
+.ib3-cap{display:flex;align-items:center;gap:12px;min-height:60px;padding:8px 8px 8px 18px;border-radius:20px;background:var(--surface);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--text) 10%,transparent);box-sizing:border-box;transition:box-shadow .2s}
+.ib3-cap:focus-within{box-shadow:inset 0 0 0 1.5px var(--text)}
+.ib3-ci{display:grid;place-items:center;color:var(--muted);flex:none}
+.ib3-ci svg{width:20px;height:20px}
+.ib3-cap input,.ib3-cap textarea{flex:1;min-width:0;border:0;background:none;outline:none;color:var(--text);font:inherit;font-size:17px;padding:10px 0;resize:none;line-height:1.4}
+.ib3-cap input::placeholder,.ib3-cap textarea::placeholder{color:var(--muted)}
+.ib3-k{display:flex;gap:2px;background:var(--bg);padding:3px;border-radius:999px;flex:none;align-self:center}
+.ib3-k button{height:34px;padding:0 14px;border-radius:999px;color:var(--muted);font-size:14px;font-weight:600}
+.ib3-k button[aria-pressed="true"]{background:var(--text);color:var(--bg)}
+.ib3-hint{font-size:12px;color:var(--muted);flex:none;padding-right:8px}
+#inboxPg .ib2{margin-top:16px}
+#inboxPg .ib2-half{background:var(--surface);border-radius:24px;padding:20px 20px 22px;box-sizing:border-box}
+.ib3-empty{display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;padding:26px 10px 14px}
+.ib3-ei{width:48px;height:48px;border-radius:50%;background:var(--surface2);color:var(--text);display:grid;place-items:center;margin-bottom:4px}
+.ib3-ei svg{width:22px;height:22px}
+.ib3-empty b{font-size:17px;font-weight:600}
+.ib3-empty>span:not(.ib3-ei){font-size:14px;line-height:1.5;color:var(--muted);max-width:300px}
+.ib3-eb{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 16px;margin-top:6px;border-radius:999px;background:var(--surface2);color:var(--text);font-size:14px;font-weight:600}
+.ib3-eb svg{width:14px;height:14px}
+@media (min-width:1100px){
+  #inboxPg .ib2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}
+  #inboxPg .ib2-half{min-height:240px}
+}
+@media (max-width:1099px){
+  .ib3-hint{display:none}
+  .ib3-cap{padding-left:14px;min-height:56px}
+  .ib3-cap input,.ib3-cap textarea{font-size:16px}
+  .ib3-k button{padding:0 11px}
+  #inboxPg .ib2{display:flex;flex-direction:column;gap:14px}
+}
+
+/* ② Plan: on phones "Not placed" is a card at the top; empty early hours fold into one line (phone + computer) */
+.pn-fold{display:flex;align-items:center;justify-content:center;gap:4px;width:100%;height:40px;margin:0 0 10px;border-radius:14px;border:1.5px dashed color-mix(in srgb,var(--text) 14%,transparent);background:none;color:var(--muted);font-size:13px;font-weight:600}
+.pn-fold span{color:var(--text)}
+@media (hover:hover){.pn-fold:hover{background:var(--surface2)}}
+@media (max-width:1099px){
+  #pnIn .pn-tray{position:static;margin:0 0 14px;flex-direction:column;align-items:stretch;gap:10px;padding:16px;border-radius:22px;box-shadow:none}
+  #pnIn .pn-tl2{font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
+  #pnIn .pn-trayl{flex-wrap:wrap;overflow:visible}
+  #pnIn .pn-tray .pn-chip{height:36px;padding:0 12px;font-size:14px}
+  #pnIn .pn-tray .pn-chip span{max-width:220px}
+  #pnIn .pn-th{font-size:12px;color:var(--muted)}
+}
+
+/* ③ Search: "Search in" list when nothing is typed (phone + computer); on phones it is its own calm page */
+.sr-inh{padding:8px 10px 6px;font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.sr-in{display:flex;flex-direction:column;background:var(--surface2);border-radius:16px;overflow:hidden;margin:0 2px 4px}
+.sr-inr{display:flex;align-items:center;gap:12px;min-height:48px;padding:0 14px;text-align:left;color:var(--text);border-bottom:1px solid var(--line)}
+.sr-inr:last-child{border-bottom:0}
+.sr-inr .sr-ic{margin-left:0;color:var(--text)}
+.sr-inr b{flex:1;font-size:15px;font-weight:600}
+.sr-inr small{font-size:13px;color:var(--muted)}
+.sr-inr.on{box-shadow:inset 3px 0 0 var(--today)}
+.sr-inr.on b{color:var(--today)}
+@media (hover:hover){.sr-inr:hover{background:color-mix(in srgb,var(--text) 5%,transparent)}}
+.sr-cancel{display:none}
+@media (max-width:600px){
+  .srch,.srch.on{top:0!important;left:0!important;width:100%!important;height:100%;height:100dvh;max-height:none;border-radius:0;border:0;box-shadow:none;background:var(--bg);padding:calc(env(safe-area-inset-top,0px) + 14px) 16px 0;box-sizing:border-box}
+  .srch.on{clip-path:inset(0)}
+  .srch .sr-bar,.srch.on .sr-bar{height:48px;gap:10px;padding:0 0 0 14px;border:0;border-radius:14px;background:var(--surface);box-shadow:inset 0 0 0 1.5px var(--text);margin-right:72px;position:relative}
+  .sr-bar input{font-size:16px}
+  .srch .sr-x{display:none}
+  .srch .sr-cancel{display:block;position:absolute;right:-72px;top:2px;height:44px;width:68px;font-size:15px;font-weight:600;color:var(--text)}
+  .srch .sr-body{padding:18px 0 calc(env(safe-area-inset-bottom,0px) + 24px)}
+  .srch .sr-in{background:var(--surface);border-radius:20px;margin:0 0 6px}
+  .srch .sr-inr{min-height:54px;padding:0 16px}
+  .srch .sr-inr b{font-size:16px}
+  .srch .sr-hint{margin:14px 4px;font-size:14px;line-height:1.5}
+  .srch .sr-inh{padding:4px 4px 10px}
+}
+
+/* ③ Add a task on phones: one "Where" pill (Space › List) that opens the pickers; computers keep them open */
+.ad-where{display:none}
+@media (max-width:600px){
+  #addSheet .ad-where{display:flex;align-items:center;gap:12px;width:100%;height:56px;padding:0 16px;margin:4px 0 2px;border-radius:18px;background:var(--bg);color:var(--text);text-align:left;box-sizing:border-box}
+  #addSheet .ad-wl{width:56px;font-size:13px;color:var(--muted);flex:none}
+  #addSheet .ad-where i{width:10px;height:10px;border-radius:3px;flex:none}
+  #addSheet .ad-wv{flex:1;min-width:0;font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #addSheet .ad-wv em{font-style:normal;color:var(--muted)}
+  #addSheet .ad-where svg{width:16px;height:16px;color:var(--muted);flex:none;transition:transform .2s}
+  #addSheet.ad-open .ad-where svg{transform:rotate(180deg)}
+  #addSheet:not(.ad-open) #addSpaceWrap,#addSheet:not(.ad-open) #addListWrap{display:none}
+  #addSheet[data-kind]:not([data-kind="task"]) .ad-where{display:none}
+}
+
+/* ⑤ Routines (phone + computer): a richer "next" card when nothing is due, icon tiles and step chips on each routine */
+.rt-calm2{display:flex;flex-direction:column;gap:8px;padding:18px 18px 18px;border-radius:24px;cursor:pointer}
+.rt-calm2 .pg-eye{margin:0}
+.rt-calm2 b{font-size:20px;font-weight:600;line-height:1.25}
+.rt-calm2 small{margin:0;font-size:14px;line-height:1.45}
+.rt-anyway{align-self:flex-start;height:40px;padding:0 16px;margin-top:4px;border-radius:999px;background:var(--surface2);color:var(--text);font-size:14px;font-weight:600}
+#routinesPg .rt-card{flex-wrap:wrap;padding:14px 14px 14px 14px;gap:12px;border-radius:22px;align-items:center}
+#routinesPg .rt-ct{padding:0}
+#routinesPg .rt-ico{width:44px;height:44px;border-radius:14px;flex:none;display:grid;place-items:center;font-size:22px;line-height:1;background:color-mix(in srgb,var(--today) 14%,var(--surface));color:var(--today)}
+#routinesPg .rt-ico svg{width:22px;height:22px}
+#routinesPg .rt-card.done .rt-ico{background:var(--surface2);color:var(--muted)}
+.rt-sc{flex-basis:100%;display:flex;flex-wrap:wrap;gap:6px}
+.rt-sc span{height:28px;padding:0 10px;border-radius:999px;background:var(--bg);font-size:13px;display:inline-flex;align-items:center;color:var(--text);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rt-card.done .rt-sc{opacity:.6}
+#routinesPg .rt-new{border:1.5px dashed color-mix(in srgb,var(--text) 16%,transparent);background:none;border-radius:20px}
+
+/* ④ Goals: progress rings, a grid of cards on computers, a "Set another goal" card (phone + computer) */
+.ga-ring{position:relative;width:56px;height:56px;flex:none;display:grid;place-items:center}
+.ga-ring svg{position:absolute;inset:0;width:56px;height:56px;transform:rotate(-90deg)}
+.ga-ring circle{fill:none;stroke:var(--surface2);stroke-width:5}
+.ga-ring circle.on{stroke:var(--week);stroke-linecap:round;transition:stroke-dasharray .6s cubic-bezier(.2,.8,.2,1)}
+.ga-ring b{position:relative;font-size:13px;font-weight:800}
+.ga-e{font-style:normal;margin-right:2px}
+.ga-card:has(.ga-ring) .ns-bar{display:none}
+.ga-more{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:150px;padding:20px;border-radius:24px;border:1.5px dashed color-mix(in srgb,var(--text) 16%,transparent);background:none;color:var(--muted);text-align:center}
+.ga-mp{width:40px;height:40px;border-radius:50%;background:var(--surface);color:var(--text);display:grid;place-items:center;margin-bottom:4px}
+.ga-mp svg{width:18px;height:18px}
+.ga-more b{font-size:15px;font-weight:600;color:var(--text)}
+.ga-more small{font-size:13px}
+@media (hover:hover){.ga-more:hover{background:var(--surface)}}
+@media (min-width:1100px){
+  #goalsPg .ga-list{grid-template-columns:repeat(auto-fill,minmax(380px,1fr));align-items:stretch}
+  #goalsPg .ga-cw{display:flex;flex-direction:column}
+  #goalsPg .ga-cw .ga-next{margin-top:auto}
+  #goalsPg .ga-cw .ga-card{margin-bottom:12px}
+  #goalsPg .ga-more{min-height:176px}
+}
+@media (max-width:1099px){.ga-more{min-height:0;flex-direction:row;justify-content:flex-start;gap:12px;text-align:left;padding:14px 16px}.ga-more small{display:none}.ga-mp{margin:0;width:36px;height:36px}}
+
+/* ④ Habits week view: three totals above the grid (phone + computer) */
+.hp-tots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:0 0 16px}
+.hp-tot{background:var(--surface);border-radius:20px;padding:16px 18px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.hp-tot span{font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hp-tot b{font-size:28px;font-weight:800;letter-spacing:-.03em;line-height:1.05;white-space:nowrap}
+@media (max-width:600px){.hp-tots{gap:8px}.hp-tot{padding:12px;border-radius:16px}.hp-tot span{font-size:10px;letter-spacing:.06em}.hp-tot b{font-size:19px}}
+
+/* ④ Metrics (List view): each KPI and OKR is a card with a big number; a grid on computers, a stack on phones */
+#mtIn .mt2-body:not(:has(.mt2-spg,.mt2-empty)){display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px;align-items:stretch}
+#mtIn .mt2-body>:is(.mt2-sh,.mt-pastb,.mt2-none){grid-column:1/-1}
+#mtIn .mt2-body>.mt2-sh{margin-top:10px}
+#mtIn .mt2-body>.mt2-sh:first-child{margin-top:0}
+#mtIn .mt2-body>.mt2-r{position:relative;background:var(--surface);border:0;border-radius:22px;padding:0;min-width:0}
+#mtIn .mt2-body>.mt2-r>.mt2-b{display:flex;flex-direction:column;align-items:stretch;gap:10px;height:100%;padding:18px 18px 18px;box-sizing:border-box;border-radius:22px}
+#mtIn .mt2-body>.mt2-r .mt2-n{padding-right:40px}
+#mtIn .mt2-body>.mt2-r .mt2-n b{font-size:17px}
+#mtIn .mt2-body>.mt2-r .mt2-v{text-align:left;margin:4px 0 0!important;display:flex;align-items:baseline;gap:6px}
+#mtIn .mt2-body>.mt2-r .mt2-v b{font-size:44px;font-weight:800;letter-spacing:-.04em;line-height:1}
+#mtIn .mt2-body>.mt2-r .mt2-v small{font-size:15px;color:var(--muted)}
+#mtIn .mt2-body>.mt2-r .mt2-bar{margin-top:auto}
+#mtIn .mt2-body>.mt2-r .mt2-bar .mx-bar{height:8px;border-radius:999px}
+#mtIn .mt2-body>.mt2-r .mt2-p{display:none}
+#mtIn .mt2-body>.mt2-r .mt2-log{position:absolute;top:14px;right:14px;transform:none;opacity:1;width:36px;height:36px;border-radius:50%;background:var(--surface2);color:var(--text)}
+@media (min-width:1100px){#mtIn .mt2-body>.mt2-r.okr{grid-column:span 2}}
+@media (max-width:1099px){#mtIn .mt2-body:not(:has(.mt2-spg,.mt2-empty)){grid-template-columns:minmax(0,1fr);gap:12px}#mtIn .mt2-body>.mt2-r .mt2-v b{font-size:38px}}

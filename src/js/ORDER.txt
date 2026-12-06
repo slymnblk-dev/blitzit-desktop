@@ -67,3 +67,4 @@ tasks/cap-dialog.js
 theme/flow.js
 shell/page-motion.js
 core/startup.js
+shell/mode-header.js

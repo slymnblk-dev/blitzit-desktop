@@ -63,7 +63,7 @@ test('③ One page header: no tagline eyebrows, no Beta badge on page titles (Be
   noErrors(errors);
 });
 
-test('④ One button system: page main actions use the accent pill, Auto-plan is a grey pill, Flow Win the day stays coral on every stage', async ({ page }) => {
+test('④ One button system: page main actions use the accent pill, Auto-plan too (0.337 one header), Flow Win the day stays coral on every stage', async ({ page }) => {
   await phone(page);
   const errors = await openApp(page);
   await setUi(page, 'flow', { theme: 'dark', plan: true });
@@ -74,7 +74,7 @@ test('④ One button system: page main actions use the accent pill, Auto-plan is
   await page.evaluate(() => openReview());
   expect(coloured(await bg('#rvDone'))).toBe(true);
   await page.evaluate(() => openPlan());
-  expect(await bg('[data-pnauto]')).toBe('rgb(34, 37, 43)');
+  expect(coloured(await bg('[data-pnauto]'))).toBe(true);                              // 0.337: the mode header's one main button is coral (was a grey pill)
   await page.evaluate(() => { openSpace(S.spaces[0].id); S.stage = 'week'; render(); });
   expect(await bg('#goBtn')).toBe('rgb(255, 138, 91)');
   await setUi(page, 'classic'); await page.evaluate(() => { openSpace(S.spaces[0].id); S.stage = 'week'; render(); });

@@ -88,7 +88,7 @@ function jrSummary(){const n=jrDays(),ms=jrAll().filter(j=>j.mood&&j.d.slice(0,7
   const avg=ms.length?ms.reduce((a,b)=>a+b,0)/ms.length:0,word=avg>=4.5?'great':avg>=3.5?'good':avg>=2.5?'OK':avg?'low':'';
   return `<b>${n}</b> ${n===1?'day':'days'} written${word&&ms.length>=3?` · mostly <b>${word}</b> this month`:' · one line is enough'}`}
 function drawJournal(){if(!jrOn)return;const y=$('journalPg').scrollTop,desk=jrDesk(),k=jrDay||today();
-  const head=`<div class="jr-head"><h1 class="ib-h wn-h">Journal</h1><div class="pg-sum">${new Date().toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'})} · ${jrSummary()}</div></div>`;
+  const head=`${mhHead({title:'Journal',h1cls:'ib-h wn-h',cls:'jr-head',sum:`${new Date().toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'})} · ${jrSummary()}`,main:{label:'Write today',attr:'data-jrwrite'}})}`;
   $('jrIn').innerHTML=`<div class="set-top ib-top"><button class="icon-btn" id="jrBack" aria-label="Back">${BACK_SVG}</button></div>${head}
     ${desk?`<div class="jr-gridx"><div class="jr-l">${jrCalHTML()}${jrEnergyHTML()}</div><div class="jr-r">${jrDayHTML(k)}${jrEarlierHTML()}</div></div>`
       :`<div class="jr-col">${jrDayHTML(k)}${k===today()?jrEnergyHTML():''}${jrEarlierHTML()}${jrCalHTML()}</div>`}`;
@@ -166,3 +166,7 @@ $('journalPg').addEventListener('input',e=>{if(e.target.id!=='jrQ')return;jrQ=e.
   const l=$('jrIn').querySelector('.jr-eh2 .jr-lbl');if(l)l.textContent=jrQ.trim()?'Found':'Earlier'});
 $('journalPg').addEventListener('keydown',e=>{if(e.target.id==='jrQ'&&e.key==='Escape'){e.preventDefault();e.stopPropagation();if(jrQ){jrQ='';e.target.value='';$('jrRows').innerHTML=jrRowsHTML()}else e.target.blur()}},true);
 $('setIn').addEventListener('change',e=>{const s=e.target.closest('[data-jrremat]');if(!s)return;S.cfg.jRemAt=s.value;S.cfgU=Date.now();save();haptic(4)});
+
+/* 0.337: the header's "Write today" jumps to today's line (morning before 15:00, evening after) */
+$('journalPg').addEventListener('click',e=>{if(!e.target.closest('[data-jrwrite]'))return;jrDay=null;jrQ='';drawJournal();
+  const ta=$('jrIn').querySelector(`[data-jrf="${new Date().getHours()>=15?'pm':'am'}"]`);if(ta){ta.focus();ta.scrollIntoView({block:'center',behavior:'smooth'})}});

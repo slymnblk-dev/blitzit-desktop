@@ -24,18 +24,27 @@ function drawInbox(){
   const tGroups=ibGroups(items).map(g=>`<div class="ib2-g">${ibDayHead('t',g)}${ibFold.has('t:'+g.k)?'':`<ul class="list ib-list">${g.items.map(ibRow).join('')}</ul>`}</div>`).join('');
   const nGroups=(pinned.length?`<div class="ib2-g"><div class="ib2-day pin"><span>Pinned</span><small>${pinned.length}</small></div><div class="ib2-notes">${pinned.map(ibNoteCard).join('')}</div></div>`:'')
     +ibGroups(rest).map(g=>`<div class="ib2-g">${ibDayHead('n',g)}${ibFold.has('n:'+g.k)?'':`<div class="ib2-notes">${g.items.map(ibNoteCard).join('')}</div>`}</div>`).join('');
-  $('ibIn').innerHTML=`<h1 class="ib-h">Inbox</h1><div class="pg-sum ib-sum">${sum}</div>
+  /* 0.337: one capture field on top (Task | Note, Enter adds), the shared header, friendly empty cards */
+  const note=ibCapK==='note';
+  const field=note?`<textarea id="ibNewN" rows="1" placeholder="Capture a note…" maxlength="4000" aria-label="New note"></textarea>`
+    :`<input id="ibNew" placeholder="Capture a task…" maxlength="120" enterkeyhint="done" autocomplete="off" aria-label="New task">`;
+  const empty=(ic,t,x,btn)=>`<div class="ib3-empty"><span class="ib3-ei">${ic}</span><b>${t}</b><span>${x}</span>${btn||''}</div>`;
+  $('ibIn').innerHTML=`${mhHead({title:'Inbox',h1cls:'ib-h',cls:'ib-head',sum,sumcls:'ib-sum'})}
+    <div class="ib3-cap${note?' note':''}"><span class="ib3-ci" aria-hidden="true">${PLUS_S}</span>${field}
+      <span class="ib3-k" role="group" aria-label="Capture as"><button data-ibk="task" aria-pressed="${!note}">Task</button><button data-ibk="note" aria-pressed="${note}">Note</button></span>
+      <span class="ib3-hint" aria-hidden="true">${note?'Enter to add · Shift + Enter for a new line':'Enter to add'}</span></div>
     <div class="ib2">
       <section class="ib2-half" aria-label="Tasks to sort"><div class="ib2-cap"><span>To sort</span><small>${nT}</small></div>
-        ${tGroups||'<p class="ib2-none">Nothing waiting. Add a task here, then send it to a list when you’re ready.</p>'}
-        <label class="ib2-add"><b aria-hidden="true">+</b><input id="ibNew" placeholder="Add a task" maxlength="120" enterkeyhint="done" autocomplete="off" aria-label="New task"></label></section>
+        ${tGroups||empty(IB3_TRAY,'Nothing waiting','Anything you capture lands here. Send it to a list when you’re ready.')}</section>
       <section class="ib2-half ib2-nh" aria-label="Notes"><div class="ib2-cap note"><span>Notes</span><small>${nN}</small></div>
-        ${nGroups||'<p class="ib2-none">Ideas, lists, anything you want to keep. Not a task yet.</p>'}
-        <label class="ib2-add note"><b aria-hidden="true">+</b><textarea id="ibNewN" rows="1" placeholder="Add a note" maxlength="4000" aria-label="New note"></textarea></label></section>
+        ${nGroups||empty(IB3_NOTE,'No notes yet','Ideas and lists you want to keep, that aren’t tasks yet.',note?'':`<button class="ib3-eb" data-ibk="note">${PLUS_S}Add a note</button>`)}</section>
     </div>`;
   enterId=null;
 };
 ibKind='task';
+var ibCapK='task'; // what the capture field adds: a task or a note (0.337)
+var IB3_TRAY='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 13l2.5-7h11L20 13v5H4z"/><path d="M4 13h5l1 2h4l1-2h5"/></svg>';
+var IB3_NOTE='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4h9l4 4v12H6z"/><path d="M9 12h6M9 16h4"/></svg>';
 function ib2AddNote(){const i=$('ibNewN'),v=(i&&i.value||'').trim();if(!v)return;
   const t={id:newId(),title:nbTitle(v),stage:'backlog',list:null,est:0,subs:[],notes:v,repeat:'none',inbox:true,note:true,created:Date.now()};
   S.tasks.push(t);enterId=t.id;save();sfx('add');haptic(8);drawInbox();if(typeof renderDesk==='function')renderDesk();$('ibNewN').focus()}
@@ -49,3 +58,8 @@ $('inboxPg').addEventListener('input',e=>{if(e.target.id==='ibNewN')ibGrow(e.tar
 const _ib2Render=renderBelow('inbox-keep-typing');
 renderLayer('inbox-keep-typing',function(d){const a=document.activeElement,typingN=ibOn&&a&&a.id==='ibNewN'?a.value:null;_ib2Render(d);
   if(typingN!=null){const n=$('ibNewN');if(n){n.value=typingN;ibGrow(n);n.focus()}}});
+
+/* Task | Note on the capture field: keeps what you typed, focuses the field */
+$('inboxPg').addEventListener('click',e=>{const k=e.target.closest('[data-ibk]');if(!k)return;e.stopPropagation();
+  const f=$('ibNew')||$('ibNewN'),v=f?f.value:'';ibCapK=k.dataset.ibk;haptic(4);try{sfx('toggle')}catch(err){}drawInbox();
+  const n=$('ibNew')||$('ibNewN');if(n){n.value=v;if(n.tagName==='TEXTAREA')ibGrow(n);n.focus()}},true);

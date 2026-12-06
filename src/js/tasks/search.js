@@ -61,9 +61,19 @@ function srchRow(k,x,i){const sel=i===srchSel?' sel':'',q=srchQ;
     return `<button class="sr-item${sel}" data-srg="${x.id}"${sm?` data-srm="${esc(sm)}"`:''} role="option"><span class="sr-ic g">${G_FLAG}</span><span class="sr-tx"><b>${x.e?esc(x.e)+' ':''}${srchMark(x.name,q)}</b><small>${sub}</small></span></button>`}
   const st=hbStats(x).st;
   return `<button class="sr-item${sel}" data-srh="${x.id}" role="option"><span class="sr-ic">${RH_ICON}</span><span class="sr-tx"><b>${x.e?esc(x.e)+' ':''}${srchMark(x.name,q)}</b><small>Habit · ${srHbDays(x)}${st>1?` · ${st}-day streak`:''}</small></span></button>`}
+/* nothing typed yet: "Search in" — one row per kind, with a hint of how many; tap one to look only there */
+const SR_IN_IC={task:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="8"/></svg>'};
+function srchInMeta(k){try{
+  if(k==='task'){const n=S.tasks.filter(t=>!t.archived&&!t.note&&shown(t)&&t.stage==='today').length;return n?`${n} today`:''}
+  if(k==='note'){const n=inboxNotes().length;return n?`${n} in the Inbox`:'In the Inbox'}
+  if(k==='goal'){const n=gList().filter(x=>x&&!x.done).length;return n?`${n} in progress`:''}
+  if(k==='habit'){const n=hbAll().length;return n?`${n} habit${n>1?'s':''}`:''}}catch(e){}return ''}
+function srchIn(ks){if(ks.length<2)return '';
+  const ic={task:SR_IN_IC.task,note:I_NOTE2,goal:G_FLAG,habit:RH_ICON};
+  return `<div class="sr-inh">Search in</div><div class="sr-in" role="group" aria-label="Search in">${ks.map(([k,l])=>`<button class="sr-inr${srchKind===k?' on':''}" data-srin="${k}" aria-pressed="${srchKind===k}"><span class="sr-ic">${ic[k]}</span><b>${l}</b><small>${esc(srchInMeta(k))}</small></button>`).join('')}</div>`}
 function srchResults(){
   const ks=srchKindsOn();
-  if(!srchQ.trim()&&!srchFiltering())return `<p class="sr-hint">${ks.length<2?'Find any task in any space.':`Find ${ks.map(x=>x[1].toLowerCase()).join(', ').replace(/, ([^,]*)$/,' and $1')}.`} Press <kbd>Enter</kbd> to open the first one.</p>`;
+  if(!srchQ.trim()&&!srchFiltering())return srchIn(ks)+`<p class="sr-hint">${ks.length<2?'Find any task in any space.':`Find ${ks.map(x=>x[1].toLowerCase()).join(', ').replace(/, ([^,]*)$/,' and $1')}.`} Press <kbd>Enter</kbd> to open the first one.</p>`;
   const g=srchGroups(),full=SR_KINDS.filter(([k])=>g[k].length);
   if(!full.length)return `<p class="sr-hint">Nothing matches.</p>`;
   const kind=full.some(([k])=>k===srchKind)?srchKind:'all',show=kind==='all'?full:full.filter(([k])=>k===kind);
@@ -99,7 +109,7 @@ function srchPlace(){
 function openSearch(){
   if(!srchOn())return;
   if(!$('srch')){const p=document.createElement('div');p.id='srch';p.className='srch';p.setAttribute('role','dialog');p.setAttribute('aria-label','Search and filter');
-    p.innerHTML=`<div class="sr-bar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg><input id="srchIn" placeholder="Search tasks" autocomplete="off" spellcheck="false" enterkeyhint="search"><button class="sr-x" data-srx aria-label="Close search">${X}</button></div><div class="sr-body"></div>`;
+    p.innerHTML=`<div class="sr-bar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg><input id="srchIn" placeholder="Search tasks" autocomplete="off" spellcheck="false" enterkeyhint="search"><button class="sr-x" data-srx aria-label="Close search">${X}</button><button class="sr-cancel" data-srx>Cancel</button></div><div class="sr-body"></div>`;
     document.body.appendChild(p)}
   srchOpen=true;srchSel=0;srchKind='all';srchPlace();srchDraw();
   const p=$('srch'),inp=$('srchIn');p.inert=false;inp.value=srchQ;inp.placeholder=srchPh();
@@ -120,6 +130,8 @@ document.addEventListener('click',e=>{
   const p=$('srch');if(!p||!srchOpen)return;
   if(!e.target.closest('#srch')){closeSearch();return}
   if(e.target.closest('[data-srx]')){closeSearch();return}
+  const si=e.target.closest('[data-srin]');if(si){const k=si.dataset.srin;srchKind=srchKind===k?'all':k;const inp=$('srchIn');
+    inp.placeholder=srchKind==='all'?srchPh():`Search ${(SR_KINDS.find(x=>x[0]===k)||[,''])[1].toLowerCase()}`;haptic(4);srchDraw();inp.focus({preventScroll:true});return}
   const k=e.target.closest('[data-srk]');if(k){srchKind=k.dataset.srk;srchSel=0;haptic(4);srchDraw();$('srchIn').focus({preventScroll:true});return}
   const it=e.target.closest('[data-srt]');if(it){const id=+it.dataset.srt,t=S.tasks.find(x=>x.id===id);closeSearch();if(t&&t.inbox)srchToInbox();setTimeout(()=>openDetail(id),120);return}
   const nt=e.target.closest('[data-srn]');if(nt){const id=+nt.dataset.srn;closeSearch();srchToInbox();setTimeout(()=>openNote(id),160);return}
