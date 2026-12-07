@@ -263,3 +263,5 @@
 .rv-seg button.on{background:var(--text);color:var(--bg);cursor:default}
 @media (hover:hover){.rv-seg button:not(.on):hover{background:var(--surface2);color:var(--text)}}
 @media (max-width:600px){#reviewPg .rv-row{flex-wrap:wrap;row-gap:8px}#reviewPg .rv-row .rv-tt{flex-basis:100%}#reviewPg .rv-seg{margin-left:auto}}
+/* 0.339 QA: a long "Not placed" list folds after 8 on phones */
+#pnIn .pn-trmore{height:36px;padding:0 12px;border-radius:999px;background:none;box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--text) 14%,transparent);color:var(--muted);font-size:14px;font-weight:600}

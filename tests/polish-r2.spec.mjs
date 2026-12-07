@@ -70,3 +70,14 @@ test('⑭⑯ computer: Journal puts today first and the month on the right; the 
   await expect.poll(() => page.evaluate(i => !!(S.tasks.find(t => t.id === +i) || {}).archived, id)).toBe(true);
   noErrors(errs);
 });
+
+test('QA: on a phone a long "Not placed" list shows 8, then "+N more"', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const errs = await openApp(page);
+  await page.evaluate(() => { S.cfg.plan = true; const l = S.lists[0].id; for (let i = 0; i < 14; i++) S.tasks.push(newTask('Extra ' + i, 'today', l)); save(); applySettings(); openPlan(); });
+  const n = await page.evaluate(() => pnToPlace().length);
+  await expect(page.locator('#pnIn .pn-tray .pn-chip')).toHaveCount(8);
+  await page.locator('#pnIn [data-pntrall]').click();
+  await expect(page.locator('#pnIn .pn-tray .pn-chip')).toHaveCount(n);
+  noErrors(errs);
+});

@@ -67,12 +67,13 @@ test('computer: sidebar opens Plan; drag a task onto the day; tap an empty hour 
   await page.locator('#sPlan').click();
   await expect(page.locator('#planPg')).toHaveClass(/on/);
   await expect(page.locator('#planPg .pn-l .pn-chip[data-pnplace]')).toHaveCount(n);
+  await page.evaluate(() => { pnEarly = true; drawPlan(); });                 // 0.337: show every hour, whatever the time of day
   // drag the first onto the timeline
   const first = page.locator('#planPg .pn-l .pn-chip[data-pnplace]').first();
   const id = await first.getAttribute('data-pnplace');
   const box = await page.locator('#pnTl').boundingBox();
   await first.hover(); await page.mouse.down();
-  const y = Math.max(box.y, 0) + 300; // the page scrolls to now on open
+  const y = Math.max(box.y, 0) + Math.min(300, box.height - 40); // the page scrolls to now on open
   await page.mouse.move(box.x + 200, y - 20, { steps: 8 }); await page.mouse.move(box.x + 210, y, { steps: 4 }); await page.mouse.up();
   await expect(page.locator(`#planPg .pn-blk[data-pnt="${id}"]`)).toHaveCount(1);
   expect(await page.evaluate(id => S.tasks.find(t => String(t.id) === id).pl.s % 15, id)).toBe(0);

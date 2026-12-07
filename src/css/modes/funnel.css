@@ -218,3 +218,5 @@
 .fn-dots i{width:8px;height:8px;border-radius:50%;background:color-mix(in srgb,var(--text) 18%,transparent)}
 .fn-dots i.on{background:var(--today)}
 .fn-coming{background:var(--surface2,var(--surface))}
+/* 0.339 QA: the selected step's number and count use the darker coral ink, readable on light themes too */
+#funnelPg .fn-row.sel .fn-ct,#funnelPg .fn-row.sel .fn-n{color:var(--today-ink,var(--today))}

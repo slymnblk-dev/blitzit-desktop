@@ -56,7 +56,7 @@ function pnLanes(items){const out=[];let group=[],end=-1;
   const flush=()=>{const lanes=[];group.forEach(it=>{let i=lanes.findIndex(e=>e<=it.s);if(i<0){i=lanes.length;lanes.push(0)}lanes[i]=it.e;it.lane=i});group.forEach(it=>it.n=lanes.length);out.push(...group);group=[]};
   items.sort((a,b)=>a.s-b.s).forEach(it=>{if(it.s>=end&&group.length){flush()}group.push(it);end=Math.max(end,it.e)});if(group.length)flush();return out}
 /* today: the empty hours before now fold into one line ("08:00 – 10:00 · nothing planned"), tap to show them */
-var pnEarly=false;
+var pnEarly=false,pnTrayAll=false;const PN_TRAY=8; // phones: a long "Not placed" list shows 8, then "+N more"
 function pnFold(a0){if(pnTmr||pnEarly)return a0;const now=pnNowMin();let cut=Math.floor(now/60)*60-60;
   pnOnPlan().forEach(t=>{cut=Math.min(cut,Math.floor(t.pl.s/60)*60)});pnBlocks().forEach(x=>{cut=Math.min(cut,Math.floor(x.s/60)*60)});
   return cut-a0>=120?cut:a0}
@@ -98,7 +98,7 @@ function drawPlan(){if(!pnOn)return;const y=$('planPg').scrollTop,desk=pnDesk();
         ${pnBusy?pnBusyForm():busyBtn}${calBtn}
         <p class="pn-note">Drag a task onto the day, or tap it to put it in the next free spot. Auto-plan fits them around busy time, biggest impact first.</p></div>
       <div class="pn-card">${pnTimeline()}</div></div>`
-    :`${tp.length?`<div class="pn-tray" role="group" aria-label="Not placed"><span class="pn-tl2">Not placed · ${tp.length}</span><div class="pn-trayl">${tp.map(pnChip).join('')}</div><small class="pn-th">Tap one to put it in the next free spot</small></div>`:''}
+    :`${tp.length?`<div class="pn-tray" role="group" aria-label="Not placed"><span class="pn-tl2">Not placed · ${tp.length}</span><div class="pn-trayl">${(pnTrayAll?tp:tp.slice(0,PN_TRAY)).map(pnChip).join('')}${!pnTrayAll&&tp.length>PN_TRAY?`<button class="pn-trmore" data-pntrall>+${tp.length-PN_TRAY} more</button>`:''}</div><small class="pn-th">Tap one to put it in the next free spot</small></div>`:''}
       ${pnBusy?pnBusyForm():''}<div class="pn-card">${pnTimeline()}</div>${pnBusy?'':busyBtn+calBtn}`}`;
   $('planPg').scrollTop=y;
   if(pnBusy){const i=$('pnBName');if(i&&!pnBusy.focused){pnBusy.focused=true;i.focus({preventScroll:false})}}}
@@ -107,7 +107,7 @@ function pnScrollNow(){const tl=$('pnTl');if(!tl||document.querySelector('#pnIn 
   const y=top+Math.max(0,(pnNowMin()-a-60))*pnPx();if(y>innerHeight*.4)$('planPg').scrollTop=y-120}
 function openPlan(){if(!planOn())return;
   if(ibOn)closeInbox();if(rhOn)closeRhythm();if(glOn)closeGoals();if(typeof gdOn!=='undefined'&&gdOn)closeGoal();if(typeof mtOn!=='undefined'&&mtOn)closeMetrics();if(wnOn)closeWins();if(rtOn)closeRoutines();if(typeof closeSearch==='function')closeSearch();
-  pnOn=true;pnBusy=null;pnTmr=false;pnEarly=false;drawPlan();$('planPg').classList.add('on');document.body.classList.add('ib-open');$('planPg').scrollTop=0;pnScrollNow();haptic(5);
+  pnOn=true;pnBusy=null;pnTmr=false;pnEarly=false;pnTrayAll=false;drawPlan();$('planPg').classList.add('on');document.body.classList.add('ib-open');$('planPg').scrollTop=0;pnScrollNow();haptic(5);
   if(typeof renderDesk==='function')renderDesk();try{drawTabs()}catch(e){}}
 function closePlan(){if(!pnOn)return;pnOn=false;pnBusy=null;$('planPg').classList.remove('on');if(!ibOn&&!rhOn&&!wnOn&&!rtOn)document.body.classList.remove('ib-open');
   const a=document.activeElement;if(a&&a.closest&&a.closest('#planPg'))a.blur();if(typeof renderDesk==='function')renderDesk();try{drawTabs()}catch(e){}}
@@ -125,6 +125,7 @@ $('planPg').addEventListener('click',e=>{
   if(e.target.closest('#pnBack'))return closePlan();
   if(pnResized){pnResized=false;return}
   if(e.target.closest('[data-pnearly]')){pnEarly=true;haptic(4);drawPlan();return}
+  if(e.target.closest('[data-pntrall]')){pnTrayAll=true;haptic(4);drawPlan();return}
   const dy=e.target.closest('[data-pnday]');if(dy){pnTmr=dy.dataset.pnday==='1';pnBusy=null;haptic(4);drawPlan();if(!pnTmr)pnScrollNow();else $('planPg').scrollTop=0;return}
   if(e.target.closest('[data-pnics]'))return pnIcsPick();
   if(e.target.closest('[data-pnauto]'))return pnAuto();
