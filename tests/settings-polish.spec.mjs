@@ -9,7 +9,7 @@ test('settings groups, data danger zone, search filters only on a board, blank n
   await detailsOn(page);
   await page.evaluate(() => openSettings());
   await expect(page.locator('#setIn .cat-cap')).toHaveText(['App', 'Organise', 'Help']);
-  await expect(page.locator('#setIn .cat-ic')).toHaveCount(0);
+  expect(await page.locator('#setIn .cat-ic').count()).toBe(await page.locator('#setIn .cat').count()); // 0.339: a calm icon tile on every row (approved on the canvas; 0.293 had none)
   await page.locator('#setIn [data-page="data"]').click();
   await expect(page.locator('#setIn .bk-last').first()).toHaveText('Never');
   const w = await page.locator('#setIn .bk-last').first().evaluate(e => e.scrollWidth <= e.clientWidth + 1);

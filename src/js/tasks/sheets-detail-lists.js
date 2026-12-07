@@ -34,7 +34,7 @@ $('addBtn').onclick=()=>{
   const dl=defaultList(),sp0=inSpaceMode()?S.space:listOf(dl).space; // on Home too: the list you used last (0.276)
   const first=S.lists.find(l=>l.space===sp0);
   draft={stage:!S.space||S.stage==='done'?'today':S.stage,space:sp0,list:listOf(dl).space===sp0?dl:(first||{}).id,est:S.cfg.defEst};
-  $('newTitle').value='';$('saveBtn').disabled=true;$('addSheet').classList.remove('ad-open');$('adWhere').setAttribute('aria-expanded','false');drawAdd();openSheet('addSheet');
+  $('newTitle').value='';$('saveBtn').disabled=true;$('addSheet').classList.remove('ad-open');akMore=false;$('adWhere').setAttribute('aria-expanded','false');drawAdd();openSheet('addSheet');
   setTimeout(()=>{if($('addSheet').classList.contains('on'))$('newTitle').focus()},300);
 };
 $('optSpace').onclick=e=>{const b=e.target.closest('.opt');if(!b)return;draft.space=b.dataset.v;

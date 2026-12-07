@@ -109,6 +109,7 @@ test('add sheet: "#space 45m" sets space and time; a goal goes straight to its m
   await page.waitForTimeout(400);
   await page.locator('#tbAdd:visible, #addBtn:visible').first().click(); // the + opens the menu (0.278)
   await page.locator('#nwMenu [data-nwk="task"]').click();
+  if (await page.locator('[data-akmore]').isVisible()) await page.locator('[data-akmore]').click(); // phones: Space, Habit, Goal sit behind ··· (0.339)
   await page.locator('[data-ak="habit"]').click();
   await expect(page.locator('#addSpaceWrap')).toBeHidden();
   await expect(page.locator('[data-akhs=""]')).toHaveClass(/on/);
@@ -119,6 +120,7 @@ test('add sheet: "#space 45m" sets space and time; a goal goes straight to its m
   await page.waitForTimeout(400);
   await page.locator('#tbAdd:visible, #addBtn:visible').first().click(); // the + opens the menu (0.278)
   await page.locator('#nwMenu [data-nwk="task"]').click();
+  if (await page.locator('[data-akmore]').isVisible()) await page.locator('[data-akmore]').click(); // phones: Space, Habit, Goal sit behind ··· (0.339)
   await page.locator('[data-ak="goal"]').click();
   await expect(page.locator('#saveBtn')).toHaveText('Next: milestones');
   await page.fill('#newTitle', 'Learn Spanish');

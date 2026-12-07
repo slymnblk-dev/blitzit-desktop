@@ -90,7 +90,7 @@ function jrSummary(){const n=jrDays(),ms=jrAll().filter(j=>j.mood&&j.d.slice(0,7
 function drawJournal(){if(!jrOn)return;const y=$('journalPg').scrollTop,desk=jrDesk(),k=jrDay||today();
   const head=`${mhHead({title:'Journal',h1cls:'ib-h wn-h',cls:'jr-head',sum:`${new Date().toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'})} · ${jrSummary()}`,main:{label:'Write today',attr:'data-jrwrite'}})}`;
   $('jrIn').innerHTML=`<div class="set-top ib-top"><button class="icon-btn" id="jrBack" aria-label="Back">${BACK_SVG}</button></div>${head}
-    ${desk?`<div class="jr-gridx"><div class="jr-l">${jrCalHTML()}${jrEnergyHTML()}</div><div class="jr-r">${jrDayHTML(k)}${jrEarlierHTML()}</div></div>`
+    ${desk?`<div class="jr-gridx"><div class="jr-r">${jrDayHTML(k)}${jrEarlierHTML()}</div><div class="jr-l">${jrCalHTML()}${jrEnergyHTML()}</div></div>`
       :`<div class="jr-col">${jrDayHTML(k)}${k===today()?jrEnergyHTML():''}${jrEarlierHTML()}${jrCalHTML()}</div>`}`;
   $('journalPg').scrollTop=y}
 function openJournal(){if(!journalOn())return;

@@ -55,26 +55,26 @@ function wnItem(w){
 function drawWins(){if(!wnOn)return;const y=$('winsPg').scrollTop;
   const {days,keys,list}=wnCollect(wnWeek),per=wnPerDay(keys,list),max=Math.max(1,...per),n=list.length,c=wnCounts(list),best=wnBest(days,per),t=today();
   const prev=wnCollect(wnWeek-1).list.length;
-  const bars=days.map((d,i)=>{const k=keys[i],h=per[i]?Math.max(10,Math.round(per[i]/max*100)):4,top=per[i]===max&&per[i]>0;
-    return `<span class="wn-bar${top?' top':''}${k===t?' now':''}${k>t?' fut':''}"><i style="height:${h}%"></i><small>${d.toLocaleDateString(undefined,{weekday:'short'})}</small></span>`}).join('');
+  /* 0.339: the week as seven dots — a filled coral dot holds that day's count, today is ringed, days ahead are faint */
+  const bars=days.map((d,i)=>{const k=keys[i],top=per[i]===max&&per[i]>0;
+    return `<span class="wn-dot${per[i]?' on':''}${top?' top':''}${k===t?' now':''}${k>t?' fut':''}"><i>${per[i]||''}</i><small>${d.toLocaleDateString(undefined,{weekday:'short'})}</small></span>`}).join('');
   const chip=(v,l1,l2)=>v?`<span class="wn-chip"><b>${v}</b> ${v===1?l1:l2}</span>`:'';
   const chips=[chip(c.task,'task','tasks'),chip(c.streak,'streak','streaks'),chip(c.rt,'routine','routines'),chip(c.ms,'milestone','milestones'),chip(c.day,'won day','won days'),chip(c.mine,'of yours','of yours')].join('');
   const groups=keys.map((k,i)=>({k,d:days[i],ws:list.filter(w=>w.day===k).sort((a,b)=>(WN_RANK[a.kind]-WN_RANK[b.kind])||((b.at||0)-(a.at||0)))})).filter(g=>g.ws.length).reverse();
   const addRow=wnAdding?`<div class="wn-add on"><span class="wn-ic mine">${WN_I.mine}</span><input id="wnNew" placeholder="What went well?" maxlength="120" enterkeyhint="done" autocomplete="off" aria-label="Your win"><button class="ib-cap-go wn-go" data-wnsave aria-label="Add win">${I_UP}</button></div>`
     :`<button class="wn-add" data-wnadd><span class="wn-pl">${PLUS_S}</span>Add a win of your own</button>`;
-  const sum=n?`<b>${n}</b> ${n===1?'win':'wins'}${wnWeek===0?' so far':''}${best?` · best day <b>${best}</b>`:''}`:wnWeek===0?'Nothing in the jar yet this week':'A quiet week';
   const nav=`<div class="hp-nav"><button class="pm-btn" data-wnw="-1" aria-label="Previous week">${ARR_L}</button><button class="pm-btn" data-wnw="1" aria-label="Next week" ${wnWeek>=0?'disabled':''}>${ARR_R}</button></div>`;
   $('wnIn').innerHTML=`<div class="set-top ib-top"><button class="icon-btn" id="wnBack" aria-label="Back">${BACK_SVG}</button></div>
-    ${mhHead({title:'Wins',h1cls:'ib-h wn-h',cls:'wn-head',sum:`${wnRange(days)} · ${sum}`,
+    ${mhHead({title:'Wins',h1cls:'ib-h wn-h',cls:'wn-head',sum:`${wnRange(days)} · ${n?`<b>${n}</b> ${n===1?'win':'wins'}${wnWeek===0?' so far':''}`:wnWeek===0?'nothing in the jar yet':'a quiet week'}${prev?` · the week before ${prev}`:''}`, /* 0.339: the best day now sits in the jar */
       period:{label:wnWeekLbl(wnWeek),prev:'data-wnw="-1"',next:'data-wnw="1"',nextOff:wnWeek>=0,prevLbl:'Previous week',nextLbl:'Next week',aria:'Week'},
       main:n?{label:'Week reel',attr:'data-wnreel',cls:'wn-reelb'}:null})}
     <div class="wn-grid"><div class="wn-l">
-      <div class="wn-jar"><div class="wn-jt"><div><span class="pg-eye wn-je">The jar</span><b class="wn-n">${n}</b></div>
-        <div class="wn-bars" role="img" aria-label="Wins per day: ${days.map((d,i)=>`${d.toLocaleDateString(undefined,{weekday:'long'})} ${per[i]}`).join(', ')}">${bars}</div></div>
+      <div class="wn-jar"><div class="wn-jt"><b class="wn-n">${n}</b><span class="wn-nl">${n===1?'win':'wins'} ${wnWeek===0?'this week':'that week'}${best?` · best day <b>${best}</b>`:''}</span></div>
+        <div class="wn-dots" role="img" aria-label="Wins per day: ${days.map((d,i)=>`${d.toLocaleDateString(undefined,{weekday:'long'})} ${per[i]}`).join(', ')}">${bars}</div>
         ${chips?`<div class="wn-chips">${chips}</div>`:''}
         ${!n?`<p class="wn-empty">${wnWeek===0?'Finish a task, keep a habit or climb a milestone and it lands here. Or add a win of your own.':'Nothing was saved that week.'}</p>`:''}</div>
       ${wnWeek===0?addRow:''}
-      ${prev||n?`<p class="wn-cmp">${n>prev?`${n-prev} more than the week before.`:n===prev?'Same as the week before.':`The week before had ${prev}. Every win counts.`}</p>`:''}</div>
+      </div>
     <div class="wn-r">${groups.map(g=>`<div class="wn-day"><span class="pg-eye">${g.k===t?'Today':g.d.toLocaleDateString(undefined,{weekday:'long',month:'short',day:'numeric'})}</span><div class="wn-list">${g.ws.map(wnItem).join('')}</div></div>`).join('')}</div></div>`;
   $('winsPg').scrollTop=y;
   if(wnAdding){const i=$('wnNew');if(i)i.focus({preventScroll:true})}

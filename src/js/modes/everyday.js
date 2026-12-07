@@ -37,7 +37,11 @@ function akApply(){if(addKind!=='task'||!draft)return;if(!akBase)akBase={space:d
   const p=akParse($('newTitle').value);Object.assign(draft,akBase,p.list?{space:p.space,list:p.list}:{},p.est?{est:p.est}:{});drawAdd();$('saveBtn').disabled=!p.title}
 function drawKinds(){
   const ks=addKinds(),row=$('addKinds');if(!ks.some(k=>k[0]===addKind))addKind='task';
-  row.hidden=ks.length<2;row.innerHTML=ks.map(([k,l])=>`<button role="tab" data-ak="${k}" class="${addKind===k?'on':''}" aria-selected="${addKind===k}">${AK_IC[k]}${l}</button>`).join('');
+  /* 0.339 phones: Task · Note · List · ··· — the rest (Space, Habit, Goal) behind ··· (CSS hides .ak-x until .more) */
+  const many=ks.length>4;
+  row.hidden=ks.length<2;row.innerHTML=ks.map(([k,l],i)=>`<button role="tab" data-ak="${k}" class="${addKind===k?'on':''}${many&&i>2?' ak-x':''}" aria-selected="${addKind===k}">${AK_IC[k]}${l}</button>`).join('')
+    +(many?`<button class="ak-more" data-akmore aria-expanded="${!!akMore}" aria-label="${akMore?'Fewer':'More'}: ${ks.slice(3).map(x=>x[1]).join(', ')}">···</button>`:'');
+  row.classList.toggle('more',!!akMore);
   $('addSheet').dataset.kind=addKind;
   const t=$('newTitle'),x=$('addExtra');
   t.placeholder={task:'What needs doing?',note:'',habit:'New habit, e.g. Read 10 pages',goal:'What do you want to achieve?'}[addKind];
@@ -57,7 +61,8 @@ function drawKinds(){
   sb.style.background=addKind==='task'?color(draft?draft.stage:'today'):'var(--today)';sb.style.color=''; /* ④ 0.321: Save note / goal use the accent like every main button (were black/white) */
   sb.disabled=!(addKind==='note'?($('akNote').value.trim()):t.value.trim());
 }
-$('addKinds').addEventListener('click',e=>{const b=e.target.closest('[data-ak]');if(!b)return;const was=addKind;addKind=b.dataset.ak;haptic(5);
+var akMore=false;
+$('addKinds').addEventListener('click',e=>{if(e.target.closest('[data-akmore]')){akMore=!akMore;haptic(4);drawKinds();return}const b=e.target.closest('[data-ak]');if(!b)return;akMore=false;const was=addKind;addKind=b.dataset.ak;haptic(5);
   /* what's typed comes along when you switch between a one-line kind and a note */
   const a=$('akNote'),i=$('newTitle');if(addKind==='note'&&was!=='note'&&a&&!a.value.trim()&&i.value.trim())a.value=i.value;else if(was==='note'&&addKind!=='note'&&a&&!i.value.trim()&&a.value.trim())i.value=nbTitle(a.value);
   if(addKind==='task'){drawAdd();akApply()}drawKinds();(addKind==='note'?$('akNote'):$('newTitle')).focus()});
@@ -103,31 +108,41 @@ const _cdCi=hkBelow('ciCard','close-day',ciCard__core);hkLayer('ciCard','close-d
 /* Home shows one nudge at a time, the most timely first: tonight's check-in, then the weekly review, then the backup reminder */
 function homeNudge(){return ciCard()||reviewCard()||backupCard()}
 document.body.insertAdjacentHTML('beforeend','<div class="inbox-pg review-pg cd-pg" id="cdPg" role="dialog" aria-label="Close the day"><div class="ib-in" id="cdIn"></div></div>');
-let cdPick=null;
-function cdCands(){const sh=t=>shown(t)&&t.stage!=='done';return [...bySpaceOrder(S.tasks.filter(t=>sh(t)&&t.stage==='today')),...bySpaceOrder(S.tasks.filter(t=>sh(t)&&t.stage==='week'))].slice(0,6)}
-function openCloseDay(){cdOn=true;cdPick=(cdCands()[0]||{}).id||null;drawCloseDay();$('cdPg').classList.add('on');$('cdPg').scrollTop=0;haptic(6)}
+/* 0.339: three numbers for the day, habits as tick rows, and pick up to 3 tasks for tomorrow (numbered in the order you tap) */
+let cdPicks=[];const CD_MAX=3;var cdAll=false;
+function cdCands(){const sh=t=>shown(t)&&t.stage!=='done';return [...bySpaceOrder(S.tasks.filter(t=>sh(t)&&t.stage==='today')),...bySpaceOrder(S.tasks.filter(t=>sh(t)&&t.stage==='week'))].slice(0,12)}
+function openCloseDay(){cdOn=true;cdPicks=[];cdAll=false;drawCloseDay();$('cdPg').classList.add('on');$('cdPg').scrollTop=0;haptic(6)}
 function closeCloseDay(){if(!cdOn)return;cdOn=false;$('cdPg').classList.remove('on')}
+function cdStats(hs){const k=today(),done=S.tasks.filter(t=>t.stage==='done'&&t.doneAt&&dkey(t.doneAt)===k&&!t.archived).length,sec=+((S.focusLog||{})[k])||0;
+  const st=[[String(done),done===1?'task done':'tasks done']];if(sec>=60)st.push([fmt(Math.round(sec/60)),'focused']);if(hs.length)st.push([`${hs.filter(h=>hbStats(h).dt).length}/${hs.length}`,'habits']);return st}
 function drawCloseDay(){
-  const hs=habitsOn()?hbAll().filter(h=>{const s=hbStats(h);return s.due||s.dt}):[],cs=cdCands();
+  const hs=habitsOn()?hbAll().filter(h=>{const s=hbStats(h);return s.due||s.dt}):[],cs=cdCands(),st=cdStats(hs),shown_=cdAll?cs:cs.slice(0,4);
+  cdPicks=cdPicks.filter(id=>cs.some(t=>t.id===id));
   $('cdIn').innerHTML=`<div class="set-top"><button class="icon-btn" id="cdBack" aria-label="Close">${BACK_SVG}</button></div>
-    <div class="rv-eye">${longDate()}</div><h1 class="rv-h">Close the day.</h1>
-    ${hs.length?`<div class="gd-sec"><h2>Habits</h2><span>${hs.filter(h=>hbStats(h).dt).length} of ${hs.length} done</span></div><div class="cd-chips">${hs.map(h=>{const s=hbStats(h);return `<button class="cd-chip${s.dt?' on':''}" data-hbt="${h.id}" aria-pressed="${s.dt}">${h.e?esc(h.e)+' ':''}${esc(h.name)}<span class="cd-ck">${ICK}</span></button>`}).join('')}</div>`:''}
-    <div class="gd-sec"><h2>Tomorrow starts with</h2></div>
-    ${cs.length?`<div class="g-tasks">${cs.map(t=>`<button class="g-trow cd-pick${cdPick===t.id?' on':''}" data-cdp="${t.id}" aria-pressed="${cdPick===t.id}"><span class="cd-radio"></span><span class="g-tx"><b>${esc(t.title)}</b><small>${esc(listOf(t.list).name)} · ${esc(STAGES[idx(t.stage)].name)}</small></span></button>`).join('')}</div>`
+    <h1 class="rv-h cd-h">Close the day.</h1><p class="cd-sub">${longDate()}</p>
+    <div class="cd-stats">${st.map(([v,l])=>`<div class="cd-st"><b>${v}</b><small>${l}</small></div>`).join('')}</div>
+    ${hs.length?`<div class="cd-sh"><span>Habits · tick what you did</span></div><div class="cd-card">${hs.map(h=>{const s=hbStats(h);return `<button class="cd-hb${s.dt?' on':''}" data-hbt="${h.id}" aria-pressed="${s.dt}"><span class="cd-hn">${h.e?esc(h.e)+' ':''}${esc(h.name)}</span><span class="cd-ck">${ICK}</span></button>`}).join('')}</div>`:''}
+    <div class="cd-sh"><span>Tomorrow starts with</span>${cs.length?`<small>pick up to ${CD_MAX}${cdPicks.length?` · ${cdPicks.length} picked`:''}</small>`:''}</div>
+    ${cs.length?`<div class="cd-card">${shown_.map(t=>{const n=cdPicks.indexOf(t.id)+1,full=!n&&cdPicks.length>=CD_MAX;return `<button class="cd-pick${n?' on':''}${full?' full':''}" data-cdp="${t.id}" aria-pressed="${!!n}"${n?` aria-label="${esc(t.title)}, pick ${n}"`:''}><span class="cd-num">${n||''}</span><span class="g-tx"><b>${esc(t.title)}</b><small>${esc(listOf(t.list).name)} · ${esc(STAGES[idx(t.stage)].name)}</small></span></button>`}).join('')}
+      ${!cdAll&&cs.length>shown_.length?`<button class="cd-more" data-cdall>+ ${cs.length-shown_.length} more from your day and week</button>`:''}</div>`
       :`<p class="gd-hint">Nothing planned yet. Add a task for tomorrow and it will be waiting.</p>`}
-    <button class="primary gs-next" id="cdGo">Close the day</button>`;
+    <div class="cd-foot"><button class="primary gs-next" id="cdGo">Close the day</button></div>`;
 }
 function cdFinish(){
-  const t=cdPick!=null&&S.tasks.find(x=>x.id===cdPick);
-  if(t&&t.stage!=='today'&&!canPut(t.list,'today',t))return;
+  const ts=cdPicks.map(id=>S.tasks.find(x=>x.id===id)).filter(Boolean);
+  for(const t of ts)if(t.stage!=='today'&&!canPut(t.list,'today',t))return;
   closeCloseDay();
-  commit(()=>{S.cdDone=today();if(t){if(t.stage!=='today')setStage(t,'today');S.tasks=[t,...S.tasks.filter(x=>x!==t)]}},t?`Day closed. Tomorrow starts with “${t.title}”.`:'Day closed. Rest well.');
+  commit(()=>{S.cdDone=today();ts.forEach(t=>{if(t.stage!=='today')setStage(t,'today')});S.tasks=[...ts,...S.tasks.filter(x=>!ts.includes(x))]},
+    ts.length?`Day closed. Tomorrow starts with “${ts[0].title}”${ts.length>1?` and ${ts.length-1} more`:''}.`:'Day closed. Rest well.');
   haptic([8,30,12]);
 }
 $('cdPg').addEventListener('click',e=>{
   if(e.target.closest('#cdBack'))return closeCloseDay();
   if(e.target.closest('#cdGo'))return cdFinish();
-  const p=e.target.closest('[data-cdp]');if(p){cdPick=+p.dataset.cdp;haptic(4);return drawCloseDay()}
+  if(e.target.closest('[data-cdall]')){cdAll=true;haptic(4);return drawCloseDay()}
+  const p=e.target.closest('[data-cdp]');if(p){const id=+p.dataset.cdp,i=cdPicks.indexOf(id);
+    if(i>=0)cdPicks.splice(i,1);else if(cdPicks.length<CD_MAX)cdPicks.push(id);else{toast(`Up to ${CD_MAX}. Tap one to swap it out.`);return}
+    haptic(4);return drawCloseDay()}
 });
 $('cdPg').addEventListener('keydown',e=>{if(e.key==='Escape'){e.stopPropagation();closeCloseDay()}});
 document.addEventListener('click',e=>{

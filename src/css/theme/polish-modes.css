@@ -151,3 +151,115 @@
 #mtIn .mt2-body>.mt2-r .mt2-log{position:absolute;top:14px;right:14px;transform:none;opacity:1;width:36px;height:36px;border-radius:50%;background:var(--surface2);color:var(--text)}
 @media (min-width:1100px){#mtIn .mt2-body>.mt2-r.okr{grid-column:span 2}}
 @media (max-width:1099px){#mtIn .mt2-body:not(:has(.mt2-spg,.mt2-empty)){grid-template-columns:minmax(0,1fr);gap:12px}#mtIn .mt2-body>.mt2-r .mt2-v b{font-size:38px}}
+
+/* ⑩ Add a task on phones (0.339): Task · Note · List · ··· as one switch; Where, When and Time are rows of one card */
+#addKinds .ak-more{display:none}
+@media (min-width:601px){#addSheet .ad-card,#addSheet .ad-row{display:contents}}
+@media (max-width:600px){
+  #addKinds{display:flex;flex-wrap:wrap;gap:4px;padding:4px;border-radius:22px;background:var(--bg);margin:4px 0 16px}
+  #addKinds button{flex:1 1 0;min-width:0;flex-direction:row;justify-content:center;gap:6px;height:36px;padding:0 8px;border-radius:999px;background:none;font-size:14px;font-weight:600;color:var(--muted)}
+  #addKinds button svg{display:none}
+  #addKinds button.on{background:var(--text);color:var(--bg)}
+  #addKinds .ak-more{display:flex;flex:0 0 52px;font-size:16px;font-weight:800;letter-spacing:1px}
+  #addKinds .ak-more[aria-expanded="true"]{color:var(--text);background:var(--surface2)}
+  #addKinds:not(.more) .ak-x:not(.on){display:none}
+  #addKinds.more{display:grid;grid-auto-flow:row;grid-template-columns:repeat(3,minmax(0,1fr))}
+  #addKinds.more .ak-more{display:none}
+  #addSheet[data-kind="task"] .ad-card{display:flex;flex-direction:column;background:var(--bg);border-radius:20px;overflow:hidden;margin:4px 0 6px}
+  #addSheet .ad-card .ad-where{margin:0;border-radius:0;background:none;border-bottom:1px solid var(--line)}
+  #addSheet .ad-card #addSpaceWrap,#addSheet .ad-card #addListWrap{padding:4px 16px 10px;border-bottom:1px solid var(--line)}
+  #addSheet .ad-row{display:flex;align-items:center;gap:12px;min-height:56px;padding:0 10px 0 16px}
+  #addSheet .ad-row+.ad-row{border-top:1px solid var(--line)}
+  #addSheet .ad-row .lbl{width:56px;flex:none;margin:0!important;padding:0;font-size:13px;color:var(--muted)}
+  #addSheet .ad-row .opts{flex:1;min-width:0;display:flex;gap:4px;margin:0!important;padding:0!important;overflow:visible;flex-wrap:nowrap}
+  #addSheet .ad-row .opt{flex:1 1 0;min-width:0;height:36px;padding:0 6px;justify-content:center;font-size:13px;white-space:nowrap}
+  #addSheet .ad-row .opt i{display:none}
+}
+
+/* ⑬ Settings (phone + computer): a calm icon tile on each row; rows read lighter on phones */
+.cat-ic{width:34px;height:34px;border-radius:11px;background:var(--surface2);color:var(--text);display:grid;place-items:center;flex:none}
+.cat-ic svg{width:18px;height:18px}
+.settings .cat{justify-content:flex-start}
+.settings .cat .cat-t{flex:1}
+@media (max-width:1099px){
+  .settings .cats .cat{gap:14px;padding:12px 14px;min-height:60px}
+  .settings .cats .cat-t{font-size:17px;font-weight:600;letter-spacing:-.01em}
+  .settings .cats .cat-t small{font-size:13px;margin-top:2px}
+}
+
+/* ⑪ Wins (phone + computer): one big number with its words, the week as seven dots, an outlined add row */
+#winsPg .wn-jt{align-items:baseline;justify-content:flex-start;gap:12px;flex-wrap:wrap}
+#winsPg .wn-nl{font-size:15px;color:var(--muted)}
+#winsPg .wn-nl b{color:var(--text);font-weight:600}
+.wn-dots{display:flex;margin-top:18px}
+.wn-dot{flex:1;display:flex;flex-direction:column;align-items:center;gap:8px;min-width:0}
+.wn-dot i{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:13px;font-weight:800;box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--text) 14%,transparent);color:var(--muted)}
+.wn-dot.on i{background:var(--today);box-shadow:none;color:#fff}
+:root[data-ui="flow"] .wn-dot.on i{color:var(--fl-ink,#fff)}
+.wn-dot.now i{outline:2px solid var(--text);outline-offset:2px}
+.wn-dot.fut i{opacity:.45}
+.wn-dot small{font-size:11px;color:var(--muted)}
+.wn-dot.now small{color:var(--text);font-weight:700}
+@media (min-width:1100px){.wn-dot i{width:40px;height:40px;font-size:14px}}
+#winsPg .wn-add:not(.on){background:none;box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--text) 12%,transparent);border-radius:18px}
+
+/* ⑫ Close the day (phone + computer): the day in numbers, habits as tick rows, up to 3 numbered picks, the button stays at the bottom */
+.cd-h{margin-top:6px}
+.cd-sub{margin:8px 0 18px;font-size:15px;color:var(--muted)}
+.cd-stats{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px;padding:16px 18px;border-radius:22px;background:var(--surface);margin-bottom:22px}
+.cd-st b{display:block;font-size:26px;font-weight:800;letter-spacing:-.02em;line-height:1.1;white-space:nowrap}
+.cd-st small{font-size:12px;color:var(--muted)}
+.cd-sh{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:0 4px 10px}
+.cd-sh span{font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.cd-sh small{font-size:13px;color:var(--muted)}
+.cd-card{background:var(--surface);border-radius:22px;overflow:hidden;margin-bottom:22px}
+.cd-hb,.cd-pick{display:flex;align-items:center;gap:14px;width:100%;min-height:54px;padding:8px 16px;text-align:left;color:var(--text);background:none;border:0;font:inherit}
+.cd-card>*+*{border-top:1px solid var(--line)}
+.cd-hn{flex:1;min-width:0;font-size:16px;font-weight:600}
+.cd-hb .cd-ck{width:30px;height:30px;flex:none}
+.cd-hb .cd-ck svg{width:14px;height:14px}
+.cd-hb.on .cd-ck{background:var(--today);box-shadow:none;color:#fff}
+:root[data-ui="flow"] .cd-hb.on .cd-ck{color:var(--fl-ink,#fff)}
+.cd-num{width:26px;height:26px;border-radius:50%;flex:none;display:grid;place-items:center;font-size:13px;font-weight:800;box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--text) 20%,transparent)}
+.cd-pick.on .cd-num{background:var(--today);box-shadow:none;color:#fff}
+:root[data-ui="flow"] .cd-pick.on .cd-num{color:var(--fl-ink,#fff)}
+.cd-pick.full{opacity:.55}
+.cd-pick .g-tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.cd-pick .g-tx b{font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cd-pick .g-tx small{font-size:12px;color:var(--muted)}
+.cd-more{display:block;width:100%;padding:14px 16px;text-align:left;font-size:14px;color:var(--muted);background:none;border:0;font:inherit}
+.cd-foot{position:sticky;bottom:0;padding:14px 0 calc(16px + env(safe-area-inset-bottom,0px));background:linear-gradient(transparent,var(--bg) 30%)}
+.cd-foot #cdGo{width:100%;margin:0}
+
+/* ⑭ Journal on a computer: today is the hero on the left, the month sits on the right as its own card */
+@media (min-width:1100px){
+  #journalPg .jr-gridx{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:20px}
+  #journalPg .jr-r .jr-card{padding:22px 22px 18px;gap:12px}
+  #journalPg .jr-r .jr-card.now .jr-in{font-size:22px;font-weight:600;line-height:1.35;min-height:64px}
+  #journalPg .jr-r .jr-card .jr-in{font-size:18px}
+  #journalPg .jr-l{position:sticky;top:24px}
+  #journalPg .jr-cal{padding:20px}
+  #journalPg .jr-c{height:44px}
+}
+
+/* ⑮ Vision tidy-up (phone + computer): the examples note is one quiet line, bigger area chips, a dashed Add tile */
+#visionPg .vb-exb{background:none;padding:0 4px;margin:0 0 14px;font-size:13px}
+#visionPg .vb-exb b{font-weight:600}
+#visionPg .vb-exb button{height:30px;padding:0 12px;border-radius:999px;background:var(--surface);font-size:13px;font-weight:600}
+#visionPg .vb-chip{height:38px;padding:0 16px}
+#visionPg .vb-addc{box-shadow:none;border:1.5px dashed color-mix(in srgb,var(--text) 16%,transparent);border-radius:20px;min-height:120px;font-weight:600}
+@media (hover:hover){#visionPg .vb-addc:hover{background:var(--surface)}}
+
+/* ⑯ Weekly review (phone + computer): the week in numbers, two columns on a computer, Keep · Backlog · Let go per task */
+@media (min-width:1100px){.review-pg .ib-in:has(.rv-cols){max-width:1040px}}
+.rv-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin:18px 0 6px}
+.rv-st{background:var(--surface);border-radius:20px;padding:16px 18px}
+.rv-st b{display:block;font-size:30px;font-weight:800;letter-spacing:-.03em;line-height:1.1;font-variant-numeric:tabular-nums}
+.rv-st small{font-size:13px;color:var(--muted)}
+@media (max-width:600px){.rv-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.rv-st b{font-size:24px}}
+@media (min-width:1100px){.rv-cols{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:20px;align-items:start}.rv-cols.one{grid-template-columns:1fr}}
+.rv-seg{display:flex;gap:2px;padding:3px;border-radius:999px;background:var(--bg);flex:none}
+.rv-seg button{height:30px;padding:0 12px;border-radius:999px;font-size:13px;font-weight:600;color:var(--muted);background:none}
+.rv-seg button.on{background:var(--text);color:var(--bg);cursor:default}
+@media (hover:hover){.rv-seg button:not(.on):hover{background:var(--surface2);color:var(--text)}}
+@media (max-width:600px){#reviewPg .rv-row{flex-wrap:wrap;row-gap:8px}#reviewPg .rv-row .rv-tt{flex-basis:100%}#reviewPg .rv-seg{margin-left:auto}}

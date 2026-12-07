@@ -12,6 +12,7 @@
 #addSheet:not([data-kind="task"])[data-kind] #optStage,#addSheet:not([data-kind="task"])[data-kind] #optEst,
 #addSheet:not([data-kind="task"])[data-kind] #optStage+.lbl{display:none!important}
 #addSheet:not([data-kind="task"])[data-kind] .sheet-in>.lbl{display:none}
+#addSheet:not([data-kind="task"])[data-kind] .ad-row{display:none!important} /* 0.339: When / Estimate live in .ad-row */
 .ak-extra .lbl{display:block!important}
 .ak-extra .opt small{font-size:12px;opacity:.6;margin-left:2px;font-weight:600}
 .ak-tip{margin:10px 2px 0;font-size:13px;line-height:1.4;color:var(--muted)}

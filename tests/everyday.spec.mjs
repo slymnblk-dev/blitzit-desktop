@@ -27,6 +27,7 @@ test('one + for everything: Task · Note by default; habit and goal kinds when t
   await page.locator('#nwMenu [data-nwk="task"]').click();
   await expect(page.locator('#addKinds [data-ak]')).toHaveCount(5); // Task · Note · List · Space · Habit
   // habit
+  if (await page.locator('[data-akmore]').isVisible()) await page.locator('[data-akmore]').click(); // phones: Space, Habit, Goal sit behind ··· (0.339)
   await page.locator('[data-ak="habit"]').click();
   await expect(page.locator('#saveBtn')).toHaveText('Add habit');
   await page.fill('#newTitle', 'Stretch');
