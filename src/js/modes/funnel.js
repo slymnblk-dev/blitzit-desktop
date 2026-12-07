@@ -4,10 +4,10 @@
    funnel task is an ordinary task (focus, repeat, reminders, search, sync and undo just work).
    S.cfg.fn = {space, steps:[{list, target (0 = none), open (always open)}], unl:{d:'YYYY-MM-DD', lists:[…]},
                 daily:{list,n} | null, weekly:{list,n} | null (optional targets), won:'YYYY-MM-DD' (funnel done → a Win, once a day)}
-   S.cfg.funnel = mode on/off · S.cfg.fnFree = no locks · S.cfg.fnView = 'funnel' (default) or 'focus' · S.cfg.fnHome = a Now card on Home. A task can count for more than one: t.amt (default 1).
+   S.cfg.funnel = mode on/off · S.cfg.fnFree = no locks · (0.338: the Focus view is gone; an old S.cfg.fnView is ignored) · S.cfg.fnHome = a Now card on Home. A task can count for more than one: t.amt (default 1).
    A step today = what you finished today ÷ its target (no target: ÷ everything planned in it today).
    The next step opens when the one before is half way, when it is set to "always open", or when you open it anyway. */
-var fnOn=false,fnSel=null,fnShowDone=false,fnEdit=false,fnAsk=null,fnView='funnel',fnFlash=null,fnNote=null,fnNoteT=0,fnDay=null;
+var fnOn=false,fnSel=null,fnShowDone=false,fnEdit=false,fnAsk=null,fnFlash=null,fnNote=null,fnNoteT=0,fnDay=null;
 const FN_BACK_DAYS=30;
 const FN_MIN=3,FN_MAX=8;
 function funnelOn(){return !!(S.cfg&&S.cfg.funnel)}
@@ -64,15 +64,16 @@ function fnTargetsHTML(){const ts=['daily','weekly'].map(fnTarget).filter(Boolea
 document.body.insertAdjacentHTML('beforeend','<div class="inbox-pg rh-pg fn-pg" id="funnelPg" role="region" aria-label="Funnel"><div class="ib-in" id="fnIn"></div></div>');
 const fnDesk=()=>matchMedia('(min-width:1100px)').matches;
 const fnEsc=s=>esc(s).replace(/'/g,'&#39;');
+/* 0.338 · Calm bars (Suly's pick B): each step is a numbered bar that fills coral; locked steps are outlines; only the next one says when it opens */
 function fnRow(st,i,m){const s=m.stats[i],l=listOf(st.list),open=m.open[i],sel=i===m.sel,next=!open&&i===m.nx;
-  const ct=!open?(next&&m.need?`opens at ${m.need}/${m.stats[i-1].goal}`:''):s.full?'done':s.goal?`${s.c} / ${s.goal}`:'';
+  const ct=s.full?'done':s.goal?`${s.c}/${s.goal}`:open?'':'';
   return `<button class="fn-row${sel?' sel':''}${open?'':' lock'}${next?' next':''}${s.full?' full':''}${fnFlash===st.list?' flash':''}" data-fnstep="${st.list}" aria-label="${fnEsc(l.name)}, ${open?(s.goal?s.c+' of '+s.goal:'open'):'locked'}"${sel?' aria-current="true"':''}>
-    ${open?`<span class="fn-fill" style="width:${(s.p*100).toFixed(1)}%"></span>`:''}<span class="fn-rc"><span class="fn-nm">${esc(l.name)}</span><span class="fn-ct">${ct}</span></span></button>`}
+    <span class="fn-n">${i+1}</span><span class="fn-trk">${open?`<span class="fn-fill" style="width:${(s.p*100).toFixed(1)}%"></span>`:''}<span class="fn-rc"><span class="fn-nm">${esc(l.name)}</span>${next&&m.need?`<span class="fn-op">· opens at ${m.need}/${m.stats[i-1].goal}</span>`:''}</span></span><span class="fn-ct">${ct}</span></button>`}
 function fnTaskRow(t,now){const a=fnAmt(t),done=t.stage==='done';if(fnPast())return `<div class="fn-task done ro"><span class="fn-tick">${FN_TICK}</span><span class="fn-tt"><b>${esc(t.title)}</b>${a>1?`<i class="fn-amt">×${a}</i>`:''}</span></div>`;
   return `<div class="fn-task${now?' now':''}${done?' done':''}" data-fntask="${t.id}">
     <button class="fn-tick" data-fntick="${t.id}" aria-label="${done?'Mark not done':'Mark done'}: ${fnEsc(t.title)}">${done?FN_TICK:''}</button>
     <button class="fn-tt" data-fnopen="${t.id}"><b>${esc(t.title)}</b>${a>1?`<i class="fn-amt">×${a}</i>`:''}</button>
-    ${now?`<button class="fn-go" data-fngo="${t.id}" aria-label="Start focus on ${fnEsc(t.title)}">${FN_PLAY}</button>`:''}
+    ${now?`<button class="fn-go" data-fngo="${t.id}" aria-label="Start focus on ${fnEsc(t.title)}">${FN_PLAY}<span>Start</span></button>`:''}
     ${done?'':MORE(`data-fnm="${t.id}"`,'More for this task')}</div>`}
 function fnPanel(m){const st=m.steps[m.sel];if(!st)return '';const l=listOf(st.list),s=m.stats[m.sel],open=fnOpenTasks(st.list),done=fnDoneTasks(st.list);
   return `<div class="fn-panel">${fnNoteHTML()}<span class="fn-eye">Step ${m.sel+1} of ${m.steps.length}</span>
@@ -84,38 +85,21 @@ function fnPanel(m){const st=m.steps[m.sel];if(!st)return '';const l=listOf(st.l
     <label class="fn-add"><span class="wn-pl">${PLUS_S}</span><input id="fnNew" placeholder="Add to ${fnEsc(l.name)}…" maxlength="200" enterkeyhint="done" autocomplete="off" aria-label="Add a task to ${fnEsc(l.name)}"></label>${fnComingHTML(m)}</div>`}`}
 /* what opens next, and how far away it is */
 function fnComingHTML(m){if(fnPast()||m.nx<1||!m.left)return '';const nx=listOf(m.steps[m.nx].list),pv=listOf(m.steps[m.nx-1].list);
-  return `<div class="fn-coming"><span>${FN_LOCK}</span><span>${esc(nx.name)} opens after <b>${m.left} more</b> in ${esc(pv.name)}</span></div>`}
+  const need=m.need||0,dots=need&&need<=8?`<span class="fn-dots" aria-hidden="true">${Array.from({length:need},(_,k)=>`<i${k<need-m.left?' class="on"':''}></i>`).join('')}</span>`:'';
+  return `<div class="fn-coming"><span>${FN_LOCK}</span><span>${esc(nx.name)} opens after <b>${m.left} more</b> in ${esc(pv.name)}</span>${dots}</div>`}
 /* goals for the whole funnel: the funnel pours into them — one stem from the tip splits to a card per goal */
+/* goals for the whole funnel: a ring per goal under the bars (0.338) */
+function fnRing(p,lbl){const r=17,c=2*Math.PI*r,d=p>0?Math.max(4,c*Math.min(1,p)):0;
+  return `<span class="fn-ring" aria-hidden="true"><svg viewBox="0 0 42 42"><circle cx="21" cy="21" r="${r}"/><circle class="on" cx="21" cy="21" r="${r}" stroke-dasharray="${d.toFixed(1)} ${c.toFixed(1)}"/></svg><b>${lbl}</b></span>`}
 function fnGoalsHTML(){const ts=['daily','weekly'].map(fnTarget).filter(Boolean),past=fnPast();
-  if(!ts.length)return past?'':`<div class="fn-goals"><span class="fn-stem"></span><button class="fn-ginv" data-fnedit>${TGT_I}Add a daily or weekly goal</button></div>`;
-  const met=ts.map(t=>t.c>=t.n),split=ts.length>1;
-  const stem=split?`<svg class="fn-ysplit${met.some(Boolean)?' lit':''}" viewBox="0 0 200 34" aria-hidden="true"><path d="M100 0 V12 Q100 18 92 18 H28 Q20 18 20 26 V34 M100 12 Q100 18 108 18 H172 Q180 18 180 26 V34"/></svg>`:`<span class="fn-stem${met[0]?' lit':''}"></span>`;
-  return `<div class="fn-goals">${stem}<div class="fn-gcards">${ts.map((t,k)=>`<div class="fn-goal${met[k]?' met':''}${t.kind==='weekly'?' wk':''}"><span class="fn-geye">${t.kind==='daily'?(past?'That day':'Today'):(past?'That week':'This week')}${met[k]?' ✓':''}</span>
-    <b class="fn-gv">${t.c}<span>/${t.n}</span></b><span class="fn-gu">${esc(listOf(t.list).name.toLowerCase())}${met[k]?' · met':''}</span><i><b style="width:${(t.p*100).toFixed(0)}%"></b></i></div>`).join('')}</div></div>`}
+  if(!ts.length)return past?'':`<div class="fn-goals"><button class="fn-ginv" data-fnedit>${TGT_I}Add a daily or weekly goal</button></div>`;
+  return `<div class="fn-goals"><div class="fn-gcards">${ts.map(t=>{const met=t.c>=t.n,lbl=t.kind==='daily'?(past?'That day':'Today'):(past?'That week':'This week');
+    return `<div class="fn-goal${met?' met':''}${t.kind==='weekly'?' wk':''}" role="group" aria-label="${lbl}: ${t.c} of ${t.n} ${fnEsc(listOf(t.list).name.toLowerCase())}">${fnRing(t.p,`${t.c}/${t.n}`)}<span class="fn-gt"><span class="fn-geye">${lbl}${met?' ✓':''}</span><span class="fn-gu">${t.n} ${esc(listOf(t.list).name.toLowerCase())}${met?' · met':''}</span></span></div>`}).join('')}</div></div>`}
 const TGT_I='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/></svg>';
 /* a quiet line after a step fills or opens: no confetti here, the big moment is the whole funnel */
 const fnNoteHTML=()=>fnNote&&Date.now()-fnNoteT<4500?`<div class="fn-note" role="status"><span>${FN_TICK}</span>${esc(fnNote)}</div>`:'';
-/* Focus view: the same steps as a thin line, and only the task you are on, big and calm */
-function fnStepLine(m){return `<div class="fn-line" role="group" aria-label="Steps">${m.steps.map((st,i)=>{const s=m.stats[i],l=listOf(st.list);
-  return `<button class="fn-seg${i===m.sel?' sel':''}${m.open[i]?'':' lock'}${s.full?' full':''}${fnFlash===st.list?' flash':''}" data-fnstep="${st.list}" aria-label="${fnEsc(l.name)}, ${m.open[i]?(s.goal?s.c+' of '+s.goal:'open'):'locked'}"${i===m.sel?' aria-current="true"':''}>
-    <i><b style="width:${(s.p*100).toFixed(1)}%"></b></i><span>${esc(l.name)}</span></button>`}).join('')}</div>`}
-function fnHeroHTML(m){const st=m.steps[m.sel],l=listOf(st.list),s=m.stats[m.sel],open=fnOpenTasks(st.list),t=open[0],nx=m.steps.findIndex((x,i)=>i>m.sel&&m.open[i]);
-  const eye=`${esc(l.name)}${s.goal?` · ${s.c} of ${s.goal}`:''}`;
-  if(!t)return `<div class="fn-hero calm"><div class="fn-hin"><span class="fn-eye">${eye}</span><b class="fn-ht">${s.c?`${esc(l.name)} is done for today`:`Nothing planned in ${esc(l.name)}`}</b>
-    <small class="fn-hs">${s.c?'Nice work.':'Add a task below, or pick another step.'}</small>
-    ${nx>=0?`<div class="fn-hb"><button class="fn-main" data-fngoto="${m.steps[nx].list}">Go to ${esc(listOf(m.steps[nx].list).name)}</button></div>`:''}</div></div>`;
-  const sub=(t.notes||'').split('\n')[0].trim();
-  return `<div class="fn-hero"><div class="fn-hin"><span class="fn-eye">${eye}</span><b class="fn-ht">${esc(t.title)}${fnAmt(t)>1?` <i class="fn-amt">×${fnAmt(t)}</i>`:''}</b>${sub?`<small class="fn-hs">${esc(sub.slice(0,120))}</small>`:''}
-    <div class="fn-hb"><button class="fn-main" data-fngo="${t.id}">${FN_PLAY}Start</button><button class="fn-soft" data-fntick="${t.id}">Done</button>${MORE(`data-fnm="${t.id}"`,'More for this task')}</div></div></div>`}
-function fnFocusHTML(m){const st=m.steps[m.sel];if(!st)return '';const open=fnOpenTasks(st.list).slice(1),done=fnDoneTasks(st.list),l=listOf(st.list);
-  return `<div class="fn-focus">${fnStepLine(m)}<span class="fn-eye fn-lnow">Step ${m.sel+1} of ${m.steps.length} · ${esc(l.name)}</span>${fnAsk?fnAskHTML(m):''}
-    <div class="fn-fgrid"><div class="fn-fl">${fnNoteHTML()}${fnHeroHTML(m)}${fnTargetsHTML()}</div>
-    <div class="fn-fr">${open.length?`<span class="fn-eye">Up next</span><div class="fn-list">${open.map(t=>fnTaskRow(t,false)).join('')}</div>`:''}
-      ${done.length?`<button class="fn-dn" data-fndone aria-expanded="${fnShowDone}">${done.length} done · ${fnShowDone?'Hide':'Show'}</button>${fnShowDone?`<div class="fn-list">${done.map(t=>fnTaskRow(t,false)).join('')}</div>`:''}`:''}
-      <label class="fn-add"><span class="wn-pl">${PLUS_S}</span><input id="fnNew" placeholder="Add to ${fnEsc(l.name)}…" maxlength="200" enterkeyhint="done" autocomplete="off" aria-label="Add a task to ${fnEsc(l.name)}"></label></div></div></div>`}
 const FN_SUN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>';
 const FN_MOON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>';
-/* ‹ day › — look back up to a month; today has no "next" */
 function fnDayNav(){const k=fnKey(),d=new Date(k+'T12:00:00'),min=dkey(Date.now()-FN_BACK_DAYS*864e5);
   const lbl=(fnPast()?'':'Today · ')+d.toLocaleDateString(undefined,{weekday:fnPast()?'long':'short',day:'numeric',month:'long'});
   return `<span class="fn-day"><button class="fn-dnb" data-fnday="-1" aria-label="Previous day"${k<=min?' disabled':''}>‹</button><span class="pg-eye">${lbl}</span><button class="fn-dnb" data-fnday="1" aria-label="Next day"${fnPast()?'':' disabled'}>›</button></span>`}
@@ -147,21 +131,17 @@ function drawFunnel(){if(!fnOn)return;const pg=$('funnelPg'),y=pg.scrollTop,sp=f
   if(!fnReady()){$('fnIn').innerHTML=`${top}<div class="fn-head"><div><h1 class="ib-h wn-h">Funnel</h1><div class="pg-sum">${new Date().toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long'})}</div></div></div>${fnSetupHTML()}`;return}
   if(fnEdit){$('fnIn').innerHTML=`${top}<div class="fn-head"><div><h1 class="ib-h wn-h">Edit steps</h1><div class="pg-sum">${esc(sp.name)}</div></div></div>${fnEditHTML()}`;pg.scrollTop=y;return}
   const m=fnModel(),left=fnLeftToday(),past=fnPast(),done=m.stats.reduce((n,s)=>n+s.c,0);
-  const sum=past?`${done} finished that day · looking back`:left?`${left} to do today`:'All done for today';
+  const sum=(past?`${done} finished that day · looking back`:left?`<b>${left}</b> to do today`:'All done for today')+(past?'':` · step <b>${m.sel+1}</b> of ${m.steps.length}`);
   const pill=(on,attr,ic,lbl)=>on?`<button class="icon-btn fn-pill" ${attr} aria-label="${lbl}" title="${lbl}">${ic}</button>`:'';
   $('fnIn').innerHTML=`${top}<div class="fn-head"><div>${fnDayNav()}<h1 class="ib-h wn-h">Funnel</h1><div class="pg-sum">${sum}</div></div>
-      <div class="fn-tools">${past?`<button class="fn-soft fn-today" data-fnday="0">Back to today</button>`:`<div class="segc fn-vsw" role="group" aria-label="View">${['funnel','focus'].map(v=>`<button data-fnview="${v}" class="${fnView===v?'on':''}" aria-pressed="${fnView===v}">${v==='funnel'?'Funnel':'Focus'}</button>`).join('')}</div>`}
+      <div class="fn-tools">${past?`<button class="fn-soft fn-today" data-fnday="0">Back to today</button>`:''}
       <span class="fn-tr">${past?'':pill(typeof planOn==='function'&&planOn(),'data-fnplan',FN_SUN,'Plan the day')+pill(typeof journalOn==='function'&&journalOn(),'data-fnjr',FN_MOON,'Close the day')}
       <button class="icon-btn fn-gear" data-fnedit aria-label="Edit steps">${FN_GEAR}</button></span></div></div>
-    ${fnView==='focus'&&!past?fnFocusHTML(m):`<div class="fn-grid"><div class="fn-l"><div class="fn-shape" id="fnShape">${m.steps.map((s,i)=>fnRow(s,i,m)).join('')}</div>${fnAsk?fnAskHTML(m):''}${fnGoalsHTML()}</div>${fnPanel(m)}</div>`}`;
-  fnShape();pg.scrollTop=y}
-/* the one-piece funnel: a soft trapezoid clipped around the stacked rows, and each label kept inside its narrowing row */
-function fnShape(){const el=$('fnShape');if(!el)return;const w=el.offsetWidth,h=el.offsetHeight;if(!w||!h)return;const tip=.42,r=14,bx=(w-w*tip)/2;
-  el.style.clipPath=`path('M ${r} 0 L ${w-r} 0 Q ${w} 0 ${w-3} ${r} L ${w-bx+4} ${h-10} Q ${w-bx} ${h} ${w-bx-r} ${h} L ${bx+r} ${h} Q ${bx} ${h} ${bx-4} ${h-10} L 3 ${r} Q 0 0 ${r} 0 Z')`;
-  [...el.children].forEach(row=>{const yc=row.offsetTop+row.offsetHeight/2,vis=Math.max(80,w-2*bx*(yc/h)-28);row.querySelector('.fn-rc').style.maxWidth=vis+'px'})}
-addEventListener('resize',()=>{if(fnOn)fnShape()});
+    <div class="fn-grid"><div class="fn-l"><div class="fn-bars" role="group" aria-label="Steps">${m.steps.map((s,i)=>fnRow(s,i,m)).join('')}</div>${fnAsk?fnAskHTML(m):''}${fnGoalsHTML()}</div>${fnPanel(m)}</div>`;
+  pg.scrollTop=y}
+
 function openFunnel(){if(!funnelOn())return;if(typeof closeSearch==='function')closeSearch();
-  fnOn=true;fnEdit=false;fnAsk=null;fnShowDone=false;fnNote=null;fnDay=null;fnView=S.cfg.fnView==='focus'?'focus':'funnel';$('funnelPg').classList.add('on');document.body.classList.add('ib-open');drawFunnel();$('funnelPg').scrollTop=0;haptic(5);
+  fnOn=true;fnEdit=false;fnAsk=null;fnShowDone=false;fnNote=null;fnDay=null;$('funnelPg').classList.add('on');document.body.classList.add('ib-open');drawFunnel();$('funnelPg').scrollTop=0;haptic(5);
   if(typeof renderDesk==='function')renderDesk();try{drawTabs()}catch(e){}}
 function closeFunnel(){if(!fnOn)return;fnOn=false;fnEdit=false;fnAsk=null;$('funnelPg').classList.remove('on');if(!document.querySelector('.inbox-pg.on'))document.body.classList.remove('ib-open');
   const a=document.activeElement;if(a&&a.closest&&a.closest('#funnelPg'))a.blur();if(typeof renderDesk==='function')renderDesk();try{drawTabs()}catch(e){}}
@@ -208,12 +188,11 @@ $('funnelPg').addEventListener('click',e=>{const T=x=>e.target.closest(x);
     fnAsk=null;fnShowDone=false;haptic(4);return drawFunnel()}
   if(T('[data-fnplan]'))return openPlan();
   if(T('[data-fnjr]'))return openJournal();
-  const vw=T('[data-fnview]');if(vw){fnView=vw.dataset.fnview;fnAsk=null;haptic(4);return drawFunnel()}
   if(T('[data-fnedit]')){fnEdit=!fnEdit;haptic(4);drawFunnel();$('funnelPg').scrollTop=0;return}
   if(T('[data-fnfree]')){haptic(5);setCfg('fnFree',!S.cfg.fnFree);return drawFunnel()}
   const st=T('[data-fnstep]');if(st){const m=fnModel(),i=m.steps.findIndex(s=>s.list===st.dataset.fnstep);if(i<0)return;haptic(4);
     if(!m.open[i]){fnAsk=fnAsk===st.dataset.fnstep?null:st.dataset.fnstep;return drawFunnel()}
-    fnAsk=null;fnSel=st.dataset.fnstep;fnShowDone=false;drawFunnel();const tgt=!fnDesk()&&fnView==='funnel'&&$('funnelPg').querySelector('.fn-panel');if(tgt)tgt.scrollIntoView({behavior:'smooth',block:'start'});return}
+    fnAsk=null;fnSel=st.dataset.fnstep;fnShowDone=false;drawFunnel();const tgt=!fnDesk()&&$('funnelPg').querySelector('.fn-panel');if(tgt)tgt.scrollIntoView({behavior:'smooth',block:'start'});return}
   const gt=T('[data-fngoto]');if(gt){fnAsk=null;fnSel=gt.dataset.fngoto;return drawFunnel()}
   const an=T('[data-fnany]');if(an){const id=an.dataset.fnany;fnSetCfg(c=>{const u=c.unl&&c.unl.d===today()?c.unl:{d:today(),lists:[]};if(!u.lists.includes(id))u.lists.push(id);c.unl=u});fnAsk=null;fnSel=id;haptic(6);return drawFunnel()}
   if(fnAsk&&!T('.fn-ask')){fnAsk=null;drawFunnel()}
@@ -295,10 +274,8 @@ const _fnModes=hkBelow('modesPage','funnel',modesPage__core);
 hkLayer('modesPage','funnel',function(){const h=_fnModes.apply(this,arguments),on=funnelOn(),sp=fnReady()&&fnSpace();
   const card=`<div class="md-card${on?' on':''}" data-md="funnel"><div class="md-head"><span class="md-ic">${FN_ICON}</span><span class="md-t"><b>Funnel</b><small>Move work through steps, one at a time</small></span>${tg('funnel')}</div>
     ${on?`<div class="md-body"><p class="md-note">Steps like Prospects → Outreach → Replies. Finishing tasks fills each step, and the next one opens half way. ${sp?`Your funnel lives in the space <b>${esc(sp.name)}</b>, so its tasks also show in Today and search.`:'Open it to pick a starting shape.'}</p>
-      <div class="md-sub"><span><b>Start in</b><small>The view the page opens with. You can switch on the page too.</small></span><div class="segc">${['funnel','focus'].map(v=>`<button data-fnsetview="${v}" class="${(S.cfg.fnView||'funnel')===v?'on':''}" aria-pressed="${(S.cfg.fnView||'funnel')===v}">${v==='funnel'?'Funnel':'Focus'}</button>`).join('')}</div></div>
       <div class="md-sub"><span><b>Open all steps</b><small>No locks: every step is open from the start.</small></span>${tg('fnFree')}</div>
       <div class="md-sub"><span><b>Now card on Home</b><small>The task you are on, with Start.</small></span>${tg('fnHome')}</div>
       ${sp?`<button class="md-act" data-fnsetedit>Edit steps and targets</button>`:''}</div>`:''}</div>`;
   const i=h.indexOf('<div class="set-sec"><h3>Everyday');if(i<0)return h+card;const j=h.lastIndexOf('</div>',i);return h.slice(0,j)+card+h.slice(j)});
-$('setIn').addEventListener('click',e=>{const v=e.target.closest('[data-fnsetview]');if(!v)return;e.stopPropagation();haptic(5);setCfg('fnView',v.dataset.fnsetview)},true);
 $('setIn').addEventListener('click',e=>{if(!e.target.closest('[data-fnsetedit]'))return;e.stopPropagation();try{closeSettings()}catch(err){}openFunnel();fnEdit=true;drawFunnel()},true);

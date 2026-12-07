@@ -47,8 +47,9 @@ test('first visit shows templates; Sales makes a normal space with 7 step lists 
   expect(r.allToday).toBe(true);
   expect(r.targets).toEqual([2, 4, 3, 3, 2, 1, 1]);
   await expect(page.locator('#sFunnel')).toBeVisible();
-  // the funnel is one clipped shape
-  expect(await page.evaluate(() => document.getElementById('fnShape').style.clipPath)).toContain('path(');
+  // 0.338 Calm bars: numbered bars, no clipped trapezoid
+  await expect(page.locator('.fn-bars .fn-row .fn-n')).toHaveText(['1', '2', '3', '4', '5', '6', '7']);
+  await expect(page.locator('#fnShape')).toHaveCount(0);
   noErrors(errors);
 });
 
@@ -172,35 +173,31 @@ test('the funnel settings travel with sync (they live in cfg)', async ({ page })
 });
 
 // ---------- 0.330: Focus view, view switch, default view, quiet note + unlock glow ----------
-test('Funnel | Focus switch; the page opens in the default view from Settings', async ({ page }) => {
+test('0.338 one view: no Funnel | Focus switch and no "Start in" setting; an old Focus choice still opens the bars', async ({ page }) => {
   await page.setViewportSize({ width: 1400, height: 900 });
   const errors = await openApp(page);
   await on(page); await sales(page);
-  await page.evaluate(() => openFunnel());
-  await expect(page.locator('#fnShape')).toBeVisible();
-  await page.locator('[data-fnview="focus"]').click();
-  await expect(page.locator('.fn-hero')).toBeVisible();
-  await expect(page.locator('#fnShape')).toHaveCount(0);
-  await expect(page.locator('.fn-seg')).toHaveCount(7);
-  // Settings → Modes → Funnel → Start in: Focus
+  await page.evaluate(() => { S.cfg.fnView = 'focus'; save(); openFunnel(); });   // old data
+  await expect(page.locator('.fn-bars .fn-row')).toHaveCount(7);
+  await expect(page.locator('[data-fnview], .fn-hero, .fn-seg')).toHaveCount(0);
+  await expect(page.locator('#funnelPg .pg-sum')).toContainText('step 1 of 7');
   await page.evaluate(() => { closeFunnel(); openSettings(); setView = 'modes'; drawSettings(); });
   await page.locator('#setIn [data-btgrp]').click();                 // the Beta group starts folded
-  await page.locator('[data-fnsetview="focus"]').click();
-  expect(await page.evaluate(() => S.cfg.fnView)).toBe('focus');
-  await page.evaluate(() => { try { closeSettings(); } catch {} openFunnel(); });
-  await expect(page.locator('.fn-hero')).toBeVisible();
+  await expect(page.locator('#setIn [data-md="funnel"]')).toBeVisible();
+  await expect(page.locator('[data-fnsetview]')).toHaveCount(0);
   noErrors(errors);
 });
 
-test('Focus view: the hero shows the task you are on; Done ticks it and the next one moves up; Start opens focus', async ({ page }) => {
+test('phone: the task you are on has a coral Start that opens focus; Done moves the next one up', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   const errors = await openApp(page);
   await on(page); await sales(page);
-  await page.evaluate(() => { S.cfg.fnView = 'focus'; fnSel = null; openFunnel(); window.__blitz = []; startBlitz = q => window.__blitz.push(q[0].title); });
-  await expect(page.locator('.fn-hero .fn-ht')).toContainText('Research ICP accounts');
-  await page.locator('.fn-hero [data-fntick]').click();
-  await expect(page.locator('.fn-hero .fn-ht')).toContainText('Find decision makers');
-  await page.locator('.fn-hero [data-fngo]').click();
+  await page.evaluate(() => { fnSel = null; openFunnel(); window.__blitz = []; startBlitz = q => window.__blitz.push(q[0].title); });
+  await expect(page.locator('.fn-task.now .fn-tt')).toContainText('Research ICP accounts');
+  await expect(page.locator('.fn-task.now .fn-go')).toContainText('Start');
+  await page.locator('.fn-task.now [data-fntick]').click();
+  await expect(page.locator('.fn-task.now .fn-tt')).toContainText('Find decision makers');
+  await page.locator('.fn-task.now [data-fngo]').click();
   expect(await page.evaluate(() => window.__blitz)).toEqual(['Find decision makers']);
   noErrors(errors);
 });
@@ -215,18 +212,6 @@ test('when a step opens: a quiet line says so and the new step glows once (no to
   await expect(page.locator(`[data-fnstep="${steps[1].list}"]`)).toHaveClass(/flash/);
   await page.locator('.fn-task.now [data-fntick]').click();          // 2 of 2 → Prospects done
   await expect(page.locator('.fn-note')).toContainText('Prospects done');
-  noErrors(errors);
-});
-
-test('Focus view on an empty step is calm and points to the next open step; works in Classic too', async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 844 });
-  const errors = await openApp(page);
-  await page.evaluate(() => { S.cfg.ui = 'classic'; save(); applySettings(); render(); });
-  await on(page); await page.evaluate(() => fnFromTpl(FN_TPL[3]));     // Start empty: 3 open steps, no tasks
-  await page.evaluate(() => { S.cfg.fnView = 'focus'; openFunnel(); });
-  await expect(page.locator('.fn-hero.calm')).toContainText('Nothing planned in Step 1');
-  await page.locator('.fn-hero [data-fngoto]').click();
-  await expect(page.locator('.fn-seg.sel')).toContainText('Step 2');
   noErrors(errors);
 });
 
@@ -247,7 +232,7 @@ test('daily and weekly targets count finished tasks in one step; none set = no l
   await expect(page.locator('.fn-goal')).toHaveCount(2);                   // 0.333: goal cards under the funnel's tip
   await expect(page.locator('.fn-goal').first()).toContainText('2/2');
   await expect(page.locator('.fn-goal').first()).toHaveClass(/met/);
-  await expect(page.locator('.fn-ysplit')).toHaveCount(1);
+  await expect(page.locator('.fn-goal .fn-ring')).toHaveCount(2);           // 0.338: a ring per goal (no stem)
   noErrors(errors);
 });
 
@@ -326,7 +311,7 @@ test('0.333 polish: step said once, only the next locked step speaks, coming-up 
   const errors = await openApp(page);
   await on(page); const steps = await sales(page);
   await page.evaluate(() => { fnSel = null; openFunnel(); });
-  await expect(page.locator('.fn-head .pg-sum')).toHaveText('16 to do today');
+  await expect(page.locator('.fn-head .pg-sum')).toHaveText('16 to do today · step 1 of 7'); // 0.338: the summary also says the step
   await expect(page.locator('.fn-row.lock svg')).toHaveCount(0);            // no lock icons on rows
   await expect(page.locator('.fn-row.next')).toHaveCount(1);
   await expect(page.locator(`.fn-row.next[data-fnstep="${steps[1].list}"]`)).toContainText('opens at 1/2');
@@ -334,8 +319,7 @@ test('0.333 polish: step said once, only the next locked step speaks, coming-up 
   await expect(page.locator('.fn-row.sel')).toHaveCount(1);
   await page.evaluate(l => { S.cfg.fn.weekly = { list: l, n: 5 }; drawFunnel(); }, steps[5].list);
   await expect(page.locator('.fn-goal')).toHaveCount(1);
-  await expect(page.locator('.fn-stem')).toHaveCount(1);
-  await expect(page.locator('.fn-ysplit')).toHaveCount(0);
+  await expect(page.locator('.fn-goal .fn-ring')).toHaveCount(1);
   await page.evaluate(() => { S.cfg.fn.weekly = null; drawFunnel(); });
   await page.locator('.fn-ginv').click();
   await expect(page.locator('.fn-ed')).toBeVisible();

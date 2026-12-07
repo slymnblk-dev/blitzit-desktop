@@ -9,7 +9,6 @@
 .fn-l{position:relative;display:flex;flex-direction:column;align-items:center}
 
 /* the funnel: one piece, rows stacked 1px apart, each row fills from the left */
-.fn-shape{width:100%;max-width:560px;display:flex;flex-direction:column;gap:1px;background:var(--bg)}
 .fn-row{position:relative;height:52px;flex:none;display:flex;align-items:center;justify-content:center;border:0;padding:0;margin:0;
   background:var(--surface);color:var(--muted);font:inherit;cursor:pointer;transition:background .25s var(--ease,ease),filter .2s}
 @media (min-width:1100px){.fn-row{height:58px}}
@@ -99,46 +98,15 @@
 /* ---------- 0.330: Focus view, view switch, quiet note, unlock glow ---------- */
 .fn-tools{display:flex;align-items:center;gap:8px;margin-bottom:6px}
 .fn-tools .fn-gear{margin-bottom:0}
-.fn-vsw button{font-size:14px;height:34px}
-@media (max-width:420px){.fn-vsw button{padding:0 11px}}
 .fn-note{display:flex;align-items:center;gap:8px;padding:10px 14px;border-radius:14px;background:color-mix(in srgb,var(--text) 5%,transparent);color:var(--text);font-size:14px;font-weight:500;animation:fnNote 4.5s ease forwards}
 .fn-note span{display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--surface);color:var(--muted)}
 .fn-note svg{width:11px;height:11px}
 @keyframes fnNote{0%{opacity:0;transform:translateY(-4px)}8%,85%{opacity:1;transform:none}100%{opacity:0}}
-.fn-row.flash,.fn-seg.flash{animation:fnGlow 1.4s ease}
+.fn-row.flash{animation:fnGlow 1.4s ease}
 @keyframes fnGlow{30%{filter:brightness(1.35)}}
-.fn-focus{display:flex;flex-direction:column;gap:14px;margin-top:22px;position:relative}
-.fn-line{display:flex;gap:6px}
-.fn-seg{flex:1;min-width:0;display:flex;flex-direction:column;gap:8px;border:0;background:none;padding:6px 0;color:var(--muted);font:inherit;cursor:pointer;text-align:left}
-.fn-seg i{display:block;height:3px;border-radius:2px;background:var(--line);overflow:hidden}
-.fn-seg i b{display:block;height:100%;background:color-mix(in srgb,var(--text) 40%,transparent);border-radius:2px;transition:width .5s cubic-bezier(.2,.8,.2,1)}
-.fn-seg.sel i b{background:var(--today);opacity:.85}
-.fn-seg span{font-size:12px;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.fn-seg.sel span{color:var(--text);font-weight:600}
-.fn-seg.lock span{opacity:.55}
-.fn-lnow{margin-top:-4px}
-@media (min-width:1100px){.fn-lnow{display:none}}
-@media (max-width:1099px){.fn-seg span{display:none}.fn-seg{padding:8px 0}}
-.fn-fgrid{display:flex;flex-direction:column;gap:18px}
-@media (min-width:1100px){.fn-fgrid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:26px;align-items:start;margin-top:8px}}
-.fn-fl,.fn-fr{display:flex;flex-direction:column;gap:10px;min-width:0}
-.fn-focus .fn-ask{top:120px;transform:translateX(-50%)}
 /* the hero: one calm card with a dim, slowly turning aurora behind it */
-.fn-hero{position:relative;overflow:hidden;border-radius:26px;background:var(--surface);isolation:isolate}
-.fn-hero::before{content:"";position:absolute;inset:-60%;z-index:-1;background:conic-gradient(from 200deg,color-mix(in srgb,var(--today) 18%,transparent),color-mix(in srgb,#8FA2FF 13%,transparent),color-mix(in srgb,#7CE0A8 9%,transparent),color-mix(in srgb,var(--today) 18%,transparent));filter:blur(60px);animation:fnAur 40s linear infinite}
-.fn-hero.calm::before{opacity:.45}
-@keyframes fnAur{to{transform:rotate(360deg)}}
-.fn-hin{display:flex;flex-direction:column;gap:10px;padding:28px 28px 24px}
-@media (max-width:1099px){.fn-hin{padding:22px 20px 18px}}
-.fn-ht{font-size:clamp(28px,4vw,40px);font-weight:700;letter-spacing:-.035em;line-height:1.08;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-.fn-hero.calm .fn-ht{font-size:clamp(22px,3vw,28px)}
-.fn-hs{color:var(--muted);font-size:14px}
-.fn-hb{display:flex;align-items:center;gap:10px;margin-top:6px}
-.fn-hb .fn-main{display:inline-flex;align-items:center;gap:8px}
-.fn-hb .fn-main svg{width:15px;height:15px}
 .fn-soft{border:0;border-radius:15px;min-height:46px;padding:0 18px;background:color-mix(in srgb,var(--text) 8%,transparent);color:var(--text);font:inherit;font-size:15px;font-weight:600;cursor:pointer}
-.fn-hb .gm-more{margin-left:auto}
-@media (prefers-reduced-motion:reduce){.fn-hero::before,.fn-note,.fn-row.flash,.fn-seg.flash{animation:none}}
+@media (prefers-reduced-motion:reduce){.fn-note,.fn-row.flash{animation:none}}
 @media (max-width:1099px){#funnelPg .fn-head{flex-direction:column;align-items:stretch;gap:14px}#funnelPg .fn-tools{margin-bottom:0;justify-content:space-between}}
 
 /* ---------- 0.331: day nav, targets, Plan/Journal buttons, Home card, read-only past days ---------- */
@@ -150,7 +118,6 @@
 .fn-pill svg{width:18px;height:18px}
 .fn-today{min-height:36px;font-size:14px}
 .fn-tgts{display:flex;flex-wrap:wrap;justify-content:center;gap:10px 26px;margin-top:18px;font-size:13px;color:var(--muted)}
-.fn-fl .fn-tgts{justify-content:flex-start;margin:6px 4px 0}
 .fn-tgt{display:inline-flex;align-items:center;gap:6px;font-weight:500}
 .fn-tgt b{color:var(--text);font-weight:600}
 .fn-tgt i{display:inline-block;width:64px;height:3px;border-radius:2px;background:var(--line);overflow:hidden;margin-left:4px}
@@ -183,20 +150,71 @@
 .fn-coming b{color:var(--text);font-weight:600}
 /* goals: one stem from the funnel's tip, splitting to a card per goal */
 .fn-goals{display:flex;flex-direction:column;align-items:center}
-.fn-stem{display:block;width:2px;height:24px;background:var(--line)}
-.fn-ysplit{display:block;width:200px;height:34px;fill:none;stroke:var(--line);stroke-width:2}
-.fn-stem.lit{background:color-mix(in srgb,var(--today) 45%,transparent)}
-.fn-ysplit.lit{stroke:color-mix(in srgb,var(--today) 45%,transparent)}
 .fn-gcards{display:flex;gap:40px}
 .fn-goal{width:150px;display:flex;flex-direction:column;align-items:center;gap:5px;padding:12px 14px;border-radius:16px;background:var(--surface);text-align:center}
 .fn-goal.met{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--today) 45%,transparent)}
 .fn-geye{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
-.fn-gv{font-size:20px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
-.fn-gv span{color:var(--muted);font-weight:600}
 .fn-gu{font-size:12px;color:var(--muted)}
-.fn-goal i{align-self:stretch;height:3px;border-radius:2px;background:var(--line);overflow:hidden;margin-top:2px}
-.fn-goal i b{display:block;height:100%;border-radius:2px;background:var(--today);opacity:.85;transition:width .5s cubic-bezier(.2,.8,.2,1)}
-.fn-goal.wk i b{background:#8FA2FF}
 .fn-ginv{display:inline-flex;align-items:center;gap:8px;height:38px;padding:0 16px;border:0;border-radius:999px;background:none;box-shadow:inset 0 0 0 1px var(--line);color:var(--muted);font:inherit;font-size:13px;font-weight:600;cursor:pointer}
 .fn-ginv svg{width:14px;height:14px}
 @media (max-width:1099px){.fn-gcards{gap:16px}.fn-goal{width:140px}.fn-ysplit{width:170px}}
+
+/* ---------- 0.338: Calm bars (Suly's pick B) — no Focus view, no trapezoid ----------
+   Each step is a numbered bar: coral fill as tasks finish, the step you are on has a coral outline,
+   locked steps are outlines and only the next one says when it opens. Goals are rings under the bars. */
+.fn-l{align-items:stretch}
+.fn-bars{display:flex;flex-direction:column;gap:10px;width:100%}
+#funnelPg .fn-row{display:grid;grid-template-columns:22px minmax(0,1fr) auto;align-items:center;gap:12px;height:auto;width:100%;padding:0;margin:0;background:none;color:var(--text);filter:none;text-align:left;border-radius:12px}
+#funnelPg .fn-row:hover{filter:none}
+#funnelPg .fn-row:hover .fn-trk{background:color-mix(in srgb,var(--surface) 88%,var(--text))}
+#funnelPg .fn-row.sel::after{display:none}
+.fn-row .fn-n{width:auto;font-size:12px;font-weight:700;color:color-mix(in srgb,var(--muted) 70%,transparent);text-align:right;font-variant-numeric:tabular-nums}
+.fn-trk{position:relative;height:44px;border-radius:12px;background:var(--surface);overflow:hidden;display:flex;align-items:center;padding:0 14px;min-width:0;transition:background .2s,box-shadow .2s}
+@media (max-width:1099px){.fn-trk{height:42px}}
+#funnelPg .fn-fill{background:linear-gradient(90deg,color-mix(in srgb,var(--today) 16%,transparent),color-mix(in srgb,var(--today) 30%,transparent))}
+#funnelPg .fn-row.full .fn-fill{background:color-mix(in srgb,var(--today) 20%,transparent)}
+#funnelPg .fn-rc{justify-content:flex-start;gap:6px;max-width:none!important}
+#funnelPg .fn-nm{font-size:15px;font-weight:600}
+@media (min-width:1100px){#funnelPg .fn-nm{font-size:16px}}
+.fn-op{flex:none;font-size:13px;font-weight:500;color:var(--muted);white-space:nowrap}
+#funnelPg .fn-ct{min-width:44px;justify-content:flex-end;font-size:13px;font-weight:600;color:var(--muted)}
+#funnelPg .fn-row.sel .fn-trk{box-shadow:inset 0 0 0 1.5px var(--today)}
+#funnelPg .fn-row.sel .fn-ct{color:var(--today)}
+#funnelPg .fn-row.sel .fn-n{color:var(--today)}
+#funnelPg .fn-row.lock{color:color-mix(in srgb,var(--muted) 70%,transparent)}
+#funnelPg .fn-row.lock .fn-trk{background:transparent;box-shadow:inset 0 0 0 1px var(--line)}
+#funnelPg .fn-row.lock .fn-nm{font-weight:500}
+#funnelPg .fn-row.lock:not(.next) .fn-ct{opacity:.6}
+#funnelPg .fn-row:focus-visible{outline:2px solid var(--today);outline-offset:2px}
+/* goals: rings in a row under the bars */
+.fn-goals{align-items:stretch;margin-top:18px}
+@media (min-width:1100px){.fn-goals{padding-left:34px}}
+.fn-gcards{display:flex;flex-wrap:wrap;gap:12px}
+#funnelPg .fn-goal{width:auto;min-width:170px;flex-direction:row;align-items:center;gap:12px;padding:12px 14px;border-radius:18px;text-align:left}
+@media (max-width:1099px){.fn-gcards{flex-wrap:nowrap}#funnelPg .fn-goal{flex:1;min-width:0;padding:10px 12px;gap:10px}}
+.fn-ring{position:relative;width:42px;height:42px;flex:none;display:grid;place-items:center}
+.fn-ring svg{position:absolute;inset:0;width:42px;height:42px;transform:rotate(-90deg)}
+.fn-ring circle{fill:none;stroke:var(--surface2,var(--line));stroke-width:4}
+.fn-ring circle.on{stroke:var(--today);stroke-linecap:round;transition:stroke-dasharray .5s cubic-bezier(.2,.8,.2,1)}
+.fn-goal.wk .fn-ring circle.on{stroke:#8FA2FF}
+.fn-ring b{position:relative;font-size:12px;font-weight:700;font-variant-numeric:tabular-nums}
+.fn-gt{display:flex;flex-direction:column;gap:2px;min-width:0}
+.fn-gt .fn-gu{font-size:14px;font-weight:600;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fn-ginv{align-self:flex-start}
+/* the step panel: a thin coral line, tasks in one card, a coral Start on the task you are on */
+.fn-bar{height:4px;background:var(--surface2,var(--line))}
+.fn-bar i{opacity:1}
+#funnelPg .fn-list{gap:0;background:var(--surface);border-radius:20px;overflow:hidden}
+#funnelPg .fn-list:empty{display:none}
+#funnelPg .fn-task{border-radius:0;background:none;min-height:56px;padding:4px 12px 4px 16px}
+#funnelPg .fn-task+.fn-task{border-top:1px solid var(--line)}
+#funnelPg .fn-task.now{min-height:60px}
+#funnelPg .fn-task.done{opacity:.75}
+#funnelPg .fn-list .fn-none{padding:14px 16px;margin:0}
+.fn-go{width:auto;height:34px;padding:0 14px;gap:6px;border-radius:999px;display:inline-flex;align-items:center;background:var(--today)!important;color:#fff!important;font:inherit;font-size:13px;font-weight:700}
+:root[data-ui="flow"] .fn-go{color:var(--fl-ink,#fff)!important}
+.fn-go svg{width:11px;height:11px}
+.fn-dots{display:flex;gap:4px;margin-left:auto;flex:none}
+.fn-dots i{width:8px;height:8px;border-radius:50%;background:color-mix(in srgb,var(--text) 18%,transparent)}
+.fn-dots i.on{background:var(--today)}
+.fn-coming{background:var(--surface2,var(--surface))}
