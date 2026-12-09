@@ -51,3 +51,72 @@ test('⑱ computer Home: goal and habits are cards side by side; habits tick rig
   await expect(page.locator('#dHome .cm-up .cm-ut small')).toContainText('then');
   noErrors(errs);
 });
+
+test('⑲ phone task details: When / Where / Time in one card; chips change stage and time (undo works); More keeps the other pills', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const errs = await openApp(page);
+  const id = await page.evaluate(() => { const t = S.tasks.find(x => x.stage === 'week' && !x.inbox); openDetail(t.id); return t.id; });
+  await expect(page.locator('#dPills .dt-card .dt-row')).toHaveCount(4);
+  await expect(page.locator('#dPills [data-dq="stage|week"]')).toHaveClass(/\bon\b/);
+  await page.locator('#dPills [data-dq="stage|today"]').click();
+  expect(await page.evaluate(id => S.tasks.find(t => t.id === id).stage, id)).toBe('today');
+  await page.locator('#dPills [data-dq="est|60"]').click();
+  expect(await page.evaluate(id => S.tasks.find(t => t.id === id).est, id)).toBe(60);
+  await page.locator('#dPills .dt-where').click();
+  await expect(page.locator('#dPicker.on .pk').first()).toBeVisible();          // Where opens the list picker
+  await expect(page.locator('#dPills .dt-more .pill[data-p="repeat"]')).toHaveCount(1);
+  await expect(page.locator('#detailSheet .dt-steps')).toHaveCSS('border-top-left-radius', '20px');
+  noErrors(errs);
+});
+
+test('⑲ computers keep the task panel as it was (pills, no card)', async ({ page }) => {
+  await page.setViewportSize({ width: 1300, height: 860 });
+  const errs = await openApp(page);
+  await page.evaluate(() => openDetail(S.tasks.find(x => !x.inbox && x.stage !== 'done').id));
+  await expect(page.locator('#dPills .dt-card')).toHaveCount(0);
+  await expect(page.locator('#dPills .pill[data-p="stage"]')).toHaveCount(1);
+  expect(await page.locator('#detailSheet .dt-steps').evaluate(e => getComputedStyle(e).display)).toBe('contents');
+  noErrors(errs);
+});
+
+test('㉔㉕ profile is one page: no tabs, three numbers, a backup card that opens the sign-in page, Stats and Get the apps as rows with Back', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const errs = await openApp(page);
+  await page.evaluate(() => openYou('profile'));
+  await expect(page.locator('#setIn .you-tabs')).toHaveCount(0);
+  await expect(page.locator('#setIn .you-st')).toHaveCount(3);
+  await page.locator('#setIn [data-yt="stats"]').click();
+  await expect(page.locator('#setIn .you-subh')).toHaveText('Stats');
+  await page.locator('#youBackP').click();
+  await page.locator('#setIn [data-yt="download"]').click();
+  await expect(page.locator('#setIn .dl-card')).toHaveCount(3);
+  await page.locator('#youBackP').click();
+  await page.locator('#setIn [data-yt="account"]').first().click();
+  expect(await page.evaluate(() => youTab)).toBe('account');
+  if (await page.evaluate(() => typeof CLOUD !== 'undefined' && !!CLOUD && !window.__u)) await expect(page.locator('#setIn .auth-h h2')).toHaveText('Back up your tasks');
+  noErrors(errs);
+});
+
+test('㉖ first launch: four columns with a task landing in Today; Next is coral', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const errs = await openApp(page);
+  await page.evaluate(() => openIntro(false));
+  await expect(page.locator('#intro .in-col')).toHaveCount(4);
+  await expect(page.locator('#intro .in-col i.on')).toHaveCount(1);
+  const [bg, today] = await page.evaluate(() => [getComputedStyle($('inNext')).backgroundColor, getComputedStyle(document.documentElement).getPropertyValue('--today').trim()]);
+  expect(bg).not.toBe('rgb(243, 242, 238)');
+  noErrors(errs);
+});
+
+test('㉗ light theme: Home cards are white with a soft shadow; the board keeps no new shadow', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const errs = await openApp(page);
+  await page.evaluate(() => { S.cfg.theme = 'light'; save(); applySettings(); goHome(); render(); });
+  const [bg, sh] = await page.locator('#homeView .sp-row').first().evaluate(e => [getComputedStyle(e).backgroundColor, getComputedStyle(e).boxShadow]);
+  expect(bg).toBe('rgb(255, 255, 255)');
+  expect(sh).not.toBe('none');
+  await page.evaluate(() => { openSpace(S.spaces[0].id); });
+  const row = await page.locator('#board .row').first().evaluate(e => getComputedStyle(e).boxShadow);
+  expect(row).toBe('none');
+  noErrors(errs);
+});

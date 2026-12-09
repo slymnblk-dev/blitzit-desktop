@@ -213,7 +213,8 @@ function accountPage(){
       <p class="mail-small">Can’t find it? Check your spam folder.</p></div>`;
   }
   // sign in: email + password first, the email link as the other way
-  return head+`<div class="auth-h"><h2>Sign in</h2>${PV?'':'<p class="auth-warn"><i></i>Your tasks are only on this device.</p>'}<p>Sign in to back up and sync them.</p></div>
+  /* 0.342: says why first — back up your tasks */
+  return head+`<div class="auth-h auth-h2"><span class="auth-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18a4.5 4.5 0 0 1-.5-9A6 6 0 0 1 18 9.5a4 4 0 0 1-.5 8.5z"/><path d="M12 15v-5M9.5 12.5L12 10l2.5 2.5"/></svg></span><h2>Back up your tasks</h2>${PV?'':'<p class="auth-warn"><i></i>Your tasks are only on this device.</p>'}<p>Sign in and they sync to your phone and computer.</p></div>
     <div class="acc-form">${emailField()}${pwField('accPw','current-password','Password')}
     <div class="auth-row"><button class="auth-link" id="accToForgot" type="button">Forgot password?</button></div>
     <button class="primary" id="accSignin" ${authBusy?'disabled':''}>${authBusy?'Signing in…':'Sign in'}</button>

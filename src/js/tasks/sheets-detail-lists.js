@@ -97,6 +97,22 @@ function drawDetail(){
     (typeof mxPill==='function'?mxPill(t,P):'')+
     (secOn()&&t.stage!=='done'&&secsForTask(t).length?P('sec',`${I_SEC}${secOfTask(t)?esc(secOfTask(t).name):'Section'}`,!secOfTask(t)):'')+
     (tagsOn()?P('tags',tagsOf(t).length?`${I_TAG}${tagsOf(t).map(n=>`<span class="pl-tg">#${esc(n)}</span>`).join('')}`:`${I_TAG}Tags`,!tagsOf(t).length):'');
+  if(!t.inbox&&matchMedia('(max-width:600px)').matches){
+    /* 0.341 phones: one card like the Add sheet — When and Time as chips, Where opens the list picker, the rest under More (same pills) */
+    const sp=spaceOf(l.space),ests=[...new Set([15,30,60,120,t.est])].filter(m=>m>0).sort((a,b)=>a-b);
+    const q=(k,v,label,on)=>`<button class="dq${on?' on':''}" data-dq="${k}|${v}" aria-pressed="${on}">${label}</button>`;
+    const r=(lbl,c)=>`<div class="dt-row"><span class="dt-l">${lbl}</span>${c}</div>`;
+    const more=(t.repeat==='none'?P('repeat',`${I_REP}Repeat`,true):P('repeat',`${I_REP}${rp.name}`))+
+      (priOn()?P('pri',priOf(t)?`${priIcon(priOf(t).n)}${priOf(t).name}`:`${priIcon(0)}Priority`,!priOf(t)):'')+impPill(t,P)+goalPill(t,P)+
+      (typeof mxPill==='function'?mxPill(t,P):'')+
+      (secOn()&&t.stage!=='done'&&secsForTask(t).length?P('sec',`${I_SEC}${secOfTask(t)?esc(secOfTask(t).name):'Section'}`,!secOfTask(t)):'')+
+      (tagsOn()?P('tags',tagsOf(t).length?`${I_TAG}${tagsOf(t).map(n=>`<span class="pl-tg">#${esc(n)}</span>`).join('')}`:`${I_TAG}Tags`,!tagsOf(t).length):'');
+    $('dPills').innerHTML=`<div class="dt-card">
+      ${r('When',`<div class="dt-ch">${['backlog','week','today'].map(id=>q('stage',id,esc(STAGES[idx(id)].name),t.stage===id)).join('')}</div>`)}
+      ${r('Where',`<button class="pill dt-where ${pickOpen==='list'?'open':''}" data-p="list"><i style="background:${l.c}"></i><span>${sp&&!inSpaceMode()?`${esc(sp.name)} <em>›</em> `:''}${esc(l.name)}</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 10l5 5 5-5"/></svg></button>`)}
+      ${r('Time',`<div class="dt-ch">${ests.map(m=>q('est',m,fmt(m),t.est===m)).join('')}</div>`)}
+      ${more?r('More',`<div class="dt-more">${more}</div>`):''}</div>`;
+  }
   const pk=(on,v,label,dot)=>`<button class="pk ${on?'on':''}" data-v="${v}">${dot?`<i style="background:${dot}"></i>`:''}${esc(label)}</button>`;
   const pick=$('dPicker');
   if(pickOpen){
@@ -142,7 +158,10 @@ $('dPicker').onclick=e=>{
   const b=e.target.closest('.pk');if(!b)return;const k=$('dPicker').dataset.k,v=b.dataset.v,t=cur;
   if(k==='tags'){toggleTaskTag(t,v);haptic(5);save();render();return drawDetail()}
   if(k==='mx'){mxPickToggle(t,v);haptic(5);save();render();return drawDetail()}
-  pickOpen=null;haptic(6);
+  pickOpen=null;haptic(6);dApply(k,v,t);
+};
+/* one place that applies a choice from the picker or from the inline chips (0.341): limits, undo and toasts stay the same */
+function dApply(k,v,t){
   if(k==='stage'){if(v!==t.stage&&!canPut(t.list,v,t)){drawDetail();return}if(v!==t.stage)commit(()=>setStage(t,v),v==='done'?doneMsg(t):`Moved to ${STAGES[idx(v)].name}`)}
   else if(k==='list'&&t.inbox){ibSendTo(t,v);return}
   else if(k==='list'){if(v!==t.list&&!canPut(v,t.stage,t)){drawDetail();return}t.list=v;carryTags(t)}
@@ -154,7 +173,10 @@ $('dPicker').onclick=e=>{
   else if(k==='goal'){if(String(v)!==String(t.goal))delete t.ms;if(v)t.goal=v;else delete t.goal}
   if(k!=='stage'){save();render()}
   drawDetail();
-};
+}
+/* phones: When / Time chips right in the card */
+$('dPills').addEventListener('click',e=>{const q=e.target.closest('[data-dq]');if(!q||!cur)return;e.stopImmediatePropagation();
+  const [k,v]=q.dataset.dq.split('|');pickOpen=null;haptic(6);dApply(k,v,cur)},true);
 $('dTitle').oninput=e=>{cur.title=e.target.value.replace(/\n/g,' ');grow(e.target);save()};
 $('dTitle').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('dSubIn').focus()}};
 $('dNotes').oninput=e=>{cur.notes=e.target.value;grow(e.target);save()};

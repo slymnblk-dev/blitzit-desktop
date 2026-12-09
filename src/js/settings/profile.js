@@ -34,13 +34,28 @@ function openYou(tab){
   youTab=tab||'profile';setView='you';lastView='you';drawSettings();
   $('settings').classList.add('on');$('scrim').classList.add('on');$('settings').scrollTop=0;haptic(5);
 }
+/* 0.342: Profile is one page (no tabs). Account, Stats and Download open from it as sub-pages with a Back row. */
+const YOU_SUB={account:'Account',stats:'Stats',download:'Get the apps'};
 function youHead(){
-  const tabs=[['profile','Profile'],['account','Account'],['stats','Stats'],['download','Download']];
-  const warn=CLOUD&&!window.__u; // not backed up yet: a small dot on the Account tab
+  if(youTab!=='profile')return `<div class="set-top you-subtop"><button class="icon-btn" id="youBackP" aria-label="Back to your profile">${BACK_SVG}</button><b class="you-subh">${YOU_SUB[youTab]||''}</b><span></span></div>`;
+  const cloudOff=!CLOUD,u=window.__u,warn=CLOUD&&!u;
+  const chip=cloudOff?'':`<span class="you-chip${warn?' warn':' ok'}"><i></i>${warn?'Not backed up yet':'Backed up'}</span>`;
   return `<div class="set-top"><button class="icon-btn" id="setBack" aria-label="Close">${BACK_SVG}</button><button class="you-set" id="youSet">Settings${CHEV}</button></div>
-  <div class="you-head"><button class="you-av" id="youAv" type="button" aria-label="Change avatar">${avatarHTML('xl')}<span class="you-av-ed" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg></span></button><div class="you-hl"><input class="you-name you-name-in" id="youName" maxlength="40" autocomplete="name" autocapitalize="words" enterkeyhint="done" spellcheck="false" placeholder="Your name" aria-label="Your name" value="${esc(S.cfg.name||'')}"><p>${goalMin()?`${fmt(focusToday())} of ${fmt(goalMin())} focused today`:`${(s=>s?`${s}-day streak`:'No streak yet')(streak())} · ${S.tasks.filter(t=>t.doneAt&&dkey(t.doneAt)===today()).length} done today`}</p></div></div>
-  <div class="segc you-tabs" role="tablist">${tabs.map(([k,l])=>`<button data-yt="${k}" class="${youTab===k?'on':''}" role="tab" aria-selected="${youTab===k}">${l}${k==='account'&&warn?'<i class="yt-dot" aria-label="Not backed up"></i>':''}</button>`).join('')}</div>`;
+  <div class="you-head you2"><button class="you-av" id="youAv" type="button" aria-label="Change avatar">${avatarHTML('xl')}<span class="you-av-ed" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg></span></button><div class="you-hl"><input class="you-name you-name-in" id="youName" maxlength="40" autocomplete="name" autocapitalize="words" enterkeyhint="done" spellcheck="false" placeholder="Add your name" aria-label="Your name" value="${esc(S.cfg.name||'')}">${chip}</div></div>`;
 }
+/* three numbers: streak, done this week, focused this week */
+function youStats(){const wk=Date.now()-7*DAY,done=S.tasks.filter(t=>t.doneAt&&t.doneAt>wk).length,log=S.focusLog||{};
+  let sec=0;for(let i=0;i<7;i++)sec+=+(log[dkey(Date.now()-i*DAY)])||0;const st=streak();
+  const c=(v,l)=>`<div class="you-st"><b>${v}</b><small>${l}</small></div>`;
+  return `<div class="you-stats">${c(st?`${st} ${st===1?'day':'days'}`:'0','streak')}${c(done,'done this week')}${c(sec>=60?fmt(Math.round(sec/60)):'0m','focused this week')}</div>`}
+/* backup: a clear card when you're not signed in; one quiet row when you are */
+function youBackup(){if(!CLOUD)return `<div class="you-rows"><button class="you-row" data-yt="account"><span class="cat-ic" aria-hidden="true">${YOU_IC.acc}</span><span class="you-rt"><b>Account</b><small>Sign in, sync and password</small></span>${CHEV}</button></div>`;
+  const u=window.__u;
+  if(u)return `<div class="you-rows"><button class="you-row" data-yt="account"><span class="cat-ic" aria-hidden="true">${YOU_IC.acc}</span><span class="you-rt"><b>Backed up</b><small>${esc(u.email||'Signed in')}</small></span>${CHEV}</button></div>`;
+  return `<button class="you-bk" data-yt="account"><span class="you-rt"><b><i class="yt-dot" aria-hidden="true"></i>Back up your tasks</b><small>Sign in to sync your phone and computer.</small></span><span class="you-bkb">Sign in</span></button>`}
+const YOU_IC={acc:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18a4.5 4.5 0 0 1-.5-9A6 6 0 0 1 18 9.5a4 4 0 0 1-.5 8.5z"/></svg>',
+  stats:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M21 20H3"/></svg>',
+  dl:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>'};
 /* is my data safe? a clear card at the top of Profile */
 function youSafety(){
   if(!CLOUD)return '';const u=window.__u;
@@ -119,6 +134,8 @@ async function dlWindows(btn){
   catch(e){window.open(WIN_RELEASES,'_blank','noopener')}
   setTimeout(()=>{btn.classList.remove('busy');btn.textContent='Download for Windows'},2500);
 }
+function youMore(){return `<div class="you-rows"><button class="you-row" data-yt="stats"><span class="cat-ic" aria-hidden="true">${YOU_IC.stats}</span><span class="you-rt"><b>Stats</b><small>Your weeks, streaks and best days</small></span>${CHEV}</button>
+  <button class="you-row" data-yt="download"><span class="cat-ic" aria-hidden="true">${YOU_IC.dl}</span><span class="you-rt"><b>Get the apps</b><small>Web app and Windows · Mac soon</small></span>${CHEV}</button></div>`}
 function youBody(){
   const el=$('setIn');
   if(youTab==='stats'){
@@ -127,7 +144,7 @@ function youBody(){
   }
   if(youTab==='download'){el.innerHTML=youHead()+youDownload();return}
   if(youTab==='account'){el.innerHTML=youHead()+youAccount();return}
-  el.innerHTML=youHead()+youProfile();
+  el.innerHTML=youHead()+youStats()+youBackup()+youProfile()+youMore();
 }
 function setCfg(k,v){S.cfg[k]=v;applySettings();save();render();if(k==='cleanup'||k==='cleanupAfter')runCleanup(true);drawSettings()}
 
@@ -135,6 +152,7 @@ $('setIn').addEventListener('click',e=>{
   const c=C();
   if(e.target.closest('#setBack'))return closeSettings();
   const yt=e.target.closest('[data-yt]');if(yt){youTab=yt.dataset.yt;haptic(5);return drawSettings()}
+  if(e.target.closest('#youBackP')){youTab='profile';haptic(5);drawSettings();$('settings').scrollTop=0;return}
   if(e.target.closest('#youSet')){setView='main';haptic(5);drawSettings();$('settings').scrollTop=0;return}
   if(e.target.closest('#youOpen')){youTab='profile';setView='you';haptic(5);drawSettings();$('settings').scrollTop=0;return}
   if(e.target.closest('#dlWeb')){if(installEvt){const ev=installEvt;ev.prompt();ev.userChoice.then(()=>{installEvt=null;drawSettings()}).catch(()=>{})}return}

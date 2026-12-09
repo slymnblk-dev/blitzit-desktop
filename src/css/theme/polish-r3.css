@@ -81,3 +81,85 @@
 #dHome .cm-ndc .ci-ht{flex:1 1 calc(100% - 60px);min-width:0}
 #dHome .cm-ndc .ci-ht b{white-space:normal}
 #dHome .cm-ndc .rv-skip{margin-left:auto}
+
+/* ⑲ Task details on phones: one card like the Add sheet (When · Where · Time · More); Steps and Notes as cards.
+   .dt-steps only groups the steps: everywhere else it is display:contents, so the computer panel keeps its 0.336 layout. */
+.dt-steps{display:contents}
+@media (max-width:600px){
+  #detailSheet .pills:has(.dt-card){display:block;margin:10px 0 4px}
+  .dt-card{background:var(--bg);border-radius:20px;overflow:hidden}
+  .dt-row{display:flex;align-items:center;gap:12px;min-height:54px;padding:6px 10px 6px 16px}
+  .dt-row+.dt-row{border-top:1px solid var(--line)}
+  .dt-l{width:50px;flex:none;font-size:13px;color:var(--muted)}
+  .dt-ch{flex:1;min-width:0;display:flex;gap:4px}
+  .dq{flex:1 1 0;min-width:0;height:34px;padding:0 6px;border-radius:999px;background:var(--surface2);color:var(--text);font-size:13px;font-weight:600;white-space:nowrap}
+  .dq.on{background:var(--text);color:var(--bg)}
+  #detailSheet .dt-where{flex:1;min-width:0;display:flex;align-items:center;justify-content:flex-start;gap:10px;height:40px;padding:0;margin:0;background:none;box-shadow:none;border:0;font-size:15px;font-weight:600;color:var(--text)}
+  #detailSheet .dt-where i{width:10px;height:10px;border-radius:3px;flex:none}
+  #detailSheet .dt-where span{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #detailSheet .dt-where em{font-style:normal;color:var(--muted)}
+  #detailSheet .dt-where svg{width:16px;height:16px;margin-left:auto;color:var(--muted);flex:none}
+  .dt-more{flex:1;min-width:0;display:flex;flex-wrap:wrap;gap:6px;padding:4px 0}
+  .dt-more .pill{height:32px;margin:0;font-size:13px}
+  #detailSheet:not(.wide) .dt-steps{display:block;margin-top:14px;padding:4px 16px 6px;border-radius:20px;background:var(--bg)}
+  #detailSheet:not(.wide) .dt-steps .d-sh{margin-top:10px;text-transform:uppercase;letter-spacing:.08em;font-size:12px;font-weight:800}
+  #detailSheet:not(.wide) .dt-steps .sub-add{margin-top:4px;background:none!important;padding:0;min-height:46px}
+  #detailSheet:not(.wide) #dNotes.d-notes{margin-top:14px!important;padding:14px 16px!important;border-radius:20px!important;background:var(--bg)!important;border-top:0!important;min-height:120px}
+}
+
+/* ㉔ Profile (phone + computer): one page — who you are, three numbers, backup, focus goal, then Stats and Get the apps */
+.you2{margin:18px 0 18px;gap:16px}
+.you2 .you-hl{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:8px}
+.you2 .you-name-in::placeholder{color:var(--muted)}
+.you-chip{display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 10px;border-radius:999px;font-size:12px;font-weight:700}
+.you-chip i{width:7px;height:7px;border-radius:50%;background:currentColor}
+.you-chip.warn{background:color-mix(in srgb,var(--week) 14%,transparent);color:var(--week-ink,var(--week))}
+.you-chip.ok{background:var(--surface);color:var(--muted)}
+.you-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:14px}
+.you-st{background:var(--surface);border-radius:18px;padding:14px}
+.you-st b{display:block;font-size:22px;font-weight:800;letter-spacing:-.02em;line-height:1.15;white-space:nowrap}
+.you-st small{display:block;margin-top:2px;font-size:12px;color:var(--muted);line-height:1.3}
+.you-bk{display:flex;align-items:center;gap:14px;width:100%;padding:16px;border-radius:20px;background:var(--surface);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--week) 35%,transparent);text-align:left;color:var(--text);margin-bottom:6px}
+.you-bk .you-rt b{display:flex;align-items:center;gap:8px}
+.you-bk .yt-dot{position:static;width:7px;height:7px;border-radius:50%;background:var(--week);flex:none}
+.you-bkb{flex:none;height:40px;padding:0 18px;border-radius:999px;background:var(--today);color:#fff;font-size:15px;font-weight:800;display:inline-flex;align-items:center}
+:root[data-ui="flow"] .you-bkb{color:var(--fl-ink,#fff)}
+.you-rt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.you-rt b{font-size:16px;font-weight:600}
+.you-rt small{font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.you-rows{background:var(--surface);border-radius:20px;overflow:hidden;margin:14px 0 6px}
+.you-row{display:flex;align-items:center;gap:14px;width:100%;min-height:60px;padding:10px 14px;text-align:left;color:var(--text)}
+.you-row+.you-row{border-top:1px solid var(--line)}
+.you-row>svg{width:16px;height:16px;color:var(--muted);flex:none}
+.you-subtop{display:flex;align-items:center;justify-content:space-between}
+.you-subh{font-size:17px;font-weight:700}
+.you-subtop>span{width:40px}
+
+/* ㉕ Sign in: its own page that says why */
+.auth-h2{display:flex;flex-direction:column;gap:2px}
+.auth-ic{width:56px;height:56px;border-radius:18px;background:color-mix(in srgb,var(--week) 14%,transparent);color:var(--week);display:grid;place-items:center;margin-bottom:12px}
+.auth-ic svg{width:28px;height:28px}
+.auth-h2 h2{font-size:34px!important;line-height:1.05}
+
+/* ㉖ First launch: a bigger picture of the four columns with a task landing in Today; Next is coral on the first slide */
+.intro .in-cols{flex-direction:row;align-items:flex-start;gap:10px;max-width:none;min-height:0;padding:22px 18px;border-radius:26px;background:rgba(255,255,255,.05);margin-bottom:6px}
+.intro .in-col{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}
+.intro .in-col::before{content:"";height:4px;border-radius:2px;background:var(--c)}
+.intro .in-col b{font-size:11px;font-weight:800;color:var(--c);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.intro .in-col i{display:block;width:auto!important;height:26px;border-radius:8px;background:rgba(255,255,255,.08);box-shadow:none!important}
+.intro .in-col i.on{background:var(--c);box-shadow:0 10px 24px -8px var(--c)!important}
+.intro[data-step="0"] .in-col{animation:cardIn .5s cubic-bezier(.2,.8,.2,1) both}
+.intro[data-step="0"] .in-col:nth-child(2){animation-delay:.05s}.intro[data-step="0"] .in-col:nth-child(3){animation-delay:.1s}.intro[data-step="0"] .in-col:nth-child(4){animation-delay:.15s}
+.intro[data-step="0"] .in-next{background:var(--today);color:#fff}
+@media (prefers-reduced-motion:reduce){.intro[data-step="0"] .in-col{animation:none}}
+
+/* ㉗ Light theme: white cards with a soft shadow on the warm page, and the darker coral for small coral text.
+   Only inside Home, mode pages, sheets and Settings — never the board (#board), which stays exactly as it is. */
+:root[data-lm="light"] :is(#homeView,#dHome,.inbox-pg,.review-pg,.settings,.sheet){--surface:#FFFFFF;--card-sh:0 1px 2px rgba(60,40,20,.06),0 10px 24px -18px rgba(60,40,20,.28)}
+:root[data-lm="light"] :is(#homeView .also-in,#homeView .sp-row,#homeView .ns-card,#homeView .hw,#homeView .ci-home:not(.also-in *),
+  #dHome .cm-card,#dHome .hm-sp,
+  .inbox-pg :is(.ga-cw,.hp-tot,.hp-grid,.rt-card,.rt-calm,.rt-next,.wn-jar,.wn-it,.ib2-half,.ib3-cap,.jr-card,.jr-cal,.mt2-body>.mt2-r,.pn-card,.pn-tray,.fn-list,.fn-trk,.fn-goal,.vb-chip),
+  .review-pg :is(.cd-stats,.cd-card,.rv-st,.rv-card2),
+  .settings :is(.cats,.you-st,.you-rows,.you-bk,.you-head .you-av,.set-sec)){box-shadow:var(--card-sh)}
+:root[data-lm="light"] #homeView .sp-row{box-shadow:var(--card-sh)}
+:root[data-lm="light"] :is(.td-up,.rt-ne,.gm-nk,.cd-sh small,.jr-card.now .jr-q,.pg-eye.coral){color:var(--today-ink)}

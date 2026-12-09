@@ -103,10 +103,12 @@
     <textarea class="d-title" id="dTitle" rows="1" placeholder="Task name"></textarea>
     <div class="pills" id="dPills"></div>
     <div class="picker" id="dPicker"></div>
+    <div class="dt-steps">
     <div class="d-sh" id="dStepsHead"><span>Steps</span><span id="dStepCount"></span></div>
     <div class="d-prog" id="dProg"><span id="dProgBar"></span></div>
     <div class="subs" id="dSubs"></div>
     <div class="sub-add"><i></i><input id="dSubIn" placeholder="Add a step" enterkeyhint="done" autocomplete="off"></div>
+    </div>
     <textarea class="notes d-notes" id="dNotes" placeholder="Add notes"></textarea>
   </div>
   <div class="d-foot2">
@@ -185,7 +187,7 @@
   <div class="in-top"><span class="brand">Windaday<i></i></span><button class="in-skip" id="inSkip">Skip</button></div>
   <div class="in-track" id="inTrack">
     <section class="in-step">
-      <div class="in-art in-stages"><div><i style="background:var(--backlog)"></i><span>Backlog</span></div><div><i style="background:var(--week)"></i><span>My week</span></div><div><i style="background:var(--today)"></i><span>Today</span></div><div><i style="background:var(--done)"></i><span>Done</span></div></div>
+      <div class="in-art in-stages in-cols" aria-hidden="true"><div class="in-col" style="--c:var(--backlog)"><b>Backlog</b><i></i><i></i><i></i></div><div class="in-col" style="--c:var(--week)"><b>My week</b><i></i><i></i></div><div class="in-col" style="--c:var(--today)"><b>Today</b><i class="on"></i><i></i></div><div class="in-col" style="--c:var(--done)"><b>Done</b><i></i></div></div>
       <h1>Focus on what matters.</h1>
       <p>Park ideas in <b>Backlog</b>, plan <b>My week</b>, commit to <b>Today</b>, and watch them land in <b>Done</b>.</p>
     </section>
