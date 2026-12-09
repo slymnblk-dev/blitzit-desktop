@@ -136,13 +136,13 @@ function tourLoop(){
 /* the card follows what you do */
 const tourAt=k=>tour&&tour.i>0&&TOUR[tour.i-1].k===k;
 const _obOpenSpace=openSpace;
-openSpace=function(id){_obOpenSpace(id);if(tourAt('space'))setTimeout(()=>tourGo(tour.i+1),350)};
+openSpace=function(id){_obOpenSpace(id);if(tourAt('space'))setTimeout(()=>{if(tour)tourGo(tour.i+1)},350)};
 const _obSetStage=hkBelow('setStage','onboard',setStage__core);
 hkLayer('setStage','onboard',function(t,stage){const was=t&&t.stage;const r=_obSetStage(t,stage);
-  if((tourAt('week')&&was==='backlog'&&stage==='week')||(tourAt('today')&&was==='week'&&stage==='today'))setTimeout(()=>tourGo(tour.i+1),450);
+  if((tourAt('week')&&was==='backlog'&&stage==='week')||(tourAt('today')&&was==='week'&&stage==='today'))setTimeout(()=>{if(tour)tourGo(tour.i+1)},450);
   return r});
 const _obOpenDetail=openDetail;
-openDetail=function(id){_obOpenDetail(id);if(tourAt('detail'))setTimeout(()=>tourGo(tour.i+1),400)};
+openDetail=function(id){_obOpenDetail(id);if(tourAt('detail'))setTimeout(()=>{if(tour)tourGo(tour.i+1)},400)};
 addEventListener('keydown',e=>{if(e.key==='Escape'&&tour&&!document.querySelector('.sheet.on,.dlg.on,#sfDlg.on'))tourEnd()});
 
 /* first start: after the sunrise welcome (if it plays), say hello. Automated checks skip it unless they ask. */

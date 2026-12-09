@@ -120,3 +120,11 @@ test('㉗ light theme: Home cards are white with a soft shadow; the board keeps 
   expect(row).toBe('none');
   noErrors(errs);
 });
+
+test('QA 0.343: ending the quick tour right after a step no longer throws when the delayed next step fires', async ({ page }) => {
+  await page.setViewportSize({ width: 1300, height: 860 });
+  const errs = await openApp(page);
+  await page.evaluate(() => { tourStart(0); tour.i = TOUR.findIndex(s => s.k === 'detail') + 1; openDetail(S.tasks.find(t => !t.inbox).id); tourEnd(); });
+  await page.waitForTimeout(600);                                                 // the delayed step (400ms) has fired
+  noErrors(errs);
+});
