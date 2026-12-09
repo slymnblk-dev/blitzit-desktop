@@ -91,13 +91,14 @@ test('account tab: a clear card says whether tasks are backed up', async ({ page
   const errors = await openApp(page);
   await page.evaluate(() => openYou('profile'));
   await expect(page.locator('#setIn .safe-card')).toHaveCount(0);                 // Profile is just you: name, avatar, goal
-  await page.locator('[data-yt="account"]').click();
+  const cloudOut = await page.evaluate(() => typeof CLOUD !== 'undefined' && !!CLOUD && !window.__u);
+  if (cloudOut) await expect(page.locator('#setIn .you-bk [data-yt], #setIn .you-bk .yt-dot').first()).toBeVisible();   // 0.342: the amber dot sits on the Back up card
+  await page.locator('[data-yt="account"]').first().click();
   expect(await page.evaluate(() => youTab)).toBe('account');
   await expect(page.locator('#accSec')).toBeAttached();
   if (await page.evaluate(() => typeof CLOUD !== 'undefined' && !!CLOUD)) {
     await expect(page.locator('#setIn .auth-warn')).toContainText('only on this device');   // one quiet line, no big card
     await expect(page.locator('#setIn .safe-card')).toHaveCount(0);
-    await expect(page.locator('[data-yt="account"] .yt-dot')).toBeVisible();
   }
   noErrors(errors);
 });
