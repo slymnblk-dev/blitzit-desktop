@@ -1,0 +1,83 @@
+/* ---------- Polish round 3 (0.340+), from the canvas rows 17–28. One block per row. The Classic board is never touched here. ---------- */
+
+/* ⑰ Home on phones: "Also today" is one calm card (goal ring, routine, habit ticks); spaces are two-up tiles */
+#homeView .also-in>*{min-height:68px}
+#homeView .ns-card.ns2{display:flex;align-items:center;gap:12px;padding:12px 14px;text-align:left}
+#homeView .ns2 .dh-ring b{font-size:12px}
+#homeView .ns2 .ns-t{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:2px}
+#homeView .ns2 .ns-t b{font-size:16px;font-weight:600;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#homeView .ns2 .ns-t small{font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#homeView .ns2 .ns-chev{color:var(--muted);display:grid;flex:none}
+#homeView .ns2 .ns-chev svg{width:16px;height:16px}
+#homeView .also-in .rt-home{display:flex;align-items:center;gap:12px;padding:12px 12px 12px 14px}
+#homeView .also-in .ci-home .ci-hi{width:44px;height:44px;border-radius:14px;background:var(--surface2);display:grid;place-items:center;flex:none}
+#homeView .also-in .ci-home .ci-ht b{font-size:16px;font-weight:600}
+#homeView .also-in .ci-home .rv-skip{background:none;color:var(--muted);font-size:14px;font-weight:600;padding:0 6px}
+#homeView .also-in .ci-home .rv-go{height:36px;padding:0 14px;border-radius:999px;background:var(--surface2);color:var(--text);font-size:14px;font-weight:600;box-shadow:none}
+.hw-ticks{display:flex;align-items:center;gap:12px;padding:12px 12px 12px 14px}
+.hw-tx2{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;text-align:left;color:var(--text)}
+.hw-tx2 b{font-size:16px;font-weight:600}
+.hw-tx2 small{font-size:13px;color:var(--muted)}
+.hw-tks{display:flex;gap:6px;flex:none}
+.hw-tk{position:relative;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--text) 16%,transparent);color:var(--muted);transition:background .2s,box-shadow .2s}
+.hw-tk .hw-tl{font-size:14px;font-weight:700;line-height:1}
+.hw-tk svg{position:absolute;width:14px;height:14px;opacity:0;transform:scale(.6);transition:opacity .2s,transform .25s cubic-bezier(.2,.8,.2,1)}
+.hw-tk.on{background:var(--today);box-shadow:none;color:#fff}
+:root[data-ui="flow"] .hw-tk.on{color:var(--fl-ink,#fff)}
+.hw-tk.on .hw-tl{opacity:0}
+.hw-tk.on svg{opacity:1;transform:none}
+.hw-tkm{height:36px;padding:0 10px;border-radius:999px;background:var(--surface2);color:var(--muted);font-size:13px;font-weight:700}
+@media (max-width:1099px){
+  #homeView .sp-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;background:none;padding:0;border-radius:0}
+  #homeView .sp-row{display:flex;flex-direction:column;align-items:stretch;gap:10px;padding:14px;border-radius:20px;background:var(--surface);min-width:0}
+  #homeView .sp-row::after{display:none}
+  #homeView .sp-row:active{background:color-mix(in srgb,var(--text) 4%,var(--surface))}
+  #homeView .sp-row .sp-ico{width:34px;height:34px;border-radius:11px;font-size:16px}
+  #homeView .sp-row .sp-rt{gap:4px}
+  #homeView .sp-row .sp-name{font-size:16px;font-weight:600;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #homeView .sp-row .sp-sub{font-size:13px}
+  #homeView .sp-row .sp-more{position:absolute;top:8px;right:8px;margin:0}
+  #homeView .sp-row .sp-pop{top:44px}
+  #homeView .sp-bar{display:block;height:4px;border-radius:2px;background:var(--surface2);overflow:hidden}
+  #homeView .sp-bar i{display:block;height:100%;background:var(--sc);border-radius:2px;transition:width .5s cubic-bezier(.2,.8,.2,1)}
+  #homeView .sp-row-new{grid-column:1/-1;justify-content:center;min-height:48px;padding:0 14px;border-radius:18px;border:1.5px dashed color-mix(in srgb,var(--text) 14%,transparent);background:none;font-size:15px}
+}
+.sp-bar{display:none}
+
+/* ⑱ Home on computers (Calm column): wider; goal, habits, routine and KPIs as cards side by side; spaces as cards */
+#dHome .cm{max-width:900px}
+#dHome .cm-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px;margin-top:18px;align-items:stretch}
+#dHome .cm-card{display:flex;flex-direction:column;align-items:stretch;gap:12px;min-height:0;padding:18px;border-radius:22px;background:var(--surface);border:0;text-align:left;box-sizing:border-box}
+#dHome .cm-card+.cm-card{border-top:0}
+#dHome button.cm-card:hover{background:color-mix(in srgb,var(--text) 3%,var(--surface))}
+#dHome .cm-eye{font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);background:none;padding:0;text-align:left;align-self:flex-start}
+#dHome .cm-eyeb:hover{color:var(--text)}
+#dHome .cm-cr{display:flex;align-items:center;gap:12px;min-width:0}
+#dHome .cm-card .cm-rt b{white-space:normal;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#dHome .cm-card .dh-ring b{font-size:13px}
+#dHome .cm-hl{display:flex;flex-direction:column;gap:6px}
+#dHome .cm-hb{display:flex;align-items:center;gap:10px;padding:4px 0;font:inherit;color:var(--text);text-align:left;background:none}
+#dHome .cm-ck{width:26px;height:26px;border-radius:50%;flex:none;display:grid;place-items:center;box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--text) 18%,transparent);color:transparent;transition:background .2s,box-shadow .2s}
+#dHome .cm-ck svg{width:13px;height:13px}
+#dHome .cm-hb.on .cm-ck{background:var(--today);box-shadow:none;color:#fff}
+:root[data-ui="flow"] #dHome .cm-hb.on .cm-ck{color:var(--fl-ink,#fff)}
+#dHome .cm-hb.on .cm-hn{color:var(--muted)}
+#dHome .cm-hn{font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#dHome .cm-hmore{align-self:flex-start;font-size:13px;font-weight:600;color:var(--muted);background:none;padding:2px 0}
+#dHome .cm-rest{font-size:14px;color:var(--muted)}
+#dHome .cm-card.cm-mx{padding:0;justify-content:center}
+#dHome .cm-ndc{padding:0;overflow:hidden;justify-content:center}
+#dHome .cm-ndc>*{margin:0!important;border-radius:0!important;box-shadow:none!important;background:transparent!important}
+#dHome .cm-ndc .ci-home{min-height:100%;padding:18px}
+#dHome .cm-ndc .ci-hi{width:44px;height:44px;border-radius:14px;background:var(--surface2);display:grid;place-items:center;flex:none}
+#dHome .cm-ndc .rv-go{border-radius:999px;background:var(--surface2);color:var(--text);box-shadow:none}
+#dHome .cm .hm-row{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+#dHome .cm .hm-sp{height:auto;min-height:64px;padding:12px 16px 12px 12px;border-radius:20px;display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;column-gap:12px;text-align:left}
+#dHome .cm .hm-ic{grid-row:1/3;width:38px;height:38px;border-radius:12px;font-size:18px}
+#dHome .cm .hm-sp b{align-self:end;font-size:16px}
+#dHome .cm .hm-sp small{align-self:start}
+#dHome .cm .hm-dv{display:none!important}
+#dHome .cm-ndc .ci-home{flex-wrap:wrap;align-content:center;row-gap:12px}
+#dHome .cm-ndc .ci-ht{flex:1 1 calc(100% - 60px);min-width:0}
+#dHome .cm-ndc .ci-ht b{white-space:normal}
+#dHome .cm-ndc .rv-skip{margin-left:auto}

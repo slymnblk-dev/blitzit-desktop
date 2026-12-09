@@ -132,10 +132,12 @@ function togglePin(id){
 const DOTS3='<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>';
 function spaceRows(){
   return orderedSpaces().map(sp=>{const st=spaceStats(sp);
-    const sub=st.today||st.open?[st.today?`<b>${st.today}</b> today`:'',st.open?`${st.open} open`:''].filter(Boolean).join(' · '):'Nothing open';
+    const k=today(),dnT=S.tasks.filter(t=>shown(t)&&t.stage==='done'&&t.doneAt&&dkey(t.doneAt)===k&&listOf(t.list).space===sp.id).length,pT=st.today+dnT?dnT/(st.today+dnT):0; // 0.340: today's share done, for the tile bar
+    const sub=st.today||st.open||dnT?[st.today?`<b>${st.today}</b> today`:'',dnT?`${dnT} done`:'',st.open?`${st.open} open`:''].filter(Boolean).slice(0,2).join(' · '):'Nothing open';
     return `<div class="sp-card sp-row" role="button" tabindex="0" data-space="${sp.id}" style="--sc:${sp.c}">
       <span class="sp-ico">${sp.e?esc(sp.e):esc((sp.name[0]||'?').toUpperCase())}</span>
       <span class="sp-rt"><span class="sp-name">${esc(sp.name)}${sp.pinned?PIN_I:''}</span><span class="sp-sub">${sub}</span></span>
+      <span class="sp-bar" aria-hidden="true"><i style="width:${Math.round(pT*100)}%"></i></span>
       <button class="sp-more" data-more="${sp.id}" aria-label="Space options">${DOTS3}</button>
       <div class="sp-pop" data-pop="${sp.id}"><button data-pin="${sp.id}">${sp.pinned?'Unpin':'Pin to top'}</button><button data-edit="${sp.id}">Edit space</button>${S.spaces.length>1?`<button data-sparc="${sp.id}">Archive</button>`:''}<button class="warn" data-del="${sp.id}">Delete space</button></div>
     </div>`}).join('')+`<button class="sp-new sp-row-new" id="spNew">${PLUS_S}<span>New space</span></button>`;
@@ -181,7 +183,7 @@ function homeHTML(){
 /* phones: what else today holds, as rows in one card (north star, the next habit, tonight's or this week's nudge).
    Tiles or pills (a habits style you can pick) and the backup reminder keep their own card. */
 function homeAlso(){
-  const hw=hbWidget(),one=!!hw&&hwStyle()==='one',nd=ciCard()||reviewCard(),bk=nd?'':backupCard();
+  const hw=hbWidget(),one=!!hw&&(hwStyle()==='one'||hwStyle()==='ticks'),nd=ciCard()||reviewCard(),bk=nd?'':backupCard();
   const rows=[nsCard(),one?hw:'',typeof mxHome==='function'?mxHome():'',nd].filter(Boolean);
   return (rows.length?`<section class="also" aria-label="Also today"><h2 class="sec-h">Also today</h2><div class="also-in">${rows.join('')}</div></section>`:'')+(one?'':hw)+bk;
 }

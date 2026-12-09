@@ -576,7 +576,7 @@ document.addEventListener('keydown',e=>{
 /* Default: One at a time on phones, Big tiles on computers. Settings → Modes → Habits → Widget style.
    Tiles and pills show up to HW_MAX habits in your order; a ticked one stays in place (in coral) and the rest fold into "+N more". */
 const HW_MAX=6;
-function hwStyle(){const v=C().hwStyle;if(v==='one'||v==='tiles'||v==='pills')return v;return matchMedia('(min-width:1100px)').matches?'tiles':'one'}
+function hwStyle(){const v=C().hwStyle;if(v==='one'||v==='tiles'||v==='pills')return v;return matchMedia('(min-width:1100px)').matches?'tiles':'ticks'} // 0.340: phones default to a row of ticks inside the Also today card
 /* the last 7 days as tiny dots under a tile (computers only): kept = soft coral, missed = faint, rest day = tiny, today ringed.
    Today's dot follows the tile's tick right away (CSS), the rest catch up on the next redraw */
 function hwWeek(h){const done=h.done||{},born=dkey(new Date(h.created||0));
@@ -586,6 +586,10 @@ function hbWidget(){
   if(!habitsOn()||!C().wHabits)return '';const hs=hbAll();if(!hs.length)return '';
   const due=hs.filter(h=>{const s=hbStats(h);return s.due||s.dt}),dn=due.filter(h=>hbStats(h).dt),open=due.filter(h=>!hbStats(h).dt),st=hwStyle();
   const head=`<button class="hw-head" data-hbopen><b>Habits</b><span>${due.length?`<em>${dn.length}</em> of ${due.length} today`:'Rest day'}</span>${CHEV}</button>`;
+  /* 0.340 ticks: one row in the Also today card, a tick per habit due today (its emoji or first letter until done) */
+  if(st==='ticks'){const ck2='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',list=due.slice(0,4),more=due.length-list.length;
+    return `<div class="hw hw-ticks"><button class="hw-tx2" data-hbopen><b>Habits</b><small>${due.length?`${dn.length} of ${due.length} · tap to tick`:'Rest day · nothing due'}</small></button>
+      <span class="hw-tks">${list.map(h=>{const s=hbStats(h);return `<button class="hw-tk${s.dt?' on':''}" data-hbt="${h.id}" aria-pressed="${s.dt}" aria-label="${esc(h.name)}" title="${esc(h.name)}"><span class="hw-tl">${h.e?esc(h.e):esc((h.name[0]||'').toUpperCase())}</span>${ck2}</button>`}).join('')}${more?`<button class="hw-tkm" data-hbopen aria-label="${more} more habits">+${more}</button>`:''}</span></div>`}
   if(st==='one'){const nx=open[0],C2=2*Math.PI*31,p=due.length?dn.length/due.length:1;
     return `<div class="hw hw-one"><button class="hw-ring" data-hbopen aria-label="Open habits"><svg viewBox="0 0 76 76" aria-hidden="true"><circle class="hw-r0" cx="38" cy="38" r="31"/><circle class="hw-r1" cx="38" cy="38" r="31" style="stroke-dasharray:${(C2*p).toFixed(1)} ${C2.toFixed(1)}"/></svg><b>${dn.length}/${due.length}</b></button>
       <button class="hw-tx" data-hbopen>${nx?`<small>Next habit</small><b>${nx.e?esc(nx.e)+' ':''}${esc(nx.name)}</b><span>${(st=>st>1?`<em class="hw-st">${st} days in a row</em>${open.length>1?` · +${open.length-1} more`:''}`:open.length>1?`+${open.length-1} more today`:'Last one today')(hbStats(nx).st)}</span>`:`<small>Habits</small><b>${due.length?'All done today':'Rest day'}</b><span>${due.length?'Nice. See you tomorrow.':'Nothing due today'}</span>`}</button>

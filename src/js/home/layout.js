@@ -6,7 +6,7 @@
 const hlWide=()=>matchMedia('(min-width:1100px)').matches;
 const hlLay=()=>{const v=C().homeAlso;return v==='tiles'||v==='list'?v:'switch'};
 /* the parts we have today, in pill order */
-function hlParts(){const hw=hbWidget(),one=!!hw&&hwStyle()==='one';
+function hlParts(){const hw=hbWidget(),one=!!hw&&(hwStyle()==='one'||hwStyle()==='ticks');
   return {hw,one,parts:[one?{k:'hb',l:'Habits',h:hw}:null,{k:'goal',l:'Goal',h:nsCard()},{k:'mx',l:'KPIs',h:typeof mxHome==='function'?mxHome():''}].filter(x=>x&&x.h)}}
 /* a small tile for the starred goal and for the next habit (Tiles look) */
 function hlGoalTile(){const g=gStarred();if(!g)return '';const pr=gProg(g),left=gLeft(g,true);

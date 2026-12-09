@@ -44,3 +44,4 @@ theme/qa-fixes.css
 shell/page-shell.css
 shell/mode-header.css
 theme/polish-modes.css
+theme/polish-r3.css

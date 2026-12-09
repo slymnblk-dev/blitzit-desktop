@@ -1,7 +1,7 @@
 /* ---------- 0.335 Desktop polish ----------
    ② Sidebar: modes sit under spaces and use quieter, shorter rows.
    ③ One page shell for the list-style mode pages: same width, same title size, one calm empty state.
-   ④ Space board: the Win-the-day button is a calm white (dark in light mode) button; the sun keeps the colour. */
+   ④ Space board: (0.340) the Win-the-day button keeps its coral; the board looks exactly like live. */
 @media (min-width:1100px){
   /* ② */
   #sLists .sb-sec[data-sb="modes"] .s-list{min-height:32px;height:32px}
@@ -15,8 +15,7 @@
   .inbox-pg :is(.rh-empty,.mt-empty .dh-empty,.mt2-empty) .primary{background:var(--text)!important;color:var(--bg)!important;box-shadow:none!important}
   .inbox-pg :is(.mt-empty,.pl-empty){max-width:none;width:100%}
   /* ④ */
-  .col-go{background:var(--text)!important;color:var(--bg)!important;box-shadow:none!important}
-  .col-go svg,.col-go .sun-ic{color:var(--today)!important;stroke:var(--today)!important}
+  /* 0.340: Win the day on the board stays coral, exactly like live (Suly: the board must not change) */
 }
 @media (min-width:1100px){#rhIn .hp-head{max-width:none}}
 @media (min-width:1100px){

@@ -16,7 +16,7 @@ test('Home shows space tiles (with list count) and only lists without a space, a
   await expect(page.locator('#dHome .hm-eye')).toHaveCount(0);                // no label (0.287)
   await expect(page.locator('#dHome .hm-sp').first()).toHaveAttribute('data-tip', 'Space');
   await expect(page.locator('#dHome .hm-ls').first()).toHaveAttribute('data-tip', 'List');
-  await expect(page.locator('#dHome .hm-dv')).toBeVisible();                 // the divider shows when spaces and lists share a line
+  await expect(page.locator('#dHome .hm-dv')).toBeHidden();                  // 0.340: spaces and lists are a grid of cards, no divider
   // clicks: a list opens its board, a space opens the space
   await page.locator('#dHome .hm-ls').click();
   expect(await page.evaluate(() => [S.space, S.list])).toEqual(['all', 'lgro']);

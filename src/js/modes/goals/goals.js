@@ -105,9 +105,10 @@ function gClimb(g,cls){
 /* ---------- pieces shared by Home and the Goals page ---------- */
 function nsCard(){
   if(!goalsOn()||C().wStar===false)return '';const g=gStarred();if(!g)return '';
-  const pr=gProg(g),left=gLeft(g,true);
-  return `<button class="ns-card" data-gopen="${g.id}" aria-label="North star: ${esc(g.name)}"><span class="ns-i">${G_STAR}</span><span class="ns-t">
-    <span class="ns-top"><b>${gName(g)}</b><small>${pr.of?`${pr.n} of ${pr.of}`:'No milestones yet'}${left?` · ${left}`:''}</small></span><span class="ns-bar"><i style="width:${Math.round(pr.p*100)}%"></i></span></span></button>`}
+  const pr=gProg(g),left=gLeft(g,true),nx=gNext(g);
+  /* 0.340: a ring (milestones done) and what's next, like the Goals page */
+  return `<button class="ns-card ns2" data-gopen="${g.id}" aria-label="North star: ${esc(g.name)}, ${pr.of?`${pr.n} of ${pr.of} milestones`:'no milestones yet'}">${dhRing(pr.p,44,4,'gold',pr.of?`${pr.n}/${pr.of}`:'')}<span class="ns-t">
+    <b>${gName(g)}</b><small>${nx?`Next: ${esc(nx.t)}`:pr.of?'Every milestone done':'Add the first milestone'}${left?` · ${left}`:''}</small></span><span class="ns-chev">${CHEV}</span></button>`}
 function gCard(g,wide){const pr=gProg(g),pc=gPace(g);
   return `<div class="g-cw"><button class="g-card${g.star?' is-star':''}" data-gopen="${g.id}">${wide?`<span class="g-cmini">${gClimb(g,'mini')}</span>`:''}
     <span class="g-ctop"><span class="g-ce">${g.e?esc(g.e):G_FLAG}</span><span class="g-tx"><b>${esc(g.name)}</b><small>${g.due?`By ${gShort(g.due)} · ${gLeft(g)}`:'No date set'}</small></span>${g.star?`<span class="g-cstar" title="North star">${G_STAR}</span>`:''}</span>

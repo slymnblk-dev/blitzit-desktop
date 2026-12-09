@@ -80,11 +80,11 @@ test('computers keep the sidebar: no tab bar', async ({ page }) => {
   noErrors(errors);
 });
 
-test('phone Home: Also today as Switch (default) or Tiles; the KPI shows as a ring row', async ({ page }) => {
+test('phone Home: Also today as Switch or Tiles (One card is the default since 0.340); the KPI shows as a ring row', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   const errors = await openApp(page);
   await page.evaluate(() => {
-    S.cfg.habits = true; S.cfg.goals = true; S.cfg.wHabits = true; S.cfg.hwStyle = 'one'; S.cfg.mx = true;
+    S.cfg.habits = true; S.cfg.goals = true; S.cfg.wHabits = true; S.cfg.hwStyle = 'one'; S.cfg.mx = true; S.cfg.homeAlso = 'switch';
     S.habits = [{ id: 'h1', name: 'Drink water', e: '', space: null, days: [0, 1, 2, 3, 4, 5, 6], done: {}, created: Date.now() }];
     S.goals = [{ id: 'g1', name: 'Run a half marathon', e: '', space: null, why: '', due: gPlus(2), created: Date.now(), star: true, ms: [{ id: 'm1', t: '10 km', done: false }] }];
     S.kpis = [{ id: 1, space: S.spaces[0].id, name: 'Outreach messages', target: 50, unit: '', period: 'week', better: 'up', src: 'both', kind: 'sum', created: Date.now(), log: [{ id: 9, at: Date.now(), v: 12 }] }];

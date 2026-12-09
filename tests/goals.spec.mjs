@@ -91,7 +91,7 @@ test('goals: setup, north star, Focus on phones, milestones, Goals page, achieve
 
   // Home: the North star row sits in "Also today"; every goal is one tap away in the tab bar
   await page.evaluate(() => goHome());
-  await expect(page.locator('.app .also .ns-card')).toContainText('2 of 3');
+  await expect(page.locator('.app .also .ns-card')).toContainText('2/3');                 // 0.340: a ring with milestones done
   await expect(page.locator('.ns-sub')).toHaveCount(0);
   await page.evaluate(() => { S.goals.push({ id: 'g2', name: 'Read 12 books', e: '', space: S.goals[0].space, why: '', due: '', created: Date.now(), star: false, ms: [] }); save(); render(); });
   await page.locator('#tbGoals').click();
