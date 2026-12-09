@@ -128,3 +128,17 @@ test('QA 0.343: ending the quick tour right after a step no longer throws when t
   await page.waitForTimeout(600);                                                 // the delayed step (400ms) has fired
   noErrors(errs);
 });
+
+test('㉙ Flow Today card E1: "1 of N today · Then <next> +N" and Start shows the time; Done and Later still work', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const errs = await openApp(page);
+  await page.evaluate(() => { S.cfg.ui = 'flow'; save(); applySettings(); goHome(); render(); });
+  const acts = page.locator('#homeView .fl-acts');
+  await expect(acts.locator('.fl-then')).toContainText('Then');
+  const est = await page.evaluate(() => { const id = +document.querySelector('#homeView .fl-acts').dataset.flt; return fmt(S.tasks.find(t => t.id === id).est); });
+  await expect(acts.locator('.fl-go')).toContainText(`Start · ${est}`);
+  const id = +(await acts.getAttribute('data-flt'));
+  await acts.locator('[data-fllater]').click();
+  expect(await page.evaluate(i => S.tasks.find(t => t.id === i).stage, id)).toBe('week');
+  noErrors(errs);
+});

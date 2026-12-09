@@ -166,3 +166,24 @@
   .settings :is(.cats,.you-st,.you-rows,.you-bk,.you-head .you-av,.set-sec)){box-shadow:var(--card-sh)}
 :root[data-lm="light"] #homeView .sp-row{box-shadow:var(--card-sh)}
 :root[data-lm="light"] :is(.td-up,.rt-ne,.gm-nk,.cd-sh small,.jr-card.now .jr-q,.pg-eye.coral){color:var(--today-ink)}
+
+/* ㉙ Flow · Today card = canvas E1 "Whisper" (0.344): nothing moves. A barely-there warm tint in the top-left corner,
+   Done and Later as small round icons in the top-right corner, "1 of N today · Then …", one coral Start with the time. */
+:root[data-ui="flow"] .td-card.fl-next,:root[data-ui="flow"] .cm-up.fl-next{background:radial-gradient(90% 80% at 0% 0%,color-mix(in srgb,var(--today) 9%,transparent),transparent 65%),var(--surface);box-shadow:inset 0 0 0 1px var(--line)}
+:root[data-ui="flow"] .td-card.fl-next::before,:root[data-ui="flow"] .td-card.fl-next::after,
+:root[data-ui="flow"] .cm-up.fl-next::before,:root[data-ui="flow"] .cm-up.fl-next::after{display:none;animation:none}
+:root[data-ui="flow"] .fl-next .fl-acts{position:static;margin-top:12px;gap:12px;flex-direction:column;align-items:stretch}
+:root[data-ui="flow"] .fl-next .td-next,:root[data-ui="flow"] .fl-next .cm-ut{padding-right:96px}
+:root[data-ui="flow"] .fl-mini{position:absolute;top:16px;right:16px;display:flex;gap:6px;z-index:2}
+:root[data-ui="flow"] .fl-acts .fl-mini .fl-sq{width:38px;min-width:0;height:38px;padding:0;border-radius:50%;background:color-mix(in srgb,var(--text) 8%,transparent)}
+:root[data-ui="flow"] .fl-mini .fl-sq span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+:root[data-ui="flow"] .fl-mini .fl-sq svg{width:16px;height:16px}
+:root[data-ui="flow"] .fl-then{display:flex;flex-wrap:nowrap;align-items:center;gap:6px;min-width:0;font-size:12px;color:var(--muted)}
+:root[data-ui="flow"] .fl-then>*{flex:none}
+:root[data-ui="flow"] .fl-then i:first-of-type{flex:0 1 auto;min-width:0}
+:root[data-ui="flow"] .cm-up.fl-next .cm-ut small{display:none}   /* the Then chips already say what comes next */
+:root[data-ui="flow"] .fl-then .fl-of{flex-basis:auto;margin:0 4px 0 0;font-size:12px}
+:root[data-ui="flow"] .fl-then i{font-style:normal;height:26px;padding:0 10px;border-radius:999px;background:color-mix(in srgb,var(--text) 7%,transparent);color:var(--text);display:inline-block;line-height:26px;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+:root[data-ui="flow"] .fl-next .fl-go{flex:none;width:100%;height:52px;font-size:16px;font-weight:700;padding:0 22px}
+@media (min-width:1100px){:root[data-ui="flow"] .cm-up.fl-next .fl-acts{flex-direction:row;align-items:center;justify-content:space-between}
+  :root[data-ui="flow"] .cm-up.fl-next .fl-go{width:auto;min-width:200px}}

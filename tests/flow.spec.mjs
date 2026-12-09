@@ -315,7 +315,7 @@ test('Flow pages (0.308): Wins, Routines, Journal, Habits and The climb use the 
   noErrors(errors);
 });
 
-test('Flow hero is Aurora glass: calm surface, slow turning light, one row of actions, still in reduced motion; Classic untouched', async ({ page }) => {
+test('Flow hero is the still "Whisper" card (0.344, canvas E1): nothing moves, Done/Later small in the corner, Then chips, one Start with the time; Classic untouched', async ({ page }) => {
   await phone(page);
   const errors = await openApp(page);
   await todayTask(page);
@@ -323,19 +323,16 @@ test('Flow hero is Aurora glass: calm surface, slow turning light, one row of ac
   expect(classicBg).not.toBe('flAurora');
   await flow(page);
   const card = page.locator('#homeView .td-card');
-  const st = await card.evaluate(c => ({ bg: getComputedStyle(c).backgroundColor, surf: getComputedStyle(document.body).getPropertyValue('--surface'),
-    anim: getComputedStyle(c, '::before').animationName, blur: getComputedStyle(c, '::after').backdropFilter }));
-  expect(st.anim).toBe('flAurora');
-  expect(st.blur).toContain('blur');
-  expect(st.bg).not.toBe('rgb(255, 138, 91)');                                         // no solid coral block anymore
-  const tops = await page.locator('#homeView .fl-acts button').evaluateAll(b => b.map(x => Math.round(x.getBoundingClientRect().top)));
-  expect(new Set(tops).size).toBe(1);                                                   // Start · Done · Later on one row (390px)
-  await expect(page.locator('#homeView .fl-sq').first()).toContainText('Done');
-  await page.emulateMedia({ reducedMotion: 'reduce' });
-  expect(await card.evaluate(c => getComputedStyle(c, '::before').animationName)).toBe('none');
+  const st = await card.evaluate(c => ({ bgImg: getComputedStyle(c).backgroundImage, before: getComputedStyle(c, '::before').display, anim: getComputedStyle(c, '::before').animationName }));
+  expect(st.anim).toBe('none');                                                         // the aurora no longer turns
+  expect(st.before).toBe('none');
+  expect(st.bgImg).toContain('radial-gradient');                                         // a still, barely-there corner tint
+  await expect(page.locator('#homeView .fl-mini [data-fldone]')).toBeVisible();
+  await expect(page.locator('#homeView .fl-mini [data-fllater]')).toBeVisible();
+  await expect(page.locator('#homeView .fl-sq').first()).toContainText('Done');          // labelled for screen readers
+  await expect(page.locator('#homeView .fl-go')).toContainText('Start');
   await desk(page); await page.evaluate(() => goHome());
-  await expect.poll(() => page.locator('#dHome .cm-up').evaluate(c => getComputedStyle(c, '::before').animationName)).toBe('none'); // wait for the computer Home to draw
-  await page.emulateMedia({ reducedMotion: 'no-preference' });
-  await expect.poll(() => page.locator('#dHome .cm-up').evaluate(c => getComputedStyle(c, '::before').animationName)).toBe('flAurora');
+  await expect.poll(() => page.locator('#dHome .cm-up').evaluate(c => getComputedStyle(c, '::before').animationName)).toBe('none');
+  await expect(page.locator('#dHome .cm-up .fl-mini [data-fldone]')).toBeVisible();
   noErrors(errors);
 });

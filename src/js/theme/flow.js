@@ -51,13 +51,16 @@ const FL_GO='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><pa
 const FL_CK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 const FL_LATER='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h12M13 7l5 5-5 5"/></svg>';
 function flNextTask(card){const td=bySpaceOrder(S.tasks.filter(t=>shown(t)&&t.stage==='today'));if(!td.length)return null;
-  if(card.classList.contains('td-card')){const sp=focusSpace(td),mine=sp?td.filter(t=>listOf(t.list).space===sp.id):td;return {t:mine[0],n:td.length}}
-  return {t:td[0],n:td.length}}
-const flActs=(t,n)=>`<div class="fl-acts" data-flt="${t.id}"><span class="fl-of">1 of ${n} today</span>
-  <button class="fl-go" data-flgo>${FL_GO}<span>Start</span></button><button class="fl-sq" data-fldone aria-label="Done" title="Done">${FL_CK}<span>Done</span></button><button class="fl-sq" data-fllater aria-label="Later: move to ${esc(STAGES[1].name)}" title="Later"><span>Later</span>${FL_LATER}</button></div>`;
+  if(card.classList.contains('td-card')){const sp=focusSpace(td),mine=sp?td.filter(t=>listOf(t.list).space===sp.id):td;return {t:mine[0],n:td.length,rest:td.filter(x=>x!==mine[0])}}
+  return {t:td[0],n:td.length,rest:td.slice(1)}}
+/* 0.344 (Suly picked E1 on the canvas): a still card — what's next, then one coral Start with the time; Done and Later sit small in the top corner */
+const flActs=(t,n,rest)=>{rest=rest||[];const nx=rest[0];
+  return `<div class="fl-acts" data-flt="${t.id}"><span class="fl-mini"><button class="fl-sq" data-fldone aria-label="Done" title="Done">${FL_CK}<span>Done</span></button><button class="fl-sq" data-fllater aria-label="Later: move to ${esc(STAGES[1].name)}" title="Later"><span>Later</span>${FL_LATER}</button></span>
+  <span class="fl-then"><span class="fl-of">1 of ${n} today</span>${nx?`<span class="fl-tl">Then</span><i>${esc(nx.title)}</i>${rest.length>1?`<i>+${rest.length-1}</i>`:''}`:''}</span>
+  <button class="fl-go" data-flgo>${FL_GO}<span>Start${t.est?` · ${fmt(t.est)}`:''}</span></button></div>`};
 function flNextPaint(){if(!flowOn('next'))return;
   document.querySelectorAll('#homeView .td-card:not(.td-empty), #dHome .cm-up:not(.is-empty)').forEach(c=>{if(c.querySelector('.fl-acts'))return;const x=flNextTask(c);if(!x||!x.t)return;
-    c.classList.add('fl-next');c.insertAdjacentHTML('beforeend',flActs(x.t,x.n))})}
+    c.classList.add('fl-next');c.insertAdjacentHTML('beforeend',flActs(x.t,x.n,x.rest))})}
 document.addEventListener('click',e=>{const a=e.target.closest('.fl-acts');if(!a)return;const b=e.target.closest('button');e.stopPropagation();if(!b)return;
   const t=S.tasks.find(x=>String(x.id)===a.dataset.flt);if(!t)return;haptic(6);
   if(b.hasAttribute('data-flgo'))return startBlitz([t]);
