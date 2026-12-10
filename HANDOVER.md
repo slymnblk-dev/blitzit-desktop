@@ -1,4 +1,4 @@
-# Windaday — handover (2026-12-06 · live 0.333; dev 0.344 = QA pass + desktop polish + mode polish + Funnel Calm bars + polish rounds 2–3, not live yet)
+# Windaday — handover (2026-12-10 · live 0.344)
 
 ## Who / how
 - Owner: **Suly**. Not technical. Windows PC + Samsung Android phone.
@@ -22,7 +22,7 @@
 - **Suly doesn't merge pull requests herself.** No PRs for her: when she says "go live", run the go-live pipeline (it tests and moves `dev` → `main`) and confirm with `git ls-remote`.
 
 ## State
-- **Live = 0.333** (main = 25761ab, gone live 2026-11-18). **dev = 0.337** (0.334 QA pass, 0.335–0.336 desktop polish, 0.337 mode polish, 0.338 Funnel Calm bars, 0.339 polish round 2, 0.340+ polish round 3; waiting for "go live"). Check with `git ls-remote origin main dev`.
+- **Live = 0.344** (main = dev = fb8c9bc, gone live 2026-12-10: 0.334 QA, 0.335–0.336 desktop polish, 0.337 mode polish, 0.338 Funnel Calm bars, 0.339 polish round 2, 0.340–0.343 round 3, 0.344 Flow Today E1). CI runner pinned to `ubuntu-24.04` (ubuntu-latest = 26.04 broke Playwright; dev checks failed Dec 7–10 for that reason only). Check with `git ls-remote origin main dev`.
 - Design canvas "Windaday UI Polish" (now/after boards for every mode): https://claude.ai/artifact/DN2mQZAFa3eFrdQYaSfjaJ
 - Preview artifact for Suly (built from `web/index.html`): https://claude.ai/artifact/BYn4rb2GZxgnG8WSTwUR8R (the older NQdsSMjFwxZzzZ54XdxCRD belongs to another account) — republish `web/index.html` after every change.
 - Full suite at the last go-live (0.333, GitHub pipeline): all passed. Funnel has 22 specs in `funnel.spec.mjs`.
