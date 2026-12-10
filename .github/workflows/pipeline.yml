@@ -28,7 +28,7 @@ concurrency:
 
 jobs:
   check:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04  # 0.344: ubuntu-latest moved to 26.04, which this Playwright cannot install a browser on
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
@@ -52,7 +52,7 @@ jobs:
   preview:
     needs: check
     if: github.event_name == 'push' && github.ref == 'refs/heads/dev'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04  # 0.344: ubuntu-latest moved to 26.04, which this Playwright cannot install a browser on
     permissions:
       pages: write
       id-token: write
@@ -70,7 +70,7 @@ jobs:
   promote:
     needs: check
     if: github.event_name == 'workflow_dispatch' && inputs.go_live && github.ref == 'refs/heads/dev'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04  # 0.344: ubuntu-latest moved to 26.04, which this Playwright cannot install a browser on
     permissions:
       contents: write
     outputs:
