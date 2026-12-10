@@ -1,1 +1,1 @@
-- The app now opens full screen the first time it starts
+- Fixes a blank taskbar icon after updating

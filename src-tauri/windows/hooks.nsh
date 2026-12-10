@@ -6,6 +6,9 @@
 ; Settings and sign-in are kept: they live under the app identifier, which did not change.
 
 !macro NSIS_HOOK_POSTINSTALL
+  ; Tell Windows the app's icons changed, so the taskbar and Start menu stop showing a stale
+  ; or blank icon after an update (SHCNE_ASSOCCHANGED). Touches no folders.
+  System::Call 'shell32::SHChangeNotify(i 0x08000000, i 0, p 0, p 0)'
 !macroend
 
 !macro NSIS_HOOK_POSTUNINSTALL
