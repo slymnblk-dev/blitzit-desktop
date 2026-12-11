@@ -142,3 +142,13 @@ test('㉙ Flow Today card E1: "1 of N today · Then <next> +N" and Start shows t
   expect(await page.evaluate(i => S.tasks.find(t => t.id === i).stage, id)).toBe('week');
   noErrors(errs);
 });
+
+test('Modes page: the Moments card reads as on while its switch is on (0.345 fix)', async ({ page }) => {
+  const errs = await openApp(page);
+  await page.evaluate(() => { openSettings(); setView = 'modes'; drawSettings(); });
+  const mo = page.locator('#setIn .md-card[data-md="moments"]');
+  await expect(mo).toHaveClass(/\bon\b/);
+  await page.evaluate(() => { S.cfg.moments = false; drawSettings(); });
+  await expect(mo).not.toHaveClass(/\bon\b/);
+  noErrors(errs);
+});

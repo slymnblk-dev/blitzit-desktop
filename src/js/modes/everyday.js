@@ -220,7 +220,7 @@ function modesPage__core(){
   <div class="set-sec"><h3>Everyday</h3><div class="md-list">
   ${card('closeDay',RH_ICON.replace('M24 9v7','M24 9v0'),'Close the day','Last habits and tomorrow’s first task',!!c.closeDay,'')}
   ${ev?`<div class="md-card md-plain">${row('Evening starts at',`<div class="segc">${[17,19,21].map(x=>sOpt('hbCiAt',x,`${x-12} pm`)).join('')}</div>`,'When evening cards appear on Home')}</div>`:''}
-  ${card('moments','<span class="md-emo">☀️</span>','Moments','A calm full-screen moment for a 7-day sun or a goal reached',false,'')}
+  ${card('moments','<span class="md-emo">☀️</span>','Moments','A calm full-screen moment for a 7-day sun or a goal reached',c.moments!==false,'')}
   ${card('review',RV_I,'Weekly review','See what you finished and tidy My week',c.review!==false,
     `${row('Review day',`<div class="segc">${REVIEW_DAYS.map(([v,n])=>sOpt('reviewDay',v,n)).join('')}</div>`)}<button class="link-row md-link" id="rvStart">Start a review now<span class="hint">${CHEV}</span></button>`)}
   ${card('checkin',CI_I,'Morning check-in','Ask about leftover tasks each day',c.checkin!==false,'')}
