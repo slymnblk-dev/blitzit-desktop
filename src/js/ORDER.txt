@@ -57,3 +57,4 @@ shell/page-motion.js
 home/declutter.js
 core/startup.js
 shell/mode-header.js
+home/calm.js

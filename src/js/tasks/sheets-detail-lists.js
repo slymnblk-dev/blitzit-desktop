@@ -98,8 +98,8 @@ function drawDetail(){
     (typeof mxPill==='function'?mxPill(t,P):'')+
     (secOn()&&t.stage!=='done'&&secsForTask(t).length?P('sec',`${I_SEC}${secOfTask(t)?esc(secOfTask(t).name):'Section'}`,!secOfTask(t)):'')+
     (tagsOn()?P('tags',tagsOf(t).length?`${I_TAG}${tagsOf(t).map(n=>`<span class="pl-tg">#${esc(n)}</span>`).join('')}`:`${I_TAG}Tags`,!tagsOf(t).length):'');
-  if(!t.inbox&&matchMedia('(max-width:600px)').matches){
-    /* 0.347 phones: three chips (when, where, time) plus anything already set; ··· → "Repeat and more" shows the rest */
+  if(!t.inbox&&matchMedia('(max-width:600px), (min-width:1100px)').matches){
+    /* 0.347 phones, 0.350 computers too: three chips (when, where, time) plus anything already set; ··· → "Repeat and more" shows the rest */
     const sp=spaceOf(l.space),multi=S.lists.filter(x=>x.space===l.space).length>1,more=dtMore===t.id;
     const where=sp&&!inSpaceMode()?`${esc(sp.name)}${multi?` <em>›</em> ${esc(l.name)}`:''}`:esc(l.name);
     $('dPills').innerHTML=P('stage',esc(st.name))+P('list',where)+P('est',fmt(t.est))+
