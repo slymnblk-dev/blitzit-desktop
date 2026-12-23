@@ -10,6 +10,7 @@ test('phone: off by default; write, mood, past days, clear with undo, sync and b
   await page.locator('#tabBar [data-tab="journal"]').click();
   await expect(page.locator('#journalPg')).toHaveClass(/on/);
   await expect(page.locator('#journalPg .pg-sum')).toContainText('0 days written');
+  await page.locator('#journalPg [data-cmpast]').click();                            // 0.350: one question; the rest is under "Past entries"
   // write the morning line: it saves as you type
   await page.locator('#journalPg [data-jrf="am"]').fill('Send the proposal before lunch');
   await page.locator('#journalPg [data-jrf="pm"]').click();
@@ -45,12 +46,14 @@ test('Energy check-ins (optional): log, then your usual day and best hours; comp
   const errors = await openApp(page);
   await page.evaluate(() => { S.cfg.journal = true; save(); applySettings(); goHome(); });
   await page.locator('#sJournal').click();
+  await expect(page.locator('#journalPg .jr-cal')).toBeHidden();                     // 0.350: the calendar waits under "Past entries"
+  await page.locator('#journalPg [data-cmpast]').click();
   await expect(page.locator('#journalPg .jr-cal')).toBeVisible();
   await expect(page.locator('#journalPg .jr-en')).toHaveCount(0);
   // turn on Energy from Settings → Modes → Journal
   await page.evaluate(() => { openSettings(); setView = 'modes'; drawSettings(); });
-  await page.locator('#setIn [data-btgrp]').click(); // the Beta group starts folded
-  await page.locator('#setIn .md-card[data-md="journal"] [data-tg="jEnergy"]').click();
+  await page.locator('#setIn [data-page="md-journal"]').click();                    // 0.351: a mode's options are one tap away
+  await page.locator('#setIn [data-tg="jEnergy"]').click();
   await expect.poll(() => page.evaluate(() => S.cfg.jEnergy)).toBe(true);
   await page.evaluate(() => { closeSettings(); openJournal(); });
   await page.locator('#journalPg [data-jren="3"]').click();

@@ -21,16 +21,15 @@ test('② Inbox: one capture bar switches Task / Note, keeps what you typed, fri
   const errs = await openApp(page);
   await page.evaluate(() => { S.cfg.inbox = true; S.tasks = S.tasks.filter(t => !t.inbox); save(); openInbox(); });
   await expect(page.locator('#inboxPg .ib3-cap')).toHaveCount(1);
-  await expect(page.locator('#inboxPg .ib3-empty')).toHaveCount(2);           // both cards empty, each says what goes there
+  await expect(page.locator('#inboxPg .ib2-half:visible')).toHaveCount(0);    // 0.350: nothing waiting, no empty boxes
+  await page.locator('#tbAdd').click();                                        // 0.347: the + opens the capture field
   await page.fill('#ibNew', 'Buy stamps');
   await page.locator('#inboxPg .ib3-k [data-ibk="note"]').click();
   await expect(page.locator('#ibNewN')).toHaveValue('Buy stamps');            // nothing lost when switching
   await page.locator('#inboxPg .ib3-k [data-ibk="task"]').click();
   await page.press('#ibNew', 'Enter');
   await expect(page.locator('#inboxPg .ib-list .row')).toHaveCount(1);
-  await expect(page.locator('#inboxPg .ib3-empty')).toHaveCount(1);           // only Notes is still empty
-  await page.locator('#inboxPg .ib3-empty [data-ibk="note"]').click();         // "Add a note" opens the bar on Note
-  await expect(page.locator('#ibNewN')).toBeFocused();
+  await expect(page.locator('#inboxPg .ib2-half:visible')).toHaveCount(1);     // only the half with something in it
   noErrors(errs);
 });
 
@@ -43,8 +42,7 @@ test('③ Search on a phone is its own page: Cancel, a "Search in" list that nar
   expect([Math.round(box.x), Math.round(box.width)]).toEqual([0, 390]);      // full width page
   await expect(page.locator('#srch .sr-cancel')).toBeVisible();
   await expect(page.locator('#srch [data-srin]')).toHaveCount(3);            // Tasks, Notes, Habits
-  await page.locator('#srch [data-srin="task"]').click();
-  await expect(page.locator('#srchIn')).toHaveAttribute('placeholder', 'Search tasks');
+  await expect(page.locator('#srch [data-srin="task"]')).toBeHidden();       // 0.350: only the field until you type
   await page.locator('#srch .sr-cancel').click();
   await expect(page.locator('#srch')).not.toHaveClass(/\bon\b/);
   noErrors(errs);
@@ -54,7 +52,7 @@ test('③ Search on a computer stays a panel, with the same "Search in" list', a
   await page.setViewportSize({ width: 1300, height: 860 });
   const errs = await openApp(page);
   await page.evaluate(() => { save(); applySettings(); goHome(); render(); openSearch(); });
-  expect((await page.locator('#srch').boundingBox()).width).toBeLessThan(500);
+  expect((await page.locator('#srch').boundingBox()).width).toBeLessThanOrEqual(560);
   await expect(page.locator('#srch .sr-cancel')).toBeHidden();
   await expect(page.locator('#srch [data-srin]')).toHaveCount(2);
   noErrors(errs);
@@ -64,12 +62,12 @@ test('③ Add a task on a phone: one Where pill shows Space › List and opens t
   await page.setViewportSize({ width: 390, height: 844 });
   const errs = await openApp(page);
   const sp = await page.evaluate(() => { goHome(); render(); document.getElementById('addBtn').click(); return S.spaces[1]; });
-  await expect(page.locator('#adWhere')).toBeVisible();
+  await expect(page.locator('#adChips [data-chip]')).toHaveCount(3);          // 0.347: when · where · time
   await expect(page.locator('#optSpace')).toBeHidden();
   await page.fill('#newTitle', `Call the bank #${sp.name.toLowerCase()}`);
-  await expect(page.locator('#adWVal')).toContainText(sp.name);
-  await page.locator('#adWhere').click();
-  await expect(page.locator('#adWhere')).toHaveAttribute('aria-expanded', 'true');
+  await expect(page.locator('#adChips [data-chip="where"]')).toContainText(sp.name);
+  await page.locator('#adChips [data-chip="where"]').click();
+  await expect(page.locator('#adChips [data-chip="where"]')).toHaveAttribute('aria-expanded', 'true');
   await expect(page.locator('#optSpace .opt.on')).toContainText(sp.name);
   noErrors(errs);
 });

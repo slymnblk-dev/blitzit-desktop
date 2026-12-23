@@ -2,7 +2,7 @@
 // Esc closes the top page wherever focus is, one add sheet for Task · Note · Habit (with "#space 30m"),
 // search finds everything grouped, and classic focus shows every step to tick or add.
 import { test, expect } from '@playwright/test';
-import { openApp, noErrors } from './helpers.mjs';
+import { openApp, noErrors, holdPlus } from './helpers.mjs';
 
 /* a habit and a goal in the first space; the goal's milestone has a task in that space's list */
 async function seedSpace(page) {
@@ -95,7 +95,7 @@ test('add sheet: "#space 45m" sets space and time; a habit needs no space', asyn
   await page.setViewportSize({ width: 390, height: 844 });
   const errors = await openApp(page);
   const sp = await page.evaluate(() => { S.cfg.habits = true; goHome(); save(); render(); return S.spaces[1]; });
-  await page.locator('#tbAdd:visible, #addBtn:visible').first().click(); // the + opens the menu (0.278)
+  await holdPlus(page); // hold + for the menu (0.347)
   await page.locator('#nwMenu [data-nwk="task"]').click();
   await expect(page.locator('#addKinds [data-ak]')).toHaveCount(5);
   await expect(page.locator('.ak-tip')).toContainText('#space');
@@ -107,10 +107,8 @@ test('add sheet: "#space 45m" sets space and time; a habit needs no space', asyn
   expect([t.est, await page.evaluate(id => listOf(id).space, t.list)]).toEqual([45, sp.id]);
   // a habit needs no space
   await page.waitForTimeout(400);
-  await page.locator('#tbAdd:visible, #addBtn:visible').first().click(); // the + opens the menu (0.278)
-  await page.locator('#nwMenu [data-nwk="task"]').click();
-  if (await page.locator('[data-akmore]').isVisible()) await page.locator('[data-akmore]').click(); // phones: Space, Habit, Goal sit behind ··· (0.339)
-  await page.locator('[data-ak="habit"]').click();
+  await holdPlus(page); // hold + for the menu (0.347)
+  await page.locator('#nwMenu [data-nwk="habit"]').click();
   await expect(page.locator('#addSpaceWrap')).toBeHidden();
   await expect(page.locator('[data-akhs=""]')).toHaveClass(/on/);
   await page.fill('#newTitle', 'Read');

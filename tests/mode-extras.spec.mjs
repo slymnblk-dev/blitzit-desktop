@@ -31,7 +31,8 @@ test('Journal: link a task, search, evening reminder', async ({ page }) => {
     const d = new Date(); d.setDate(d.getDate() - 3); S.journal = [{ id: 9, d: dkey(d), am: 'Call the bank first thing', pm: 'Ran by the river', mood: 4, en: [] }];
     save(); applySettings(); goHome(); });
   await page.locator('#tabBar [data-tab="journal"]').click();
-  // link a task to the morning line
+  // link a task to the morning line (under "Past entries" since 0.350)
+  await page.locator('#journalPg [data-cmpast]').click();
   await page.locator('#journalPg [data-jrlink]').click();
   const first = await page.locator('#cxPop button').first().textContent();
   await page.locator('#cxPop button').first().click();

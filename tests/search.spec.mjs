@@ -50,23 +50,22 @@ test('filters narrow the board, show a chip, and clear', async ({ page }) => {
   noErrors(errors);
 });
 
-test('phone: search button sits left of the profile; setting hides it', async ({ page }) => {
+test('phone: no search icon on top; Settings → Search opens it, and the setting removes it (0.348)', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   const errors = await openApp(page);
   await detailsOn(page);
   await seed(page);
-  const btn = page.locator('.top-r .srch-btn');
-  await expect(btn).toBeVisible();
-  const [sb, pb] = [await btn.boundingBox(), await page.locator('#setBtn:visible, #topMore:visible').first().boundingBox()]; // inside a space the profile is in ⋯
-  expect(sb.x).toBeLessThan(pb.x);
-  await btn.click();
+  await expect(page.locator('.top-r .srch-btn')).toBeHidden();
+  await page.evaluate(() => openSettings());
+  await page.locator('#setIn [data-qk="search"]').click();
+  await expect(page.locator('#srch')).toHaveClass(/\bon\b/);
   await page.keyboard.type('oat');
   await expect(page.locator('#srch .sr-item')).toHaveCount(1);
   await page.keyboard.press('Escape');
   await page.evaluate(() => { openSettings(); setView = 'tasks'; drawSettings(); });
   await page.locator('[data-tg="search"]').click();
   await page.waitForTimeout(300);
-  await page.evaluate(() => closeSettings());
-  await expect(btn).toBeHidden();
+  await page.evaluate(() => { setView = 'main'; drawSettings(); });
+  await expect(page.locator('#setIn [data-qk="search"]')).toHaveCount(0);
   noErrors(errors);
 });

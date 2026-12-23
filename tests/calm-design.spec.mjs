@@ -138,3 +138,18 @@ for (const desk of [false, true]) {
     noErrors(errors);
   });
 }
+
+test('phone Minimal board: lists and space editing are under ···, and Inbox can switch to a note', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const errors = await openApp(page);
+  await page.evaluate(() => openSpace(S.spaces[0].id));
+  await page.locator('#topMore').click();
+  await page.locator('#topPop [data-tpm="lists"]').click();
+  await expect(page.locator('#listSheet')).toHaveClass(/on/);
+  await page.evaluate(() => { closeSheets(); S.cfg.inbox = true; save(); openInbox(); });
+  await page.locator('#tbAdd').click();
+  await page.fill('#ibNew', 'An idea');
+  await page.locator('#inboxPg [data-ibk="note"]').first().click();
+  await expect(page.locator('#ibNewN')).toHaveValue('An idea');
+  noErrors(errors);
+});

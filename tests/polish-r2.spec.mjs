@@ -2,18 +2,16 @@
 import { test, expect } from '@playwright/test';
 import { openApp, noErrors } from './helpers.mjs';
 
-test('⑩ phone add sheet: Task · Note · List · ··· and Where / When / Estimate in one card', async ({ page }) => {
+test('⑩ phone add sheet: three chips; each opens only its own picker (0.347)', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   const errs = await openApp(page);
-  await page.evaluate(() => { S.cfg.habits = true; save(); applySettings(); goHome(); render(); document.getElementById('addBtn').click(); });
-  await expect(page.locator('#addKinds [data-ak]:visible')).toHaveCount(3);
-  await page.locator('[data-akmore]').click();
-  await expect(page.locator('#addKinds [data-ak]:visible')).toHaveCount(5);
-  await page.locator('[data-ak="habit"]').click();
-  await expect(page.locator('#addKinds [data-ak]:visible')).toHaveCount(4);      // the chosen extra stays in view
-  await page.locator('[data-ak="task"]').click();
-  const rows = await page.locator('#adCard .ad-row').evaluateAll(r => r.map(x => getComputedStyle(x).display));
-  expect(rows).toEqual(['flex', 'flex']);
+  await page.evaluate(() => { goHome(); render(); document.getElementById('addBtn').click(); });
+  await expect(page.locator('#addKinds')).toBeHidden();
+  await expect(page.locator('#adChips [data-chip]')).toHaveCount(3);
+  await expect(page.locator('#adCard')).toBeHidden();
+  await page.locator('#adChips [data-chip="est"]').click();
+  await expect(page.locator('#optEst')).toBeVisible();
+  await expect(page.locator('#optStage')).toBeHidden();
   noErrors(errs);
 });
 
@@ -29,12 +27,13 @@ test('⑬ settings: an icon tile on every row (phone and computer)', async ({ pa
 
 
 
-test('⑭ computer: Journal puts today first and the month on the right', async ({ page }) => {
+test('⑭ computer: Journal puts today first and the month under it', async ({ page }) => {
   await page.setViewportSize({ width: 1400, height: 900 });
   const errs = await openApp(page);
   await page.evaluate(() => { S.cfg.journal = true; save(); applySettings(); openJournal(); });
+  await page.locator('#journalPg [data-cmpast]').click();                            // 0.350: the month waits under "Past entries"
   const [d, c] = await Promise.all([page.locator('#journalPg .jr-r').boundingBox(), page.locator('#journalPg .jr-l').boundingBox()]);
-  expect(d.x).toBeLessThan(c.x);
+  expect(d.y).toBeLessThan(c.y);                                                     // 0.350: one column, the month below
   noErrors(errs);
 });
 

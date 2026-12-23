@@ -12,9 +12,10 @@ test('inbox: add tasks and notes, filter, edit, pin, turn into a task, delete', 
   await page.keyboard.press('Enter');
   await expect(page.locator('#inboxPg .ib-list .row')).toHaveCount(1);
   // a note: the capture bar switches to Note; Shift+Enter makes a new line, Enter adds it
+  await page.fill('#ibNew', 'Gift ideas');                                           // 0.350: the Task | Note switch shows once you type
   await page.locator('#inboxPg [data-ibk="note"]').first().click();
   await expect(page.locator('#ibNewN')).toBeFocused();
-  await page.keyboard.type('Gift ideas');
+  await page.locator('#ibNewN').press('End');
   await page.keyboard.press('Shift+Enter');
   await page.keyboard.type('A good book');
   await page.keyboard.press('Enter');

@@ -108,6 +108,7 @@ test('areas filter the board; a new area can be added; 40 cards is the most', as
   const errors = await openApp(page);
   await on(page);
   await page.evaluate(() => { const y = new Date().getFullYear(); S.vision = [{ id: 1, k: 'quote', t: 'Run', area: 'Health', year: y, ord: 0 }, { id: 2, k: 'quote', t: 'Ship', area: 'Career', year: y, ord: 1 }]; save(); openVision(); });
+  await page.locator('#visionPg [data-cmmore]').click();                             // 0.350: filters and morning look sit under ···
   await page.locator('#visionPg [data-vbarea="Health"]').click();
   await expect(page.locator('#visionPg .vb-quote')).toHaveCount(1);
   await page.locator('#visionPg [data-vbareas]').click();
@@ -134,6 +135,7 @@ test('Morning look plays the board full screen (next, pause, Esc); Home shows to
   await expect(page.locator('#homeView .vb-home')).toBeVisible();
   await page.locator('#homeView .vb-home [data-vbopen]').click();
   await expect(page.locator('#visionPg.on')).toBeVisible();
+  await page.locator('#visionPg [data-cmmore]').click();                             // 0.350: filters and morning look sit under ···
   await page.locator('#visionPg [data-vbplay]').click();
   await expect(page.locator('#vbShow.on')).toBeVisible();
   await expect(page.locator('#vbShow .vb-top')).toContainText('1 of 2');
@@ -190,6 +192,7 @@ test('QA (0.310): the sheet uses chips (no native dropdowns), keeps what you typ
   await page.locator('#vbSave').click();
   expect(await page.evaluate(() => { const c = S.vision[0]; return [c.t, c.c, c.area, c.size]; })).toEqual(['Keep me', '#8FB4FF', 'Health', 'l']);
   // remove the Health area: the card keeps going, with no area; Undo brings it back
+  await page.locator('#visionPg [data-cmmore]').click();                             // 0.350: filters and morning look sit under ···
   await page.locator('#visionPg [data-vbareas]').click();
   await page.locator('#vbAreaSheet [data-vbadel="Health"]').click();
   expect(await page.evaluate(() => [vbAreas().includes('Health'), S.vision[0].area])).toEqual([false, '']);
@@ -216,6 +219,7 @@ test('first visit: a sample board of illustrations and quotes; Clear examples em
   await page.setViewportSize({ width: 390, height: 844 });
   const errors = await openApp(page);
   await page.evaluate(() => { Object.assign(S.cfg, { vision: true, motion: false }); delete S.cfg.vSeeded; S.vision = []; save(); applySettings(); openVision(); });
+  await page.locator('#visionPg [data-cmmore]').click();                             // 0.350: filters and morning look sit under ···
   await expect(page.locator('#visionPg .vb-exb')).toBeVisible();
   expect(await page.evaluate(() => [S.vision.length, S.vision.every(c => c.sample), S.vision.filter(c => c.k === 'art').length])).toEqual([8, true, 5]);
   await expect(page.locator('#visionPg .vb-art svg').first()).toBeVisible();

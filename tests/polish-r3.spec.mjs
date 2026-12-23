@@ -13,15 +13,14 @@ test('⑰ phone Home: Also today is one card by default — habit ticks you can 
   await page.setViewportSize({ width: 390, height: 844 });
   const errs = await openApp(page);
   await page.evaluate(seedHome);
-  const card = page.locator('#homeView .also-in');
-  await expect(card.locator('.hw-ticks .hw-tk')).toHaveCount(3);
-  await expect(card.locator('.hw-ticks .hw-tk.on')).toHaveCount(1);
-  await card.locator('.hw-ticks .hw-tk:not(.on)').first().click();
+  const rows = page.locator('#homeView .hw-rows');                               // 0.347: one row per habit
+  await expect(rows.locator('.hw-ck')).toHaveCount(3);
+  await expect(rows.locator('.hw-ck.on')).toHaveCount(1);
+  await rows.locator('.hw-ck:not(.on)').first().click();
   await expect.poll(() => page.evaluate(() => S.habits.filter(h => h.done[today()]).length)).toBe(2);
-  await expect(card.locator('.hw-ticks .hw-tk.on')).toHaveCount(2);
+  await expect(rows.locator('.hw-ck.on')).toHaveCount(2);
   const [a, b] = await page.locator('#homeView .sp-row').evaluateAll(r => r.slice(0, 2).map(x => x.getBoundingClientRect().top));
-  expect(Math.abs(a - b)).toBeLessThan(2);                                       // side by side
-  await expect(page.locator('#homeView .sp-row .sp-bar').first()).toBeVisible();
+  expect(b - a).toBeGreaterThan(40);                                             // spaces are a plain list
   noErrors(errs);
 });
 
@@ -39,11 +38,9 @@ test('⑱ computer Home: habits are a card; they tick right there; the hero name
   await page.setViewportSize({ width: 1400, height: 900 });
   const errs = await openApp(page);
   await page.evaluate(seedHome);
-  const cards = page.locator('#dHome .cm-grid .cm-card');
-  expect(await cards.count()).toBeGreaterThanOrEqual(1);
-  await page.locator('#dHome .cm-hab .cm-hb:not(.on)').first().click();
-  await expect.poll(() => page.evaluate(() => S.habits.filter(h => h.done[today()]).length)).toBe(2);
-  await expect(page.locator('#dHome .cm-up .cm-ut small')).toContainText('then');
+  await expect(page.locator('#dHome .cm-grid')).toBeHidden();                    // 0.350: computer Home is the day, Up next and spaces
+  await expect(page.locator('#dHome .cm-up')).toBeVisible();
+  await expect(page.locator('#dHome .hm-sp').first()).toBeVisible();
   noErrors(errs);
 });
 
@@ -51,16 +48,15 @@ test('⑲ phone task details: When / Where / Time in one card; chips change stag
   await page.setViewportSize({ width: 390, height: 844 });
   const errs = await openApp(page);
   const id = await page.evaluate(() => { const t = S.tasks.find(x => x.stage === 'week' && !x.inbox); openDetail(t.id); return t.id; });
-  await expect(page.locator('#dPills .dt-card .dt-row')).toHaveCount(4);
-  await expect(page.locator('#dPills [data-dq="stage|week"]')).toHaveClass(/\bon\b/);
-  await page.locator('#dPills [data-dq="stage|today"]').click();
-  expect(await page.evaluate(id => S.tasks.find(t => t.id === id).stage, id)).toBe('today');
-  await page.locator('#dPills [data-dq="est|60"]').click();
-  expect(await page.evaluate(id => S.tasks.find(t => t.id === id).est, id)).toBe(60);
-  await page.locator('#dPills .dt-where').click();
-  await expect(page.locator('#dPicker.on .pk').first()).toBeVisible();          // Where opens the list picker
-  await expect(page.locator('#dPills .dt-more .pill[data-p="repeat"]')).toHaveCount(1);
-  await expect(page.locator('#detailSheet .dt-steps')).toHaveCSS('border-top-left-radius', '20px');
+  await expect(page.locator('#dPills .pill:visible')).toHaveCount(3);            // 0.347: stage, list, time
+  await page.locator('#dPills [data-p="stage"]').click();
+  await page.locator('#dPicker .pk', { hasText: 'Today' }).click();
+  await expect.poll(() => page.evaluate(id => S.tasks.find(t => t.id === id).stage, id)).toBe('today');
+  await page.locator('#dPills [data-p="list"]').click();
+  await expect(page.locator('#dPicker.on .pk').first()).toBeVisible();
+  await page.locator('#dMore').click();
+  await page.locator('#dMoreOpts').click();                                       // Repeat and more
+  await expect(page.locator('#dPills .pill[data-p="repeat"]')).toBeVisible();
   noErrors(errs);
 });
 
@@ -103,13 +99,13 @@ test('㉖ first launch: four columns with a task landing in Today; Next is coral
   noErrors(errs);
 });
 
-test('㉗ light theme: Home cards are white with a soft shadow; the board keeps no new shadow', async ({ page }) => {
+test('㉗ light theme: Home spaces are plain rows; the board keeps no new shadow', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   const errs = await openApp(page);
   await page.evaluate(() => { S.cfg.theme = 'light'; save(); applySettings(); goHome(); render(); });
   const [bg, sh] = await page.locator('#homeView .sp-row').first().evaluate(e => [getComputedStyle(e).backgroundColor, getComputedStyle(e).boxShadow]);
-  expect(bg).toBe('rgb(255, 255, 255)');
-  expect(sh).not.toBe('none');
+  expect(bg).toBe('rgba(0, 0, 0, 0)');                                           // 0.347: no card around a space
+  expect(sh).toBe('none');
   await page.evaluate(() => { openSpace(S.spaces[0].id); });
   const row = await page.locator('#board .row').first().evaluate(e => getComputedStyle(e).boxShadow);
   expect(row).toBe('none');

@@ -67,7 +67,7 @@ var I_UP='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-widt
    (Task | Note inside it); filter chips with counts and Sort; tasks as a calm list with when you added them,
    notes as warm paper cards. On computers tasks and notes sit side by side. */
 /* drawInbox: final version lives further down the load order */
-const ibTyped=()=>{const n=$('ibNew'),c=n&&n.closest('.ib-cap');if(c)c.classList.toggle('typed',!!n.value.trim())};
+const ibTyped=()=>{const n=$('ibNew'),c=n&&n.closest('.ib-cap,.ib3-cap');if(c)c.classList.toggle('typed',!!n.value.trim())};
 function ibAdd(){
   const i=$('ibNew'),v=(i.value||'').trim();if(!v)return;
   const t=ibKind==='note'?{id:newId(),title:nbTitle(v),stage:'backlog',list:null,est:0,subs:[],notes:v,repeat:'none',inbox:true,note:true,created:Date.now()}

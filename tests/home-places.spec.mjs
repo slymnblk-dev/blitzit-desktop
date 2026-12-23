@@ -10,8 +10,7 @@ test('Home shows space tiles (with list count) and only lists without a space, a
   await expect(page.locator('#dHome .hm-sp')).toHaveCount(await page.evaluate(() => S.spaces.length));
   await expect(page.locator('#dHome .hm-ls')).toHaveCount(1);                 // only the list without a space
   await expect(page.locator('#dHome .hm-ls')).toContainText('Groceries');
-  const n = await page.evaluate(() => S.lists.filter(l => l.space === S.spaces[0].id).length);
-  await expect(page.locator('#dHome .hm-sp').first()).toContainText(`${n} ${n === 1 ? 'list' : 'lists'}`);
+  await expect(page.locator('#dHome .hm-sp').first()).toContainText(await page.evaluate(() => S.spaces[0].name)); // 0.350: name and today's count
   await expect(page.locator('#dHome #spNew, #dHome .cm-sp.new, #dHome .bn-sp.new')).toHaveCount(0);
   await expect(page.locator('#dHome .hm-eye')).toHaveCount(0);                // no label (0.287)
   await expect(page.locator('#dHome .hm-sp').first()).toHaveAttribute('data-tip', 'Space');
@@ -44,7 +43,7 @@ test('no "New space" buttons left: sidebar and phone Home; the + still makes spa
   await page.setViewportSize({ width: 390, height: 844 });
   await page.evaluate(() => render());
   await expect(page.locator('#homeView .sp-row-new')).toBeHidden();
-  await page.locator('#tbAdd:visible, #addBtn:visible').first().click();
+  await page.locator('#tbAdd:visible, #addBtn:visible').first().click({ delay: 600 }); // hold for the menu (0.347)
   await expect(page.locator('#nwMenu [data-nwk="space"]')).toBeVisible();
   noErrors(errors);
 });

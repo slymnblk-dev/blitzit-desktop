@@ -1,6 +1,6 @@
 // Task details: step names can be edited; focus view opens the task big in the middle.
 import { test, expect } from '@playwright/test';
-import { openApp, noErrors, detailsOn } from './helpers.mjs';
+import { openApp, noErrors, detailsOn, taskMore } from './helpers.mjs';
 
 test('click a step name to rename it; only the circle ticks it', async ({ page }) => {
   const errors = await openApp(page);
@@ -19,19 +19,15 @@ test('click a step name to rename it; only the circle ticks it', async ({ page }
   noErrors(errors);
 });
 
-test('focus view: task opens big in the middle and is remembered', async ({ page }) => {
+test('computers: task details are one plain panel, and an old remembered wide view does not stick (0.350)', async ({ page }) => {
   await page.setViewportSize({ width: 1400, height: 900 });
   const errors = await openApp(page);
-  await detailsOn(page);
-  await page.evaluate(() => openDetail(S.tasks.find(x => !x.archived).id));
-  await page.locator('#dWide').click();
-  await expect(page.locator('#detailSheet')).toHaveClass(/wide/);
-  await expect.poll(async () => { const b = await page.locator('#detailSheet').boundingBox(); return Math.abs(b.x + b.width / 2 - 700) < 4; }).toBe(true); // centred once it has opened
-  const box = await page.locator('#detailSheet').boundingBox();
-  expect(box.width).toBeGreaterThan(900);
+  await page.evaluate(() => { localStorage.setItem('detailWide', '1'); openDetail(S.tasks.find(x => !x.archived).id); });
+  await expect(page.locator('#detailSheet')).toHaveClass(/on/);
+  await expect(page.locator('#detailSheet')).not.toHaveClass(/wide/);
+  await expect(page.locator('#dWide')).toBeHidden();
   await page.locator('#dClose').click();
-  await page.evaluate(() => openDetail(S.tasks.find(x => !x.archived).id));
-  await expect(page.locator('#detailSheet')).toHaveClass(/wide/);                                  // remembered
+  await expect(page.locator('#detailSheet')).not.toHaveClass(/on/);
   noErrors(errors);
 });
 
@@ -53,6 +49,7 @@ test('priority: set High from task details, shows on the row, can be cleared', a
   const errors = await openApp(page);
   await detailsOn(page);
   const id = await page.evaluate(() => { const t = S.tasks.find(x => x.stage !== 'done'); openDetail(t.id); return t.id; });
+  await taskMore(page);
   await expect(page.locator('#dPills [data-p="pri"]')).toContainText('Priority');
   await page.locator('#dPills [data-p="pri"]').click();
   await page.locator('#dPicker .pk', { hasText: 'High' }).click();
@@ -61,6 +58,7 @@ test('priority: set High from task details, shows on the row, can be cleared', a
   await page.evaluate(() => closeSheets());
   await expect(page.locator(`.row[data-id="${id}"]`).first()).toHaveClass(/pr-high/); // Ring look
   await page.evaluate(id => openDetail(id), id);
+  await taskMore(page);
   await page.locator('#dPills [data-p="pri"]').click();
   await page.locator('#dPicker .pk', { hasText: 'None' }).click();
   expect(await page.evaluate(id => S.tasks.find(t => t.id === id).pri, id)).toBeUndefined();

@@ -39,11 +39,12 @@ test('reset needs RESET typed and gives a fresh start (tasks, spaces, lists, set
   noErrors(errors);
 });
 
-test('onboarding "Explore with demo data" loads the Work + Personal demo, also after a reset', async ({ page }) => {
+test('welcome is one screen: Get started makes Work + Personal (0.350)', async ({ page }) => {
   const errors = await openApp(page);
-  await page.evaluate(() => { S.tasks = []; S.spaces = [S.spaces[0]]; S.lists = [S.lists[0]]; save(); openIntro(false); inStep = 2; drawIntro(); });
-  await page.locator('#inDemo').click();
-  const r = await page.evaluate(() => ({ sp: S.spaces.map(s => s.name), n: S.tasks.length, onb: S.onboarded }));
-  expect(r).toEqual({ sp: ['Work', 'Personal'], n: 18, onb: true });
+  await page.evaluate(() => { S.tasks = []; S.spaces = [S.spaces[0]]; S.lists = [S.lists[0]]; save(); openIntro(false); });
+  await expect(page.locator('#inDemo')).toBeHidden();
+  await page.locator('#inNext').click();
+  const r = await page.evaluate(() => ({ sp: S.spaces.map(s => s.name), onb: S.onboarded }));
+  expect(r).toEqual({ sp: ['Work', 'Personal'], onb: true });
   noErrors(errors);
 });

@@ -44,11 +44,11 @@ for (const [name, size, desk] of [['phone', { width: 390, height: 844 }, false],
     const errors = await fresh(page, size);
     await page.locator('#tourCard [data-tx]').first().click();
     await expect(page.locator('#tourCard')).not.toHaveClass(/on/);
-    const chip = page.locator('.demo-chip').locator('visible=true');
-    await expect(chip).toHaveCount(1);
+    await expect(page.locator('.demo-chip').locator('visible=true')).toHaveCount(0); // 0.350: clearing the examples is in Settings
     // something of your own stays
     await page.evaluate(() => { const l = S.lists.find(x => x.space === S.spaces[1].id); S.tasks.push({ id: newId(), title: 'My own task', stage: 'today', list: l.id, est: 30, subs: [], notes: '', repeat: 'none' }); save(); render(); });
-    await chip.click();
+    await page.evaluate(() => openSettings());
+    await page.locator('#setIn [data-qk="demo"]').click();
     await expect(page.locator('#sfDlg')).toHaveClass(/on/);
     await page.locator('[data-sfp="Personal"]').click(); // unpick Personal (it still has my task, so it stays)
     await page.locator('[data-sfp="Health"]').click();
@@ -70,6 +70,7 @@ test('Settings → Help → Take the quick tour starts at step 1; automated chec
   await page.waitForTimeout(800);
   await expect(page.locator('#tourCard')).toHaveCount(0);
   await page.evaluate(() => openSettings());
+  await page.locator('#setIn [data-page="data"]').click();                          // 0.350: under Data and backup
   await page.locator('#replayIntro').click();
   await expect(page.locator('#tourCard')).toHaveClass(/on/);
   await expect(page.locator('#tourCard')).toContainText('1 of 6');

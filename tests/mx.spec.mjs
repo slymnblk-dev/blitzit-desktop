@@ -1,7 +1,7 @@
 // KPIs & OKRs: off by default; a gauge on a space's page opens Scoreboard or Focus; tasks count toward KPIs and key
 // results (+N when done, taken back off when reopened, "ask me" asks); logging; OKR close-out and copy; sync, backup, undo.
 import { test, expect } from '@playwright/test';
-import { openApp, noErrors } from './helpers.mjs';
+import { openApp, noErrors, taskMore } from './helpers.mjs';
 
 const inSpace = page => page.evaluate(() => { openSpaceSide(S.spaces[0].id); render(); });
 const todayTask = page => page.evaluate(() => S.tasks.find(x => x.list && listOf(x.list).space === S.space && x.stage === 'today').id);
@@ -31,6 +31,7 @@ test('KPIs: off by default, gauge on a space, create, link a task, done adds, re
   // link a task from its details: Counts toward, +10
   const id = await todayTask(page);
   await page.evaluate(id => openDetail(id), id);
+  await taskMore(page);
   await page.locator('#dPills [data-p="mx"]').click();
   await page.locator('#dPicker .pk').first().click();
   await page.locator('#dPicker [data-mxamt]').fill('10');

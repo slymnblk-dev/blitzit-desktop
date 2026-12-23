@@ -24,7 +24,7 @@ test('with page motion on, every page change lands on the right page and the mot
   expect(await page.evaluate(() => [document.documentElement.dataset.vt || null, vtIn])).toEqual([null, false]);
   expect(await moving()).toBe(0);
   await settle();
-  await expect(page.locator('#listName, .hero h1').first()).toBeVisible();
+  await expect(page.locator('#gauge')).toBeVisible();
   expect(await page.evaluate(() => S.stage)).toBe('week');
   // a list without a space: opening it sets the space and the list together, even though drawing waits a frame
   await page.evaluate(() => goHome());
@@ -34,7 +34,7 @@ test('with page motion on, every page change lands on the right page and the mot
   await page.locator('.lo-row[data-loose="lgro"]').click();
   await settle();
   expect(await page.evaluate(() => [S.space, S.list])).toEqual(['all', 'lgro']);
-  await expect(page.locator('#listName')).toHaveText('Groceries');
+  await expect(page.locator('#cmListHead h1')).toHaveText('Groceries');
   // tabs
   await page.evaluate(() => goHome());
   await settle();

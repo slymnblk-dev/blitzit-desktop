@@ -69,9 +69,9 @@ html:root #inboxPg .cm-empty .ib2::after{content:"Nothing waiting.";display:bloc
 @media (max-width:1099px){html:root #inboxPg .cm-empty .ib2::after{content:"Nothing waiting. Tap + to add.";margin-top:35vh}}
 
 /* Journal */
-html:root #jrIn .mh-sum,html:root #jrIn .mh-go,html:root #jrIn .jr-link{display:none}
+html:root #jrIn .mh-sum,html:root #jrIn .mh-go,html:root #jrIn:not(.cm-past) .jr-link{display:none} /* linking a task stays reachable under Past entries */
 html:root #jrIn .jr-gridx{display:block}
-html:root #jrIn .jr-l{display:none}
+html:root #jrIn .jr-l:not(:has(.jr-en)){display:none} /* energy check-in stays in view when it is on */
 html:root #jrIn.cm-past .jr-l{display:block;margin-top:16px}
 html:root #jrIn.cm-one .jr-card:not(.now){display:none}
 html:root #jrIn .jr-card{border:0;box-shadow:none;background:var(--surface);border-radius:24px}
@@ -202,7 +202,7 @@ html:root #setIn .cm-row>span:first-child{flex:1;text-align:left;white-space:now
 html:root #setIn .cm-row>.cm-end{margin-left:auto;flex:none}
 html:root #setIn .you-bk{display:grid!important;place-items:center}
 html:root #fnIn.cm-setup .fn-tpl{display:flex!important;flex-direction:row!important}
-html:root #jrIn:not(.cm-past) .jr-l,html:root #jrIn:not(.cm-past) .jr-cal{display:none!important}
+html:root #jrIn:not(.cm-past) .jr-l:not(:has(.jr-en)),html:root #jrIn:not(.cm-past) .jr-cal{display:none!important}
 html:root #metricsPg #mtIn:has(.mt2-empty) .mt-empty,html:root #metricsPg #mtIn:has(.mt2-empty) .dh-empty{background:none!important;border:0!important;box-shadow:none!important}
 html:root #setIn[data-view="appearance"] .lay-pick::before{content:"Sidebar in spaces";flex:1;align-self:center;font-size:15px;font-weight:600}
 @media (max-width:1099px){

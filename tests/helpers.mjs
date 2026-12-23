@@ -36,3 +36,12 @@ export const noErrors = errors => expect(errors, errors.join('\n')).toEqual([]);
 
 /** Priorities, Impact and Tags start off (0.260); tests about them switch them on first. */
 export const detailsOn = page => page.evaluate(() => { ['pri', 'imp', 'tags'].forEach(k => { S.cfg[k] = true; }); save(); applySettings(); render(); });
+
+/** Phones (0.347): a tap on + adds a task; holding it opens the menu (note, list, space, habit). */
+export const holdPlus = page => page.locator('#tbAdd:visible, #addBtn:visible').first().click({ delay: 600 });
+
+/** Task details (0.347/0.350): the extra options sit behind ··· → Repeat and more. */
+export async function taskMore(page) {
+  if (!await page.locator('#dMoreOpts').isVisible()) await page.locator('#dMore').click();
+  await page.locator('#dMoreOpts').click();
+}

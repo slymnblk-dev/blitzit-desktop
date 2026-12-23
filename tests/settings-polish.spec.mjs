@@ -8,8 +8,7 @@ test('settings groups, data danger zone, search filters only on a board, blank n
   const errors = await openApp(page);
   await detailsOn(page);
   await page.evaluate(() => openSettings());
-  await expect(page.locator('#setIn .cat-cap')).toHaveText(['App', 'Organise', 'Help']);
-  expect(await page.locator('#setIn .cat-ic').count()).toBe(await page.locator('#setIn .cat').count()); // 0.339: a calm icon tile on every row (approved on the canvas; 0.293 had none)
+  await expect(page.locator('#setIn .cm-rows .cm-row > span:first-child')).toHaveText(['Search', 'Dark mode', 'Modes', 'Appearance', 'Tasks and stages', 'Focus', 'Lists and spaces', 'Keyboard shortcuts', 'Data and backup']); // 0.350: one plain list
   await page.locator('#setIn [data-page="data"]').click();
   await expect(page.locator('#setIn .bk-last').first()).toHaveText('Never');
   const w = await page.locator('#setIn .bk-last').first().evaluate(e => e.scrollWidth <= e.clientWidth + 1);

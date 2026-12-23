@@ -49,6 +49,7 @@ test('profile: name, emoji avatar and goal are saved', async ({ page }) => {
   await expect(page.locator('#avModal')).toBeVisible();
   await page.locator('[data-av="🦊"]').click();
   await expect(page.locator('#avModal')).toHaveCount(0);                           // picking closes it
+  await page.locator('[data-cmgoal]').click();                                     // 0.350: the goal is one row that opens
   await page.locator('[data-goal="120"]').click();
   await page.waitForTimeout(700);
   await page.reload();
@@ -92,7 +93,7 @@ test('account tab: a clear card says whether tasks are backed up', async ({ page
   await page.evaluate(() => openYou('profile'));
   await expect(page.locator('#setIn .safe-card')).toHaveCount(0);                 // Profile is just you: name, avatar, goal
   const cloudOut = await page.evaluate(() => typeof CLOUD !== 'undefined' && !!CLOUD && !window.__u);
-  if (cloudOut) await expect(page.locator('#setIn .you-bk [data-yt], #setIn .you-bk .yt-dot').first()).toBeVisible();   // 0.342: the amber dot sits on the Back up card
+  if (cloudOut) await expect(page.locator('#setIn .you-bk')).toBeVisible();   // 0.350: one "Sign in to back up" button
   await page.locator('[data-yt="account"]').first().click();
   expect(await page.evaluate(() => youTab)).toBe('account');
   await expect(page.locator('#accSec')).toBeAttached();

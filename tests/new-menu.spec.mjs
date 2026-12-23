@@ -78,22 +78,22 @@ test('lists can move out of a space and back (Edit lists)', async ({ page }) => 
   noErrors(errors);
 });
 
-test('phone: Home shows a Lists card; a tap on + opens the menu', async ({ page }) => {
+test('phone: Home shows a Lists card; holding + opens the menu', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   const errors = await openApp(page);
   await page.evaluate(() => { S.lists.push({ id: 'lgro', name: 'Groceries', c: '#F5A35A', space: '', loose: true }); save(); goHome(); });
   const card = page.locator('.lo-row[data-loose="lgro"]');
   await expect(card).toBeVisible();
   await expect(page.locator('#nwFab')).toBeHidden();
-  // a tap on the + opens the menu (like the computer); × closes it
+  // 0.347: a tap on + adds a task; holding it opens the menu; × closes it
   const plus = page.locator('#tbAdd:visible, #addBtn:visible').first();
-  await plus.click();
+  await plus.click({ delay: 600 });
   await expect(page.locator('#nwMenu.on')).toBeVisible();
   await expect(page.locator('#nwX.on')).toBeVisible();
   await expect(page.locator('#addSheet.on')).toHaveCount(0);
   await page.locator('#nwX').click();
   await expect(page.locator('#nwMenu.on')).toHaveCount(0);
-  await plus.click();
+  await plus.click({ delay: 600 });
   await page.locator('#nwMenu [data-nwk="list"]').click();
   await expect(page.locator('#addSheet.on')).toBeVisible();
   await expect(page.locator('#addSheet')).toHaveAttribute('data-kind', 'list');
@@ -129,7 +129,7 @@ test('task card: pick the space first, then its lists; "No space" holds lists wi
   const errors = await openApp(page);
   await page.evaluate(() => { S.lists.push({ id: 'lgro', name: 'Groceries', c: '#F5A35A', space: '', loose: true }); save(); goHome(); document.getElementById('addBtn').click(); });
   await expect(page.locator('#addSpaceWrap')).toBeHidden();                 // phones: one Where pill (0.337)…
-  await page.locator('#adWhere').click();                                     // …that opens the pickers
+  await page.locator('#adChips [data-chip="where"]').click();                  // …0.347: a chip that opens the pickers
   await expect(page.locator('#addSpaceWrap')).toBeVisible();
   await expect(page.locator('#addListWrap')).toBeVisible();                 // always shown, even with one list
   expect((await page.locator('#optSpace .opt').allInnerTexts())[0]).toBe('No space');
@@ -156,11 +156,11 @@ test.describe('touch', () => {
     const errors = await openApp(page);
     await page.evaluate(() => goHome());
     const plus = page.locator('#tbAdd:visible, #addBtn:visible').first();
-    await plus.tap();
+    await plus.click({ delay: 600 }); // hold for the menu (0.347)
     await expect(page.locator('#nwMenu.on')).toBeVisible();
     await page.touchscreen.tap(60, 300);
     await expect(page.locator('#nwMenu.on')).toHaveCount(0);
-    await plus.tap();
+    await plus.click({ delay: 600 }); // hold for the menu (0.347)
     await page.locator('#nwMenu [data-nwk="list"]').tap();
     await expect(page.locator('#addSheet.on')).toBeVisible();
     await page.touchscreen.tap(195, 120);

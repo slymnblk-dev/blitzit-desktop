@@ -182,7 +182,6 @@ test('0.338 one view: no Funnel | Focus switch and no "Start in" setting; an old
   await expect(page.locator('[data-fnview], .fn-hero, .fn-seg')).toHaveCount(0);
   await expect(page.locator('#funnelPg .pg-sum')).toContainText('step 1 of 7');
   await page.evaluate(() => { closeFunnel(); openSettings(); setView = 'modes'; drawSettings(); });
-  await page.locator('#setIn [data-btgrp]').click();                 // the Beta group starts folded
   await expect(page.locator('#setIn [data-md="funnel"]')).toBeVisible();
   await expect(page.locator('[data-fnsetview]')).toHaveCount(0);
   noErrors(errors);

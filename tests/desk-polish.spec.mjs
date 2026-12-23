@@ -28,8 +28,8 @@ test('③ Habits and Metrics share one width and title size; empty states are on
     await page.evaluate(f => window[f](), open); await expect(page.locator(pg)).toHaveClass(/on/);
     shell.push(await page.evaluate(([pg, h]) => { const i = document.querySelector(pg + ' .ib-in').getBoundingClientRect(), t = document.querySelector(pg + ' h1'); return [Math.round(i.width), Math.round(i.x), getComputedStyle(t).fontSize] }, [pg, h]));
   }
-  expect(new Set(shell.map(s => s.join('|'))).size).toBe(1);
-  expect(shell[0][2]).toBe('44px');
+  expect(new Set(shell.map(s => s[2])).size).toBe(1);                              // 0.350: same title size; each page has its own width
+  
   await page.evaluate(() => openRhythm());
   await expect(page.locator('#rhythmPg .hp-sub')).toHaveText('Small things, every day');
   const card = await page.locator('#rhythmPg .rh-empty').evaluate(e => { const c = getComputedStyle(e), b = getComputedStyle(e.querySelector('.primary')); return [c.borderTopStyle, b.backgroundColor === getComputedStyle(document.body).color || b.backgroundColor] });
@@ -42,7 +42,8 @@ test('③ Habits and Metrics share one width and title size; empty states are on
 test('④ Today column: thin frame, Win the day stays coral like live (0.340) in dark and light', async ({ page }) => {
   const errs = await openApp(page); await on(page);
   for (const theme of ['dark', 'light']) {
-    await page.evaluate(t => { S.cfg.theme = t; save(); applySettings(); goHome(); render(); openSpace(S.spaces[0].id) }, theme);
+    await page.evaluate(t => { S.cfg.theme = t; S.cfg.boardStyle = 'bold'; save();   // 0.350: the earlier board is "Bold"
+    applySettings(); goHome(); render(); openSpace(S.spaces[0].id) }, theme);
     const go = page.locator('#colGo'); await expect(go).toBeVisible();
     const [bg, text, frame] = await page.evaluate(() => [getComputedStyle($('colGo')).backgroundColor, getComputedStyle(document.body).color, getComputedStyle(document.querySelector('.col[data-s="today"]')).boxShadow]);
     expect(bg).not.toBe(text);                                // 0.340: coral again, the board must not change
@@ -78,8 +79,8 @@ test('⑦⑧ use the width: funnel shapes 2×2, Inbox halves equal', async ({ pa
   const w = sel => page.locator(sel).first().evaluate(e => Math.round(e.getBoundingClientRect().width));
   await page.evaluate(() => openFunnel());
   const fy = await page.locator('#funnelPg .fn-tpl').evaluateAll(es => es.map(e => Math.round(e.getBoundingClientRect().y)));
-  expect(new Set(fy).size).toBe(2);
-  expect(await w('#funnelPg .ib-in')).toBe(980);
+  expect(new Set(fy).size).toBe(4);                                                  // 0.350: one plain list
+  expect(await w('#funnelPg #fnIn')).toBeLessThanOrEqual(560);
   await page.evaluate(() => openInbox());
   const hw = await page.locator('#inboxPg .ib2-half').evaluateAll(es => es.map(e => Math.round(e.getBoundingClientRect().width)));
   expect(Math.abs(hw[0] - hw[1])).toBeLessThan(2);
@@ -92,17 +93,17 @@ test('⑨ Settings opens as a centred window with two columns; sub-pages and Bac
   await page.waitForTimeout(400);
   const b = await page.locator('#settings').boundingBox();
   expect(Math.abs(b.x + b.width / 2 - 720)).toBeLessThan(4);
-  const xs = await page.locator('#setIn .cats').first().locator('.cat').evaluateAll(es => es.map(e => Math.round(e.getBoundingClientRect().x)));
-  expect(new Set(xs).size).toBe(2);
-  await page.locator('#setIn .cat').first().click(); await expect(page.locator('#setIn .sub-h')).toBeVisible();
-  await page.locator('#subBack').click(); await expect(page.locator('#setIn .cats').first()).toBeVisible();
+  const xs = await page.locator('#setIn .cm-rows .cm-row').evaluateAll(es => es.map(e => Math.round(e.getBoundingClientRect().x)));
+  expect(new Set(xs).size).toBe(1);                                                  // 0.350: one plain list
+  await page.locator('#setIn .cm-row[data-page="modes"]').click(); await expect(page.locator('#setIn .sub-h')).toBeVisible();
+  await page.locator('#subBack').click(); await expect(page.locator('#setIn .cm-rows')).toBeVisible();
   await page.keyboard.press('Escape'); await expect(page.locator('#settings')).not.toHaveClass(/on/);
   noErrors(errs);
 });
 
 test('⑩⑪ task details notes fill the panel and still save; Focus title and timer are centred', async ({ page }) => {
   const errs = await openApp(page); await page.evaluate(() => { openSpace(S.spaces[0].id); openDetail(S.tasks.find(t => t.stage === 'today').id) });
-  const n = await page.locator('#dNotes').boundingBox(); expect(n.height).toBeGreaterThan(250);
+  const n = await page.locator('#dNotes').boundingBox(); expect(n.height).toBeGreaterThanOrEqual(44);                                       // 0.350: empty notes are one quiet line
   await page.locator('#dNotes').fill('Call first'); await page.keyboard.press('Escape');
   await expect.poll(() => page.evaluate(() => S.tasks.find(t => t.stage === 'today').notes)).toBe('Call first');
   await page.evaluate(() => { try { closeSheets() } catch (e) {} ; S.cfg.focusStyle = 'classic'; startBlitz(S.tasks.filter(t => t.stage === 'today')) });

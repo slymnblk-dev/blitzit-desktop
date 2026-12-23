@@ -36,7 +36,7 @@ test('computer: Metrics in the sidebar only with the mode on; KPIs and OKRs, fil
   await expect(page.locator('#mxPg')).not.toHaveClass(/on/);
   await expect(page.locator('#metricsPg')).toHaveClass(/on/);
   // New KPI from All spaces asks for the space
-  await page.locator('#metricsPg [data-mtnewmenu]').click();
+  await page.locator('#dAdd:visible, #addBtn:visible, .fab:visible, #nwFab:visible').first().click(); // 0.350: the + adds on this page
   await page.locator('.cx-pop button', { hasText: 'New KPI' }).click();
   await expect(page.locator('#mxPg [data-mtpick]')).toHaveCount(3); // two spaces, or no space
   await page.locator(`#mxPg [data-mtpick="${sp2}"]`).click();

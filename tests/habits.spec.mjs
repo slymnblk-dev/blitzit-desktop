@@ -24,6 +24,7 @@ test('habits: off by default, turn on in Modes, add, Habits page, tick, turn off
   await page.evaluate(() => { openSettings(); setView = 'modes'; drawSettings(); });
   await page.locator('#setIn [data-tg="habits"]').click();
   await expect.poll(() => page.evaluate(() => habitsOn())).toBe(true);
+  await page.locator('#setIn [data-page="md-habits"]').click();                      // 0.351: a mode's options are one tap away
   await page.locator('#setIn [data-page="habits"]').click();
   await addHabit(page, 'Drink water');
   await expect(page.locator('#setIn [data-hbe]')).toHaveCount(1);
@@ -48,7 +49,7 @@ test('habits: off by default, turn on in Modes, add, Habits page, tick, turn off
   await page.evaluate(() => setCfg('hbView', 'grid'));
   // spaces stay plain: no switch inside them
   await page.evaluate(() => { closeRhythm(); openSpace(S.spaces[0].id); });
-  await expect(page.locator('#hero')).toBeVisible();
+  await expect(page.locator('#gauge')).toBeVisible();
 
   // off again: gone everywhere, data kept
   await page.evaluate(() => { setCfg('habits', false); goHome(); });
@@ -79,9 +80,9 @@ test('habits: Habits page, evening check-in, Home widget', async ({ page }) => {
   // Home: widget with suns; the check-in card is gone for today once you checked in
   await expect(page.locator('#rhBack')).toBeHidden(); // phones: no Back on Habits, the Home tab goes back
   await page.locator('#tbHome').click();
-  await expect(page.locator('.app .hw-ticks .hw-tk:not(.on)')).toHaveCount(1); // 0.340 phone default: a row of ticks in the Also today card
+  await expect(page.locator('.app .hw-rows .hw-ck:not(.on)')).toHaveCount(1); // 0.347 phones: one row per habit
   await expect(page.locator('.app .ci-home')).toHaveCount(0);
-  await page.locator('.app .hw-ticks .hw-tk:not(.on)').click();
+  await page.locator('.app .hw-rows .hw-ck:not(.on)').click();
   expect(await page.evaluate(() => S.habits.filter(h => h.done[today()]).length)).toBe(2);
   noErrors(errors);
 });
@@ -98,7 +99,9 @@ test('habits on a computer: sidebar Habits page, week grid, week navigation', as
   await page.locator('#dHome .bn-hb').click();
   await expect(page.locator('#dHome .bn-hb')).toHaveClass(/on/);
   await page.locator('#sRhythm').click();
-  // last week is one tap away; next week can't be opened from this week
+  // last week sits behind ··· → Past weeks (0.350); next week can't be opened from this week
+  await page.locator('#hpMore').click();
+  await page.locator('#rhythmPg [data-cmweeks]').click();
   await page.locator('[data-hpw="-1"]').click();
   await expect(page.locator('#rhythmPg .hp-wkl')).toContainText('Last week');   // the week sits between the arrows (0.288)
   await page.locator('[data-hpw="-1"]').click();
@@ -130,33 +133,19 @@ test('habits sync, back up and undo like tasks', async ({ page }) => {
   noErrors(errors);
 });
 
-test('habits on Home: one spot, widget shows up to 6, one nudge at a time', async ({ page }) => {
+test('habits on Home: up to 4 rows, one nudge at a time', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   const errors = await openApp(page);
   await page.evaluate(() => {
-    S.cfg.habits = true; S.cfg.wHabits = true; S.cfg.hwStyle = 'tiles'; S.cfg.hbCiAt = 0; 
+    S.cfg.habits = true; S.cfg.wHabits = true; S.cfg.homeCi = true; S.cfg.hbCiAt = 0;
     const sp = S.spaces[0].id;
     S.habits = Array.from({ length: 8 }, (_, i) => ({ id: 'h' + i, name: 'Habit ' + i, e: '', space: sp, days: [0,1,2,3,4,5,6], done: i < 2 ? { [today()]: 1 } : {}, created: Date.now() - 5 * DAY }));
     save(); applySettings(); goHome();
   });
-  // tiles keep their own card; Habits is always one tap away in the tab bar
-  await expect(page.locator('.app .hw-tiles')).toHaveCount(1);
-  await expect(page.locator('.app .also .hw-tiles')).toHaveCount(0);
   await expect(page.locator('#tbHabits')).toBeVisible();
-  // 6 tiles in your order; done ones stay visible (coral) and the rest fold into "+2 more"
-  await expect(page.locator('.app .hw-tile')).toHaveCount(6);
-  await expect(page.locator('.app .hw-tile.on')).toHaveCount(2);
-  await expect(page.locator('.app .hw-more')).toHaveText('+2 more');
-  await page.evaluate(() => { setCfg('hwStyle', 'pills'); goHome(); });
-  await expect(page.locator('.app .hw-pill')).toHaveCount(6);
-  await expect(page.locator('.app .hw-more')).toHaveText('+2 more');
-  await page.evaluate(() => { S.habits.forEach(h => h.done[today()] = 1); save(); render(); });
-  await expect(page.locator('.app .hw-pill.on')).toHaveCount(6);
-  await page.evaluate(() => { S.habits.forEach(h => delete h.done[today()]); save(); render(); });
-  // one at a time is a row in the "Also today" card
-  await page.evaluate(() => { setCfg('hwStyle', 'one'); goHome(); });
-  await expect(page.locator('.app .also .hw-one')).toHaveCount(1);
-  await expect(page.locator('.app .hw-more')).toHaveCount(0);
+  // 0.347: one row per habit, 4 at most, the rest fold into "+4 more" (widget styles are gone, 0.351)
+  await expect(page.locator('.app .hw-rows .hw-rw')).toHaveCount(4);
+  await expect(page.locator('.app .hw-rows .hw-more')).toHaveText('+4 more');
   // never more than one nudge card: the check-in wins over the backup reminder
   await page.evaluate(() => { backupCard = () => '<div class="bk-card">Backup</div>'; render(); });
   await expect(page.locator('.app .ci-home')).toHaveCount(1);
@@ -282,9 +271,12 @@ test('phone Habits: plain arrows on top, the week reads under the title (no sque
   const errors = await openApp(page);
   await page.evaluate(() => { S.cfg.habits = true; S.habits = [{ id: 'h1', name: 'Stretch', e: '', space: null, days: [0, 1, 2, 3, 4, 5, 6], done: {}, created: Date.now() }]; save(); applySettings(); openRhythm(); });
   await expect(page.locator('#rhythmPg .hp-wkl')).toBeHidden();
-  await expect(page.locator('#rhythmPg .hp-subwk')).toContainText('This week');
-  await page.locator('#rhythmPg [data-hpw="-1"]').click();
-  await expect(page.locator('#rhythmPg .hp-subwk')).toContainText('Last week');
+  await expect(page.locator('#rhythmPg .hp-sub')).toHaveText('0 of 1 today');
+  await page.evaluate(() => { hpWeek = -1; drawRhythm(); });                        // a swipe does this on phones (0.347)
+  await expect(page.locator('#rhythmPg .hp-subwk')).toContainText('Last week');   // 0.351: past weeks are labelled again
+  await page.locator('#rhythmPg [data-hpw="1"]').click();
+  await expect(page.locator('#rhythmPg .hp-sub')).toHaveText('0 of 1 today');
+
   noErrors(errors);
 });
 

@@ -11,13 +11,14 @@ function topPopClose(){const p=$('topPop');if(p.classList.contains('on')){p.clas
 $('topMore').addEventListener('click',e=>{
   e.stopPropagation();const p=$('topPop');if(p.classList.contains('on'))return topPopClose();
   const mx=typeof mxOn==='function'&&mxOn()&&typeof mxSpaceIn==='function'&&!!mxSpaceIn();
-  p.innerHTML=(mx?`<button role="menuitem" data-tpm="mx"><span class="tp-i">${MX_ICON}</span>KPIs &amp; OKRs</button>`:'')
+  const lists=S.space&&document.body.classList.contains('board-min')&&matchMedia('(max-width:1099px)').matches;
+  p.innerHTML=(lists?`<button role="menuitem" data-tpm="lists"><span class="tp-i">${$('listBtn').querySelector('svg')?.outerHTML||''}</span>Lists</button>`:'')+(mx?`<button role="menuitem" data-tpm="mx"><span class="tp-i">${MX_ICON}</span>KPIs &amp; OKRs</button>`:'')
     +`<button role="menuitem" data-tpm="me"><span class="tp-i">${$('setBtn').innerHTML}</span>Profile &amp; settings</button>`;
   const r=$('topMore').getBoundingClientRect();p.style.top=(r.bottom+8)+'px';p.style.right=(innerWidth-r.right)+'px';
   p.classList.add('on');$('topMore').setAttribute('aria-expanded','true');haptic(5);
 });
 $('topPop').addEventListener('click',e=>{const b=e.target.closest('[data-tpm]');if(!b)return;topPopClose();
-  if(b.dataset.tpm==='mx')mxOpenPop();else openYou()});
+  if(b.dataset.tpm==='lists'){e.stopPropagation();$('listBtn').click()}else if(b.dataset.tpm==='mx')mxOpenPop();else openYou()});
 document.addEventListener('click',e=>{if(!e.target.closest('#topPop,#topMore'))topPopClose()});
 addEventListener('keydown',e=>{if(e.key==='Escape')topPopClose()});
 addEventListener('resize',topPopClose);

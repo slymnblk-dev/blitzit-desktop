@@ -7,21 +7,22 @@ const desk = page => page.setViewportSize({ width: 1400, height: 900 });
 const setUi = (page, ui, extra = {}) => page.evaluate(([ui, x]) => { S.cfg.ui = ui; Object.assign(S.cfg, x); save(); applySettings(); goHome(); render(); }, [ui, extra]);
 const todayTask = page => page.evaluate(() => { const t = S.tasks.find(x => shown(x) && x.stage !== 'done'); t.stage = 'today'; save(); render(); return t.id; });
 
-test('① Home on phones: theme switch on top (left of the modes button), tab names under icons', async ({ page }) => {
+test('① Home on phones: theme and extra modes in Settings, tab names under icons', async ({ page }) => {
   await phone(page);
   const errors = await openApp(page);
   await todayTask(page);
   for (const ui of ['classic']) {
     await setUi(page, ui, { habits: true });
-    await expect(page.locator('#ttPhone')).toBeVisible();                            // 0.318: the theme switch is back, left of the modes button
-    const x = id => page.locator(id).evaluate(e => e.getBoundingClientRect().left);
-    await setUi(page, ui, { habits: true, vision: true, journal: true, inbox: true });   // more modes than tabs: the modes button shows
-    await expect(page.locator('#modesBtn')).toBeVisible();
-    expect(await x('#ttPhone')).toBeLessThan(await x('#modesBtn'));
-    expect(await x('#modesBtn')).toBeLessThan(await x('#setBtn'));
+    await expect(page.locator('#ttPhone')).toBeHidden();                            // 0.347: theme and extra modes are in Settings
+    await setUi(page, ui, { habits: true, vision: true, journal: true, inbox: true });
+    await expect(page.locator('#modesBtn')).toBeHidden();
+    await page.evaluate(() => openSettings());
+    await expect(page.locator('#setIn [data-qk="theme"]')).toBeVisible();
+    await expect(page.locator('#setIn .cm-chip').first()).toBeVisible();
+    await page.evaluate(() => closeSettings());
     await expect(page.locator('.tb .tb-l').first()).toBeVisible();
   }
-  await expect(page.locator('#homeView .td-head')).toBeVisible();
+  await expect(page.locator('#homeView .td-card')).toBeVisible();
   await desk(page);                                                                  // computers keep the theme switch
   await expect(page.locator('.tt-btn:visible').first()).toBeVisible();
   noErrors(errors);
@@ -41,7 +42,7 @@ test('③ One page header: no tagline eyebrows, no Beta badge on page titles (Be
   await page.evaluate(() => { openSettings(); });
   await expect(page.locator('#setIn .set-eye')).toHaveCount(0);
   await page.evaluate(() => { setView = 'modes'; drawSettings(); });
-  await expect(page.locator('#setIn .bt-tag')).toHaveText('Beta');
+  await expect(page.locator('#setIn .cm-beta').first()).toHaveText('Beta');
   noErrors(errors);
 });
 

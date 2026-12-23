@@ -1,7 +1,7 @@
 // Impact: how much a task matters once it's done (Settings → Tasks: Off, Small · Medium · Big, or 1 to 5).
 // The biggest impact goes to the top of every list on its own, leads Focus and Home, and shows up in Wins.
 import { test, expect } from '@playwright/test';
-import { openApp, noErrors, detailsOn } from './helpers.mjs';
+import { openApp, noErrors, detailsOn, taskMore } from './helpers.mjs';
 
 test('pick Small · Medium · Big in task details; the list sorts itself, Big gets sparks, an edge and Quick win', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
@@ -13,6 +13,7 @@ test('pick Small · Medium · Big in task details; the list sorts itself, Big ge
     last.est = 30; delete last.pri; openDetail(last.id); return last.id;
   });
   const pill = page.locator('#dPills .pill[data-p="imp"]');
+  await taskMore(page);
   await expect(pill).toHaveText('Impact');
   await pill.click();
   await expect(page.locator('#dPicker .imp-c')).toHaveCount(3);
@@ -30,6 +31,7 @@ test('pick Small · Medium · Big in task details; the list sorts itself, Big ge
   expect(await page.evaluate(() => { const q = priSorted(visible().filter(t => t.stage === 'today')); return q[0].id; })).toBe(id);
   // tapping Big again clears it
   await page.evaluate(id => openDetail(id), id);
+  await taskMore(page);
   await pill.click();
   await page.locator('#dPicker .imp-c.on').click();
   expect(await page.evaluate(id => S.tasks.find(t => t.id === id).imp, id)).toBeUndefined();

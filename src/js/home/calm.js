@@ -5,13 +5,14 @@ const svgL=p=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke
 /* Board style: Minimal (default) or Bold (the earlier board, unchanged) */
 function cmBoardApply(){document.body.classList.toggle('board-min',S.cfg.boardStyle!=='bold')}
 onRender('calm',function(){cmBoardApply();cmHome();cmList();cmHint()});
+{const L=hkL('render');L.splice(L.findIndex(l=>l.name==='page-motion'),0,L.pop())} // page-motion stays last, or phones skip this while a page slides
 
 /* list view on phones: big list name, then the count */
 function cmList(){
   let h=$('cmListHead');
   if(!h){$('spaceView').insertAdjacentHTML('afterbegin','<div id="cmListHead" class="cm-lh"><h1></h1><p></p></div>');h=$('cmListHead')}
   if(!S.space)return;
-  const l=S.list!=='all'&&listOf(S.list),sp=spaceOf(S.space),name=l&&l.name&&S.lists.filter(x=>x.space===l.space).length>1?l.name:sp?sp.name:'All tasks';
+  const l=S.list!=='all'&&listOf(S.list),sp=spaceOf(S.space),name=l&&l.name&&(!sp||S.lists.filter(x=>x.space===l.space).length>1)?l.name:sp?sp.name:'All tasks';
   const q=visible().filter(t=>t.stage===S.stage),m=q.reduce((a,t)=>a+t.est,0);
   h.firstChild.textContent=name;h.lastChild.textContent=q.length?`${q.length} ${q.length===1?'task':'tasks'}${S.stage==='done'?'':' · '+fmt(m)}`:'No tasks';
 }
@@ -165,7 +166,7 @@ const _cmVbOpen=openVision;openVision=function(){cmVbMore=false;return _cmVbOpen
 const _cmRh=drawRhythm;
 drawRhythm=function(){const r=_cmRh.apply(this,arguments);const el=$('rhIn');
   const sub=el.querySelector('.hp-sub');
-  if(sub){const due=S.habits.filter(h=>h.days.includes(new Date().getDay())),done=due.filter(h=>h.done&&h.done[today()]).length;sub.textContent=`${done} of ${due.length} today`}
+  if(sub&&!hpWeek&&S.habits.length){const due=S.habits.filter(h=>h.days.includes(new Date().getDay())),done=due.filter(h=>h.done&&h.done[today()]).length;sub.textContent=`${done} of ${due.length} today`}
   const pop=el.querySelector('.hp-mw .sp-pop');
   if(pop&&cmDesk()&&!pop.querySelector('[data-cmweeks]'))pop.insertAdjacentHTML('afterbegin',`<button type="button" role="menuitem" data-cmweeks>${cmHabitWeeks?'Hide week switch':'Past weeks'}</button>`);
   el.classList.toggle('cm-weeks',cmHabitWeeks||el.dataset.past==='1');return r};

@@ -198,7 +198,7 @@ $('dSubs').addEventListener('focusout',e=>{const ta=e.target.closest('.s-t');if(
   if(s&&!ta.value.trim())ta.value=s.t;delete ta.dataset.old;render()});
 $('dClose').onclick=closeSheets;
 /* focus view (computer): the task opens big in the middle of the screen; remembered on this device */
-const detailWide=()=>{try{return localStorage.getItem('detailWide')==='1'}catch(e){return false}};
+const detailWide=()=>{try{return !matchMedia('(min-width:1100px)').matches&&localStorage.getItem('detailWide')==='1'}catch(e){return false}};
 function setDetailWide(on){$('detailSheet').classList.toggle('wide',on);$('dWide').setAttribute('aria-pressed',on);$('dWide').title=on?'Back to side panel':'Focus view';
   try{localStorage.setItem('detailWide',on?'1':'0')}catch(e){}}
 $('dWide').onclick=()=>{setDetailWide(!$('detailSheet').classList.contains('wide'));haptic(5);$('dSubs').querySelectorAll('.s-t').forEach(grow);grow($('dTitle'));grow($('dNotes'))};

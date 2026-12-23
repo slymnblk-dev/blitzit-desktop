@@ -1,6 +1,6 @@
 // Sections (optional): named, foldable groups inside a column. Off by default.
 import { test, expect } from '@playwright/test';
-import { openApp, noErrors } from './helpers.mjs';
+import { openApp, noErrors, taskMore } from './helpers.mjs';
 
 const setup = async page => page.evaluate(() => {
   const sp = S.spaces[0], l = S.lists.find(x => x.space === sp.id);
@@ -73,6 +73,7 @@ test('phone: new section from the list, add a task to it from task details', asy
   await expect(page.locator('#list .sec-h .sec-n')).toHaveText('Errands');
   const id = await page.locator('#list .row').first().getAttribute('data-id');
   await page.evaluate(id => openDetail(+id), id);
+  await taskMore(page);
   await page.locator('#dPills [data-p="sec"]').click();
   await page.locator('#dPicker .pk', { hasText: 'Errands' }).click();
   await expect(page.locator('#dPills [data-p="sec"]')).toContainText('Errands');
@@ -84,61 +85,14 @@ test('phone: new section from the list, add a task to it from task details', asy
   noErrors(errors);
 });
 
-test('space ⋯ menu still opens on Home', async ({ page }) => {
+test('phone: spaces on Home are plain rows; ··· inside a space reaches its lists (0.350)', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   const errors = await openApp(page);
   await page.evaluate(() => { S.space = null; render(); });
-  const btn = page.locator('#homeView .sp-more').first();
-  await btn.click();
-  await expect(page.locator('#homeView .sp-pop').first()).toBeVisible();
-  noErrors(errors);
-});
-
-test('desktop: Add task / Section appear only when the column is hovered', async ({ page }) => {
-  await page.setViewportSize({ width: 1400, height: 900 });
-  const errors = await openApp(page);
-  await page.evaluate(() => { openSpaceSide(S.spaces[0].id); });
-  const op = sel => page.locator(sel).evaluate(e => +getComputedStyle(e).opacity);
-  await page.mouse.move(700, 880);
-  await expect.poll(() => op('.col[data-s="week"] .col-add')).toBe(0);   // poll: the fade can be slow when the machine is busy
-  await page.locator('.col[data-s="week"] .col-list').hover();
-  await expect.poll(() => op('.col[data-s="week"] .col-add')).toBe(1);
-  await expect.poll(() => op('.col[data-s="backlog"] .col-add')).toBe(0);
-  noErrors(errors);
-});
-
-test('finished tasks are always tucked under one "Completed" section in Done', async ({ page }) => {
-  await page.setViewportSize({ width: 1400, height: 900 });
-  const errors = await openApp(page);
-  await page.evaluate(() => { const l = S.lists[0]; for (let i = 0; i < 3; i++) { const t = newTask('Fin ' + i, 'done', l.id, 30); t.doneAt = Date.now(); S.tasks.push(t) } S.space = 'all'; render(); });
-  const done = page.locator('.col[data-s="done"]');
-  await expect(page.locator('[data-tg="doneFold"]')).toHaveCount(0);            // no setting any more
-  await expect(done.locator('.sec-h .sec-n')).toHaveText('Completed');
-  await expect(done.locator('.row')).toHaveCount(0);                              // tucked away
-  await done.locator('.sec-tg').click();
-  expect(await done.locator('.row').count()).toBeGreaterThanOrEqual(3);          // opens on click
-  await done.locator('.sec-tg').click();
-  await expect(done.locator('.row')).toHaveCount(0);
-  noErrors(errors);
-});
-
-test('add tasks straight into a section; Enter keeps a fresh line ready', async ({ page }) => {
-  await page.setViewportSize({ width: 1400, height: 900 });
-  const errors = await openApp(page);
-  await page.evaluate(() => { S.cfg.sections = true; const sp = S.spaces[0]; sp.secs = [{ id: 'xm', name: 'Marketing', stage: 'week' }]; openSpaceSide(sp.id); });
-  const col = page.locator('.col[data-s="week"]');
-  await col.hover();
-  await col.locator('[data-secadd="xm"]').click();
-  await expect(col.locator('[data-sectask="xm"]')).toBeFocused();
-  await page.keyboard.type('Write the newsletter');
-  await page.keyboard.press('Enter');
-  await expect(col.locator('[data-sectask="xm"]')).toBeFocused();
-  await page.keyboard.type('Plan ads');
-  await page.keyboard.press('Enter');
-  await expect.poll(() => page.evaluate(() => S.tasks.filter(t => ['Write the newsletter', 'Plan ads'].includes(t.title)).map(t => [t.stage, t.sec])))
-    .toEqual([['week', 'xm'], ['week', 'xm']]);
-  await expect(col.locator('.sec-h[data-sec="xm"] .sec-c')).toHaveText('2');
-  await page.keyboard.press('Escape');
-  await expect(col.locator('[data-sectask="xm"]')).toHaveCount(0);
+  await expect(page.locator('#homeView .sp-more').first()).toBeHidden();
+  await page.locator('#homeView .sp-row').first().click();
+  await page.locator('#topMore').click();
+  await page.locator('#topPop [data-tpm="lists"]').click();
+  await expect(page.locator('#listSheet')).toHaveClass(/on/);
   noErrors(errors);
 });

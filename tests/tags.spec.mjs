@@ -1,6 +1,6 @@
 // Deleting a task asks first; tags live in list settings and show on tasks.
 import { test, expect } from '@playwright/test';
-import { openApp, noErrors, detailsOn } from './helpers.mjs';
+import { openApp, noErrors, detailsOn, taskMore } from './helpers.mjs';
 
 test('deleting a task asks Yes / No first', async ({ page }) => {
   const errors = await openApp(page);
@@ -25,6 +25,7 @@ test('tags: add in a task, shown on the row, managed in list settings, survive a
   const errors = await openApp(page);
   await detailsOn(page);
   const id = await page.evaluate(() => { const t = S.tasks.find(x => !x.archived && x.stage === 'today'); S.list = t.list; S.space = listOf(t.list).space; render(); openDetail(t.id); return t.id; });
+  await taskMore(page);
   await page.locator('.pill[data-p="tags"]').click();
   await page.locator('#dTagIn').fill('#Design');
   await page.locator('#dTagIn').press('Enter');
@@ -35,7 +36,7 @@ test('tags: add in a task, shown on the row, managed in list settings, survive a
   expect(st.l).toEqual(['Design', 'urgent']);
   await page.locator('.tg-pk', { hasText: '#urgent' }).click();          // toggle off
   expect(await page.evaluate(id => S.tasks.find(x => x.id === id).tags, id)).toEqual(['Design']);
-  await page.locator('#dClose').click();
+  await page.evaluate(() => closeSheets());                                        // phones have no close button (0.347)
   await expect(page.locator(`#list .row[data-id="${id}"] .ttag`)).toHaveText('#Design');
 
   // list settings: rename and remove
