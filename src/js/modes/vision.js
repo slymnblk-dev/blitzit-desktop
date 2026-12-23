@@ -166,8 +166,8 @@ function vbSlide(){if(!vbS)return;const {cs,i}=vbS,c=cs[i],u=c.k==='photo'?vbImg
     :`<div class="vb-sc"><b>${esc(c.t||'')}</b></div>`;
   $('vbShow').className='vb-show on k-'+c.k;
   $('vbShow').innerHTML=`${art}<div class="vb-shade"></div><div class="vb-bars">${bars}</div>
-    <div class="vb-top"><span>Morning look · ${i+1} of ${cs.length}</span><button class="vb-x" data-vbsx aria-label="Close">✕</button></div>${main}
-    <div class="vb-sbtn"><button data-vbsp>${vbS.paused?'▶  Play':'❚❚  Pause'}</button><button class="go" data-vbsn>${i===cs.length-1?'Done':'I see it → next'}</button></div>`;
+    <div class="vb-top"><span class="vb-vh">Morning look · ${i+1} of ${cs.length}</span><button class="vb-x" data-vbsx aria-label="Close">✕</button></div>${main}
+    <div class="vb-sbtn"><button class="vb-pp" data-vbsp aria-label="${vbS.paused?'Play':'Pause'}">${vbS.paused?'▶':'❚❚'}</button><button class="go" data-vbsn>${i===cs.length-1?'Done':'Next'}</button></div>`;
   clearTimeout(vbS.tm);if(!vbS.paused)vbS.tm=setTimeout(vbNext,6000)}
 function vbNext(){if(!vbS)return;if(vbS.i>=vbS.cs.length-1)return vbShowClose();vbS.i++;vbSlide()}
 $('vbShow').addEventListener('click',e=>{if(!vbS)return;if(e.target.closest('[data-vbsx]'))return vbShowClose();

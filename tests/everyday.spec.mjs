@@ -36,16 +36,15 @@ test('one + for everything: Task · Note by default; the habit kind when Habits 
   await page.locator('[data-akd="wk"]').click();
   await page.locator('#saveBtn').click();
   await expect.poll(() => page.evaluate(() => (S.habits || []).map(h => [h.name, h.days.join('')]))).toEqual([['Stretch', '12345']]);
-  // note: several lines, pinned, saved to the Inbox
+  // note: several lines, saved to the Inbox
   await page.waitForTimeout(400);
   await holdPlus(page); // hold + for the menu (0.347)
   await page.locator('#nwMenu [data-nwk="note"]').click();
   await expect(page.locator('#newTitle')).toBeHidden();
   await expect(page.locator('#saveBtn')).toBeDisabled();
   await page.fill('#akNote', 'Podcast\nAsk Sam about episode two');
-  await page.locator('[data-akpin]').click();
   await page.locator('#saveBtn').click();
-  await expect.poll(() => page.evaluate(() => { const t = S.tasks.find(x => x.note); return t && [t.title, t.notes, t.pin, t.inbox]; })).toEqual(['Podcast', 'Podcast\nAsk Sam about episode two', true, true]);
+  await expect.poll(() => page.evaluate(() => { const t = S.tasks.find(x => x.note); return t && [t.title, t.notes, !!t.pin, t.inbox]; })).toEqual(['Podcast', 'Podcast\nAsk Sam about episode two', false, true]);
   noErrors(errors);
 });
 

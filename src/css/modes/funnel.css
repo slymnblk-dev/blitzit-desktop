@@ -223,3 +223,5 @@
 #funnelPg .fn-row.sel .fn-ct,#funnelPg .fn-row.sel .fn-n{color:var(--today-ink,var(--today))}
 .wn-h{margin:8px 0 6px!important}
 .wn-pl svg{width:26px;height:26px;padding:6.5px;box-sizing:border-box;border-radius:50%;box-shadow:inset 0 0 0 1.5px var(--line);color:var(--muted);display:block}
+.fn-eve{display:flex;align-items:center;gap:8px;height:44px;padding:0 18px;border:0;border-radius:22px;background:var(--surface);color:var(--text);font:inherit;font-size:14px;font-weight:600;cursor:pointer;white-space:nowrap}
+.fn-eve svg{width:18px;height:18px}

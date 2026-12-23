@@ -131,7 +131,7 @@ test('Morning look plays the board full screen (next, pause, Esc); Home shows to
   await expect(page.locator('#vbShow.on')).toBeVisible();
   await expect(page.locator('#vbShow .vb-top')).toContainText('1 of 2');
   await page.locator('#vbShow [data-vbsp]').click();
-  await expect(page.locator('#vbShow [data-vbsp]')).toContainText('Play');
+  await expect(page.locator('#vbShow [data-vbsp]')).toHaveAttribute('aria-label', 'Play');
   await page.locator('#vbShow [data-vbsn]').click();
   await expect(page.locator('#vbShow .vb-sw2 b')).toHaveText('Brave');
   await page.keyboard.press('Escape');

@@ -136,6 +136,12 @@ function cmPicks(){
 }
 new MutationObserver(cmPicks).observe($('listSheet'),{subtree:true,childList:true,characterData:true});
 
+/* Lists in Settings: a list shows its count alone, adding reads "+ New list" (the full words stay for screen readers) */
+function cmSetLists(){const el=$('setIn');
+  el.querySelectorAll('.lg .pick .n').forEach(n=>{const m=n.textContent.match(/^(\d+) tasks?$/);if(m)n.textContent=m[1]});
+  el.querySelectorAll('.lg-new').forEach(b=>{if(b.textContent!=='+ New list'){b.setAttribute('aria-label',b.textContent.trim());b.textContent='+ New list'}})}
+new MutationObserver(cmSetLists).observe($('setIn'),{subtree:true,childList:true});
+
 /* ---------- Journal: one question; the other one and the calendar sit under "Past entries" ---------- */
 let cmPast=false;
 const _cmJr=drawJournal;

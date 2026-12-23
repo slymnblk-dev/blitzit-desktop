@@ -24,7 +24,7 @@ function cmFnMenu(btn){const m=fnModel();
   cxOpen(btn,[...m.steps.map((st,i)=>({t:`${listOf(st.list).name}${m.stats[i].goal?` · ${m.stats[i].c}/${m.stats[i].goal}`:''}${m.open[i]?'':' · locked'}`,ic:i===m.sel?FN_TICK:'',
       act:()=>{if(m.open[i]){fnSel=st.list;drawFunnel()}else{fnAsk=st.list;full()}}})),
     {t:'Tasks and past days',ic:ARR_R,act:full},{t:'Edit steps',ic:PEN_S,act:()=>{fnEdit=true;drawFunnel()}},
-    ...(typeof journalOn==='function'&&journalOn()?[{t:'Evening line',ic:FN_MOON,act:openJournal}]:[])])}
+    ...(typeof journalOn==='function'&&journalOn()?[{t:'Evening line',ic:FN_PEN,act:openJournal}]:[])])}
 $('funnelPg').addEventListener('click',e=>{
   if(e.target.closest('[data-cmplus]')){e.stopPropagation();return cmPlusOne()}
   const d=e.target.closest('[data-cmfn]');if(d){e.stopPropagation();return cmFnMenu(d)}
@@ -44,6 +44,27 @@ mxKpiForm=function(sname){const h=_cm2Kpi.apply(this,arguments);if(mxDraft.id)re
 const _cm2New=mxNew;
 mxNew=function(kind){const r=_cm2New.apply(this,arguments);if(kind==='kpi'&&mxDraft&&!mxDraft.id&&mxDraft.v.target===''){mxDraft.v.target=50;mxDraw()}return r};
 $('mxPg').addEventListener('click',e=>{if(!e.target.closest('[data-cmkpi]'))return;e.stopPropagation();mxDraft.adv=!mxDraft.adv;haptic(4);mxDraw()},true);
+
+/* New goal (OKR): one question, then Add. Key results and the end date are one tap away. */
+const _cm2Okr=mxOkrForm;
+mxOkrForm=function(sname){const h=_cm2Okr.apply(this,arguments);if(mxDraft.id)return h;
+  const d=mxDraft.v,adv=!!mxDraft.adv;
+  const box=document.createElement('div');box.innerHTML=h;const f=box.querySelector('.mx-form');
+  f.classList.add('cm-kpi','cm-okr');f.classList.toggle('adv',adv);
+  const name=f.querySelector('[data-mxf="name"]');const ta=document.createElement('textarea');for(const a of name.getAttributeNames())if(a!=='value')ta.setAttribute(a,name.getAttribute(a));
+  ta.rows=2;ta.textContent=d.name;ta.placeholder='What do you want to achieve?';ta.setAttribute('aria-label','What do you want to achieve?');name.replaceWith(ta);
+  const end=new Date(d.end+'T12:00:00'),when=isNaN(end)?'':` · ends ${end.toLocaleDateString('en-GB',{day:'numeric',month:'short'})}`;
+  ta.closest('.mx-f').insertAdjacentHTML('afterend',`<button type="button" class="cm-line" data-cmkpi aria-expanded="${adv}">${adv?'Fewer options':'Add key results'+when}</button>`);
+  f.querySelector('[data-mxsave]').textContent='Add';
+  return box.innerHTML};
+/* the goal's name is a two-line box: Enter saves, as in every other name field */
+$('mxIn').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('.cm-okr textarea[data-mxf="name"]')){e.preventDefault();mxSave()}});
+/* no key result typed: the goal gets one plain "Progress" result (0 to 100 %) you can update or rename */
+const _cm2Save=mxSave;
+mxSave=function(){const x=mxDraft;
+  if(x&&x.kind==='okr'&&!x.id&&String(x.v.name||'').trim()&&x.v.krs.every(r=>!String(r.name||'').trim()&&(r.target===''||r.target==null)))
+    x.v.krs=[{id:null,name:'Progress',from:0,target:100,unit:'%'}];
+  return _cm2Save.apply(this,arguments)};
 
 /* Stats (phones): this week as one number and seven dots */
 let cmStatsFull=false;

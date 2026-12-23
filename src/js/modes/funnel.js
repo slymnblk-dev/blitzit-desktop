@@ -99,6 +99,7 @@ const TGT_I='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-w
 /* a quiet line after a step fills or opens: no confetti here, the big moment is the whole funnel */
 const fnNoteHTML=()=>fnNote&&Date.now()-fnNoteT<4500?`<div class="fn-note" role="status"><span>${FN_TICK}</span>${esc(fnNote)}</div>`:'';
 const FN_SUN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>';
+const FN_PEN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>';
 const FN_MOON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>';
 function fnDayNav(){const k=fnKey(),d=new Date(k+'T12:00:00'),min=dkey(Date.now()-FN_BACK_DAYS*864e5);
   const lbl=(fnPast()?'':'Today · ')+d.toLocaleDateString(undefined,{weekday:fnPast()?'long':'short',day:'numeric',month:'long'});
@@ -135,7 +136,7 @@ function drawFunnel(){if(!fnOn)return;const pg=$('funnelPg'),y=pg.scrollTop,sp=f
   const pill=(on,attr,ic,lbl)=>on?`<button class="icon-btn fn-pill" ${attr} aria-label="${lbl}" title="${lbl}">${ic}</button>`:'';
   $('fnIn').innerHTML=`${top}<div class="fn-head"><div>${fnDayNav()}<h1 class="ib-h wn-h">Funnel</h1><div class="pg-sum">${sum}</div></div>
       <div class="fn-tools">${past?`<button class="fn-soft fn-today" data-fnday="0">Back to today</button>`:''}
-      <span class="fn-tr">${past?'':pill(typeof journalOn==='function'&&journalOn(),'data-fnjr',FN_MOON,'Evening line')}
+      <span class="fn-tr">${past?'':(typeof journalOn==='function'&&journalOn()?`<button class="fn-eve" data-fnjr>${FN_PEN}Evening line</button>`:'')}
       <button class="icon-btn fn-gear" data-fnedit aria-label="Edit steps">${FN_GEAR}</button></span></div></div>
     <div class="fn-grid"><div class="fn-l"><div class="fn-bars" role="group" aria-label="Steps">${m.steps.map((s,i)=>fnRow(s,i,m)).join('')}</div>${fnAsk?fnAskHTML(m):''}${fnGoalsHTML()}</div>${fnPanel(m)}</div>`;
   pg.scrollTop=y}

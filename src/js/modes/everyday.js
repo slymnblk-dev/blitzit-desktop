@@ -38,13 +38,12 @@ function drawKinds(){
   $('addSheet').dataset.kind=addKind;
   const t=$('newTitle'),x=$('addExtra');
   t.placeholder={task:'What needs doing?',note:'',habit:'New habit, e.g. Read 10 pages'}[addKind];
-  $('saveBtn').textContent={task:'Add task',note:'Save note',habit:'Add habit'}[addKind];
+  $('saveBtn').textContent={task:'Add task',note:'Save',habit:'Add habit'}[addKind];
   x.hidden=false;
   if(addKind==='task'){const multi=inSpaceMode()?S.lists.filter(l=>l.space===S.space).length>1:S.spaces.length>1;
     x.innerHTML=`<p class="ak-tip">Tip: type ${multi?`<b>#${inSpaceMode()?'list':'space'}</b> or `:''}<b>30m</b> and it’s set for you.</p>`}
   else if(addKind==='note'){const a=$('akNote'),keep=a?a.value:'';
-    x.innerHTML=`<textarea class="field ak-note" id="akNote" rows="5" placeholder="Write anything. The first line becomes the title." aria-label="Note"></textarea>
-      <div class="opts ak-nrow"><button class="opt${addNote.pin?' on':''}" data-akpin aria-pressed="${addNote.pin}">${I_PIN}Pin to top</button><span class="ak-where">Saved to Inbox › Notes</span></div>`;
+    x.innerHTML=`<textarea class="field ak-note" id="akNote" rows="5" placeholder="Write anything" aria-label="Note"></textarea>`;
     $('akNote').value=keep}
   else if(addKind==='habit'){const pre=[['all','Every day',[0,1,2,3,4,5,6]],['wk','Weekdays',[1,2,3,4,5]],['we','Weekends',[0,6]]];
     x.innerHTML=`<div class="lbl">How often</div><div class="opts">${pre.map(([k,l,d])=>`<button class="opt${String(addHb.days)===String(d)?' on':''}" data-akd="${k}">${l}</button>`).join('')}</div>${akSpaces(addHb.space,'akhs')}`}
@@ -59,8 +58,7 @@ $('addKinds').addEventListener('click',e=>{if(e.target.closest('[data-akmore]'))
   if(addKind==='task'){drawAdd();akApply()}drawKinds();(addKind==='note'?$('akNote'):$('newTitle')).focus()});
 $('addExtra').addEventListener('click',e=>{
   const d=e.target.closest('[data-akd]');if(d){addHb.days={all:[0,1,2,3,4,5,6],wk:[1,2,3,4,5],we:[0,6]}[d.dataset.akd];haptic(4);return drawKinds()}
-  const hs=e.target.closest('[data-akhs]');if(hs){addHb.space=hs.dataset.akhs||null;haptic(4);return drawKinds()}
-  if(e.target.closest('[data-akpin]')){addNote.pin=!addNote.pin;haptic(4);return drawKinds()}});
+  const hs=e.target.closest('[data-akhs]');if(hs){addHb.space=hs.dataset.akhs||null;haptic(4);return drawKinds()}});
 $('addExtra').addEventListener('input',e=>{if(e.target.id==='akNote')$('saveBtn').disabled=!e.target.value.trim()});
 $('addExtra').addEventListener('keydown',e=>{if(e.target.id==='akNote'&&e.key==='Enter'&&(e.metaKey||e.ctrlKey)&&e.target.value.trim()){e.preventDefault();$('saveBtn').click()}});
 $('newTitle').addEventListener('input',()=>{if(addKind==='task')akApply();else drawKinds()});

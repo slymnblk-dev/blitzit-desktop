@@ -99,6 +99,7 @@ test('OKRs: create with key results, progress, close out to Past, copy to next q
   await page.evaluate(() => { setCfg('mx', true); setCfg('mxDk', 'board'); openSpaceSide(S.spaces[0].id); render(); });
   await page.locator('[data-mxopen]:visible').click();
   await page.locator('#mxPg [data-mxnew="okr"]').first().click();
+  await page.locator('#mxPg .cm-line').click();
   await page.fill('#mxPg [data-mxf="name"]', 'Win 3 pilot customers');
   await page.fill('#mxPg [data-mxkr="0:name"]', 'Book 12 demos');
   await page.fill('#mxPg [data-mxkr="0:target"]', '12');
@@ -171,6 +172,7 @@ test('OKR form on a phone: a missing target is shown under the field, the name f
   await page.evaluate(() => { setCfg('mx', true); openSpaceSide(S.spaces[0].id); render(); });
   await page.locator('#topMore').click(); await page.locator('[data-tpm="mx"]').click();
   await page.locator('#mxPg [data-mxnew="okr"]').first().click();
+  await page.locator('#mxPg .cm-line').click();
   await page.locator('#mxPg [data-mxsave]').click();
   await expect(page.locator('#mxPg .mx-errm')).toHaveText('Give the objective a name');
   await page.locator('#mxPg [data-mxf="name"]').pressSequentially('Win 3 customers');

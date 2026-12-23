@@ -53,6 +53,8 @@
 
 ## What landed recently
 
+- **0.356 (6 approved QA ideas):** calm New goal (no key result typed → one "Progress" 0–100 % result), plain Lists settings rows, Add note without pin (old pinned notes stay pinned), Morning look in the app font with round Pause + "Next", two-line task titles on phones (Minimal board only), labelled "Evening line" button on the Funnel. Tests: `tests/calm-ideas.spec.mjs`. Keep: watch blind spots, and add tests so nothing breaks.
+
 - **0.355 (full UI/UX QA):** computer Funnel tasks no longer squashed (page is 860px wide there, task titles wrap); computer Home stays calm when only `renderDesk` runs (new `calm` layer, renderDesk now has 8); rotating a tablet / resizing redraws the open screen. Tests: `tests/qa-desktop.spec.mjs`. Keep: watch blind spots, and add tests so nothing breaks.
 
 - **0.354** (on `dev`, not live yet). **Dark only:** light mode, its switches, styles and `cfg.theme` are removed; don't add it back. The desktop window is set to Dark in `tauri.conf.json` (so go-live builds a new desktop release). **Calm screens (approved mockups):** Vision is equal tiles with the word and year under the title; pins, life areas, size, colour, captions and quote ideas are gone from the UI (old card data is kept). New KPI is a name, a "50 a week" line and Add. On phones only, Funnel shows one step with "+1" (records a done "+1 …" task, never ticks the owner's tasks) and Stats shows one number and seven dots; the full views are under ···. New code: `src/js/home/calm-screens.js`. Tests: `dark-only`, `calm-screens`. (newest first)
