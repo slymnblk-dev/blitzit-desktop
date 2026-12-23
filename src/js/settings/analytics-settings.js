@@ -45,14 +45,14 @@ function drawStats(){
 }
 /* ---------- settings ---------- */
 const STAGE_PALETTE=['#9C95FF','#5AB8F5','#34D399','#A3E635','#FFB547','#F5A35A','#FF5B47','#F472B6','#E879C8','#C4B5FD'];
-const DEF_CFG={fullWidth:true,lightTheme:'sand',darkTheme:'ember',trayKeep:true,welcome:true,priSort:true,impStyle:'levels',pri:false,imp:false,tags:false,rtHome:true,jRemAt:'21:00',ambShow:true,ambSound:'off',ambVol:.6,search:true,idleHide:true,priStyle:'ring',celebrate:false,celebEvery:3,celebStyle:'halo',uiSounds:true,sfxStyle:'glass',sfxVol:'normal',doneFold:false,doneOpen:false,sections:false,collapseLong:false,collapseAt:5,theme:'dark',size:'large',density:'comfortable',motion:true,haptics:true,showEst:true,checkin:true,weekStart:1,addTo:'top',
-  defEst:30,defList:null,backupRemind:true,pipFade:true,todayGlint:true,fsShow:'1',homeLayout:'calm',sideN:true,homeAlso:'list',navStyle:'float',homeShow:'spaces',inbox:true,ibBadge:true,mx:false,mxPh:'focus',mxDk:'board',wMx:true,mxHw:'auto',review:true,reviewDay:0,habits:false,goals:false,gView:'climb',hbView:'grid',hwStyle:'auto',wStar:true,closeDay:false,moments:true,hbChains:false,hbCi:true,hbCiAt:19,wHabits:true,bars:'tabs',showDone:true,cleanup:'never',cleanupAfter:7,focusMode:'free',focusStyle:'classic',pipMode:'compact',tideMin:25,focusColor:'red',focusShuffle:true,pomoWork:25,pomoBreak:5,wake:true,sound:true,
+const DEF_CFG={fullWidth:true,trayKeep:true,welcome:true,priSort:true,impStyle:'levels',pri:false,imp:false,tags:false,jRemAt:'21:00',search:true,idleHide:true,priStyle:'ring',celebrate:false,celebEvery:3,celebStyle:'halo',uiSounds:true,sfxStyle:'glass',sfxVol:'normal',doneFold:false,doneOpen:false,sections:false,collapseLong:false,collapseAt:5,theme:'dark',size:'large',density:'comfortable',motion:true,haptics:true,showEst:true,weekStart:1,addTo:'top',
+  defEst:30,defList:null,backupRemind:true,pipFade:true,todayGlint:true,fsShow:'1',homeLayout:'calm',sideN:true,homeAlso:'list',navStyle:'float',homeShow:'spaces',inbox:true,ibBadge:true,mx:false,mxPh:'focus',mxDk:'board',wMx:true,mxHw:'auto',review:true,reviewDay:0,habits:false,hbView:'grid',hwStyle:'auto',hbChains:false,hbCi:true,hbCiAt:19,wHabits:true,bars:'tabs',showDone:true,cleanup:'never',cleanupAfter:7,focusMode:'free',pipMode:'compact',focusColor:'red',focusShuffle:true,pomoWork:25,pomoBreak:5,wake:true,sound:true,
   names:{backlog:'Backlog',week:'My week',today:'Today',done:'Done'},colors:{backlog:null,week:null,today:null,done:null}};
 S.cfg=Object.assign({},DEF_CFG,S.cfg||{});
 /* 0.267: text is always large and spacing always roomy (the two settings are gone) */
 S.cfg.size='large';S.cfg.density='comfortable';
 /* 0.268: everyone starts once on dark mode (Ember), Sand for light, and the Calm column Home; after that, your choices are kept */
-if(S.cfg.lookV!==268){Object.assign(S.cfg,{theme:'dark',darkTheme:'ember',lightTheme:'sand',homeLayout:'calm',lookV:268})}
+if(S.cfg.lookV!==268){Object.assign(S.cfg,{theme:'dark',homeLayout:'calm',lookV:268})}
 /* Impact used to be switched off with impStyle 'off'; now it has its own switch (cfg.imp) and impStyle is only the scale */
 if(S.cfg.impStyle==='off'){S.cfg.imp=false;S.cfg.impStyle='levels'}
 /* 0.260: Priorities, Impact and Tags start off for everyone (once); after that your own choice is kept */
@@ -117,7 +117,7 @@ function shuffleFocus(){
   focusLive=keys[Math.floor(Math.random()*keys.length)];applyFocusColor();
 }
 function applySettings(){return hkCall('applySettings',applySettings__core,this,arguments)}
-function applySettings__core(){try{srchApply()}catch(e){}try{ambApply()}catch(e){}
+function applySettings__core(){try{srchApply()}catch(e){}
   root.dataset.pri=(S.cfg&&S.cfg.priStyle)||'bars';
   try{applyFocusColor()}catch(e){}
   root.dataset.canpip=('documentPictureInPicture' in window||DESK())?'1':'0';
@@ -155,7 +155,6 @@ const PAGES=[
   {id:'focus',name:'Focus'},
   {id:'modes',name:'Modes'},
   {id:'habits',name:'Your habits',hidden:true},
-  {id:'goals',name:'Your goals',hidden:true},
   {id:'lists',name:'Lists'},
   {id:'shortcuts',name:'Keyboard shortcuts'},
   {id:'archive',name:'Archived',hidden:true},
@@ -183,7 +182,7 @@ function pageSummary(id){
   return {
     account:!CLOUD?'Preview here, works in the installed app':user?esc(user.email||'Signed in'):'Sign in to sync your devices',
     stats:`${wk} done in the last 7 days`,
-    appearance:`${{system:'Auto',light:'Light',dark:'Dark'}[c.theme]} · ${themeOf(modeNow(),modeNow()==='light'?c.lightTheme:c.darkTheme).name} look`,
+    appearance:`${{system:'Auto',light:'Light',dark:'Dark'}[c.theme]}`,
     stages:`<span class="cat-dots">${STAGES.map(s=>`<i style="background:var(--${s.id})"></i>`).join('')}</span>`,
     tasks:`${fmt(c.defEst)} default, new tasks on ${c.addTo}`,
     focus:`${c.focusMode==='pomo'?'Pomodoro':'Free timer'}, ${c.pomoWork} / ${c.pomoBreak} min`,
@@ -221,13 +220,13 @@ function settingsPage(id){
   if(id==='appearance'){const dk=matchMedia('(min-width:1100px)').matches,comp=dk||DESK();
     const homeRows=(comp?row('Style on computers',`<div class="segc"><button data-k="homeLayout" data-v="bento" class="${c.homeLayout==='calm'?'':'on'}">Bento</button>${sOpt('homeLayout','calm','Calm column')}</div>`,c.homeLayout==='calm'?'One calm column: Up next, a few quiet rows, then spaces.':'Cards for today, your goal, habits and numbers.'):'')
       +(dk?'':row('On Home show',`<div class="segc">${sOpt('homeShow','spaces','Spaces')}${sOpt('homeShow','lists','Lists')}</div>`,C().homeShow==='lists'?'Every list, grouped by space. One tap opens it.':'Your spaces. Tap one to see its lists.'))
-      +(dk?'':row('Also today on phones',`<div class="segc">${sOpt('homeAlso','switch','Switch')}${sOpt('homeAlso','tiles','Tiles')}${sOpt('homeAlso','list','One card')}</div>`,{tiles:'Goal and habits side by side, KPIs below.',list:'Everything in one card.'}[c.homeAlso]||'One card. Pills on top switch between habits, goal and KPIs.'));
+      +(dk?'':row('Also today on phones',`<div class="segc">${sOpt('homeAlso','switch','Switch')}${sOpt('homeAlso','tiles','Tiles')}${sOpt('homeAlso','list','One card')}</div>`,{tiles:'Habits, with KPIs below.',list:'Everything in one card.'}[c.homeAlso]||'One card. Pills on top switch between habits, goal and KPIs.'));
     const phoneLay=dk?'':row('Tab bar on phones',`<div class="segc">${sOpt('navStyle','float','Floating')}${sOpt('navStyle','labels','With labels')}</div>`,C().navStyle==='labels'?'A slim bar with names under the icons.':'A floating pill, with the + on its own.')+(typeof tbPickRow==='function'?tbPickRow():'');
-    const compLay=comp?`${row('Counts in the sidebar',tg('sideN'),'The numbers next to Inbox, Habits, Goals, spaces and lists')}
+    const compLay=comp?`${row('Counts in the sidebar',tg('sideN'),'The numbers next to Inbox, Habits, spaces and lists')}
     <div class="lay-pick">${[[0,'With sidebar','Spaces and lists on the left.'],[1,'Full width','Hides the sidebar inside a space. Switch spaces and lists from the top.']].map(([v,n,d])=>`<button class="lay ${!!c.fullWidth===!!v?'on':''}" data-fw="${v}">
       <span class="lay-th ${v?'full':''}"><i class="lt-side"></i><span class="lt-main"><i class="lt-top"></i><span class="lt-cols"><i></i><i></i><i></i><i></i></span></span></span>
       <b>${n}</b><small>${d}</small></button>`).join('')}</div>`:'';
-    body=`${themesFold()}
+    body=`
     <div class="md-list set-cards"><div class="md-card on"><div class="md-head"><span class="md-ic">${HOME_I}</span><span class="md-t"><b>Home</b><small>What your first screen shows</small></span></div><div class="md-body">${homeRows}</div></div></div>
     <div class="set-sec"><h3>Layout</h3>${phoneLay}${compLay}</div>
     ${HAS_HAPTIC()?`<div class="set-sec"><h3>Feel</h3>${row('Haptics',tg('haptics'),'Vibration on Android')}</div>`:''}`}
@@ -260,13 +259,8 @@ function settingsPage(id){
     </div>`;
   if(id==='focus')body=`<div class="set-sec">
     ${timerRow()}
-    </div><div class="set-sec"><h3>Style</h3>
-    ${row('Focus sounds',tg('ambShow'),'A 🎧 button in focus mode with calm sounds: rain, ocean, café, fireplace or brown noise.')}
-    ${row('Timer look',`<div class="segc">${sOpt('focusStyle','classic','Digits')}${sOpt('focusStyle','tide','Wave')}</div>`,(c.focusStyle||'classic')==='tide'?'A circle that fills like a wave as time runs.':'Big clear numbers, with your task steps.')}
     </div><div class="set-sec"><h3>Look</h3>
-    <div class="fc-prev ${(c.focusStyle||'classic')==='tide'?'wave':''}" style="--pb:${(FOCUS_COLORS[c.focusColor]||{}).bg||'var(--today)'};--pi:${(FOCUS_COLORS[c.focusColor]||FOCUS_COLORS.red).ink}">${(c.focusStyle||'classic')==='tide'
-      ?`<span class="fw-orb"><i></i><b>25<small>min</small></b></span><span class="fw-t">Deep work</span><span class="fc-b">Begin</span>`
-      :`<span class="fc-t">25:00</span><span class="fc-b">Done</span>`}</div>
+    <div class="fc-prev" style="--pb:${(FOCUS_COLORS[c.focusColor]||{}).bg||'var(--today)'};--pi:${(FOCUS_COLORS[c.focusColor]||FOCUS_COLORS.red).ink}"><span class="fc-t">25:00</span><span class="fc-b">Done</span></div>
     <div class="fc-sw">${Object.entries(FOCUS_COLORS).map(([k,f])=>`<button data-fcol="${k}" class="${(c.focusColor||'red')===k?'on':''}" style="--sb:${f.bg||'var(--today)'}" aria-label="${f.n}" title="${f.n}"></button>`).join('')}</div>
     <p class="fc-name">${(FOCUS_COLORS[c.focusColor]||FOCUS_COLORS.red).n}${(c.focusColor||'red')==='red'?' (default)':''}${c.focusShuffle?' · starting colour':''}</p>
     ${row('Shuffle colours',tg('focusShuffle'),'New colour after each finished step')}
@@ -275,7 +269,6 @@ function settingsPage(id){
   if(id==='archive')body=archivePage();
   if(id==='modes')body=modesPage();
   if(id==='habits')body=habitsSetPage();
-  if(id==='goals')body=goalsSetPage();
   if(id==='lists')body=`<p class="sub-p">Lists sit inside your spaces. Tap a list to rename, recolour, move, tag or archive it.</p><div class="lists-slot" id="picksSlot"></div>`;
   if(id==='sounds'){const cur=sfxStyle().id,PLAY='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.6-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>',TICK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
     body=`<div class="set-sec">${row('Sounds',tg('uiSounds'),c.uiSounds===false?'Off. You can still try styles below.':'Soft sounds when you add, move or finish tasks')}

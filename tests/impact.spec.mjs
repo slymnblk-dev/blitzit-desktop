@@ -68,17 +68,14 @@ test('1 to 5 shows five circles and a number; Off hides it all and keeps your or
   noErrors(errors);
 });
 
-test('big-impact tasks are highlights in Wins, and Impact travels with a repeating task', async ({ page }) => {
+test('Impact travels with a repeating task', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   const errors = await openApp(page);
   await detailsOn(page);
   await page.evaluate(() => {
-    S.cfg.wins = true; const t = S.tasks.find(x => x.stage === 'today' && !x.inbox);
+    const t = S.tasks.find(x => x.stage === 'today' && !x.inbox);
     t.imp = 5; t.repeat = 'daily'; setStage(t, 'done'); save(); applySettings(); goHome();
   });
   expect(await page.evaluate(() => S.tasks.find(x => x.stage === 'today' && x.imp === 5 && x.showFrom) ? 1 : 0)).toBe(1);
-  await page.locator('#tabBar [data-tab="wins"]').click();
-  await expect(page.locator('#winsPg .wn-ic.big')).toHaveCount(1);
-  await expect(page.locator('#winsPg .wn-it').first()).toContainText('Big impact');
   noErrors(errors);
 });

@@ -134,7 +134,7 @@ test('habits on Home: one spot, widget shows up to 6, one nudge at a time', asyn
   await page.setViewportSize({ width: 390, height: 844 });
   const errors = await openApp(page);
   await page.evaluate(() => {
-    S.cfg.habits = true; S.cfg.wHabits = true; S.cfg.hwStyle = 'tiles'; S.cfg.hbCiAt = 0; S.cfg.review = true; S.cfg.reviewedAt = 0;
+    S.cfg.habits = true; S.cfg.wHabits = true; S.cfg.hwStyle = 'tiles'; S.cfg.hbCiAt = 0; 
     const sp = S.spaces[0].id;
     S.habits = Array.from({ length: 8 }, (_, i) => ({ id: 'h' + i, name: 'Habit ' + i, e: '', space: sp, days: [0,1,2,3,4,5,6], done: i < 2 ? { [today()]: 1 } : {}, created: Date.now() - 5 * DAY }));
     save(); applySettings(); goHome();
@@ -157,15 +157,14 @@ test('habits on Home: one spot, widget shows up to 6, one nudge at a time', asyn
   await page.evaluate(() => { setCfg('hwStyle', 'one'); goHome(); });
   await expect(page.locator('.app .also .hw-one')).toHaveCount(1);
   await expect(page.locator('.app .hw-more')).toHaveCount(0);
-  // never more than one nudge card: the check-in wins over the weekly review
-  await page.evaluate(() => { reviewCard = () => '<div class="rv-card">Weekly review</div>'; backupCard = () => '<div class="bk-card">Backup</div>'; render(); });
+  // never more than one nudge card: the check-in wins over the backup reminder
+  await page.evaluate(() => { backupCard = () => '<div class="bk-card">Backup</div>'; render(); });
   await expect(page.locator('.app .ci-home')).toHaveCount(1);
-  await expect(page.locator('.app .rv-card, .app .bk-card')).toHaveCount(0);
-  // after "Later" on the check-in, the review takes its turn
+  await expect(page.locator('.app .bk-card')).toHaveCount(0);
+  // after "Later" on the check-in, the backup reminder takes its turn
   await page.locator('.app [data-cilater]').click();
   await expect(page.locator('.app .ci-home')).toHaveCount(0);
-  await expect(page.locator('.app .rv-card')).toHaveCount(1);
-  await expect(page.locator('.app .bk-card')).toHaveCount(0);
+  await expect(page.locator('.app .bk-card')).toHaveCount(1);
   // without the widget, Home has no habits card; the tab still opens them
   await page.evaluate(() => { setCfg('wHabits', false); goHome(); });
   await expect(page.locator('.app .hw')).toHaveCount(0);

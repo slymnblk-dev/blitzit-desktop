@@ -5,18 +5,17 @@
 var mtView=(()=>{try{return localStorage.getItem('wd-mtview')==='space'?'space':'list'}catch(e){return 'list'}})();
 const MT_KR_I='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1" fill="currentColor"/></svg>';
 const mt2Dot=sp=>{const s=sp==null?{name:'No space',c:'transparent;box-shadow:inset 0 0 0 1.5px var(--muted)'}:spaceOf(sp)||{};return `<i class="mt2-dot" style="background:${s.c||'var(--muted)'}"></i>${esc(s.name||'')}`};
-const mt2Tag=(k,id)=>typeof gmxTag==='function'?gmxTag(k,id):'';
 function mt2KpiRow(k,showSp){const x=mxHomeItems().find(y=>y.kind==='kpi'&&y.k===k)||{p:mxKpiP(k),behind:0};const it=mxIt({...x,kind:'kpi',k,sp:k.space});
   const left=mxDays(mxShift(k.period,mxStart(k.period,Date.now()),1));
   return `<div class="mt-k mt2-r kpi${x.behind>.15?' late':''}"><button class="mt-kb mt2-b" data-mxhw="${it.id}" aria-label="${esc(k.name)}: ${it.v} of ${it.t}">
-      <span class="mt2-n"><b>${esc(k.name)}</b><small>${showSp?mt2Dot(k.space)+' · ':''}${MX_PER[k.period]||''} · ${left} ${left===1?'day':'days'} left${mt2Tag('kpi',k.id)}</small></span>
+      <span class="mt2-n"><b>${esc(k.name)}</b><small>${showSp?mt2Dot(k.space)+' · ':''}${MX_PER[k.period]||''} · ${left} ${left===1?'day':'days'} left</small></span>
       <span class="mt2-v"><b>${it.v}</b><small>/ ${it.t}${mxUw(k.unit)}</small></span>
       <span class="mt2-bar"><span class="mx-bar"><i style="width:${(x.p*100).toFixed(1)}%"></i></span></span>
       <span class="mt2-p">${Math.round(x.p*100)}%</span></button>
     ${k.src!=='tasks'?`<button class="mt2-log" data-mxhw="${it.id}" data-mxhwlog aria-label="Log a number for ${esc(k.name)}" title="Log a number">${PLUS_S}</button>`:''}</div>`}
 function mt2OkrRow(o,showSp,krs){const p=o.closed?(o.score||0):mxOkrP(o),id=`okr:${o.id}:${o.space}`;
   return `<div class="mt-o mt2-r okr${o.closed?' past':''}"><button class="mt2-b" data-mxhw="${id}" aria-label="${esc(o.name)}: ${Math.round(p*100)}%">
-      <span class="mt2-n"><b>${esc(o.name)}</b><small>${showSp?mt2Dot(o.space)+' · ':''}${esc(mxOkrWhen(o))}${krs?'':` · ${o.krs.length} key ${o.krs.length===1?'result':'results'}`}${mt2Tag('okr',o.id)}</small></span>
+      <span class="mt2-n"><b>${esc(o.name)}</b><small>${showSp?mt2Dot(o.space)+' · ':''}${esc(mxOkrWhen(o))}${krs?'':` · ${o.krs.length} key ${o.krs.length===1?'result':'results'}`}</small></span>
       <span class="mt2-v"><b>${Math.round(p*100)}%</b></span>
       <span class="mt2-bar"><span class="mx-bar"><i style="width:${(p*100).toFixed(1)}%"></i></span></span>
       <span class="mt2-p">${o.closed?'closed':''}</span></button>
@@ -26,7 +25,7 @@ function drawMetrics(){if(!mtOn)return;const y=$('metricsPg').scrollTop;if(mtSp!
   const viewSw=`<div class="mt2-seg" role="tablist" aria-label="View"><button role="tab" data-mtview="list" aria-selected="${mtView==='list'}">List</button><button role="tab" data-mtview="space" aria-selected="${mtView==='space'}">By space</button></div>`;
   const filt=mtView==='list'&&multi?`<div class="mt2-seg mt-f" role="tablist" aria-label="Space">${[['all','All'],...sps.map(s=>[s.id,(s.e?s.e+' ':'')+s.name])].map(([v,l])=>`<button role="tab" data-mtsp="${v}" aria-selected="${String(v)===String(mtSp)}">${esc(l)}</button>`).join('')}</div>`:'';
   const tracked=mtCount();
-  const head=`${mtSwitch('metrics')}<div class="mt2-head mh"><div class="mt2-tt mh-t"><h1 class="mt2-h mh-h">Metrics</h1><span class="mt2-sub mh-sum">${tracked?`${tracked} tracked${multi?` across ${sps.length} spaces`:''}`:'KPIs and OKRs, all in one place'}</span></div>
+  const head=`<div class="mt2-head mh"><div class="mt2-tt mh-t"><h1 class="mt2-h mh-h">Metrics</h1><span class="mt2-sub mh-sum">${tracked?`${tracked} tracked${multi?` across ${sps.length} spaces`:''}`:'KPIs and OKRs, all in one place'}</span></div>
     <div class="mt2-acts mh-r">${all?viewSw:''}<button class="mt2-new mh-go" data-mtnewmenu>${PLUS_S}New</button></div></div>${filt?`<div class="mt2-fw">${filt}</div>`:''}`;
   let body;
   if(!all)body=`<div class="mt-empty mt2-empty">${dhEmpty(MX_ICON,'hot','Nothing tracked yet','KPIs are numbers you keep an eye on every week. OKRs are goals for the quarter.',`<span class="mt2-eb">${dhBtn('data-mtnew="kpi"','New KPI')}${dhBtn('data-mtnew="okr"','New OKR')}</span>`)}</div>`;

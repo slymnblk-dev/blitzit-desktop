@@ -102,3 +102,4 @@
 .jr-ent mark{background:color-mix(in srgb,var(--today) 22%,transparent);color:inherit;border-radius:3px;padding:0 1px}
 .jr-none{margin:4px;font-size:14px;color:var(--muted)}
 .md-sub .pn-hsel{margin-left:auto}
+.pn-hsel{height:36px;border:0;border-radius:999px;background:var(--surface2);padding:0 12px;color:var(--text);font:inherit;font-size:14px;font-weight:600}

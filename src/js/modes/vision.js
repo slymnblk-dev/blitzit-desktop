@@ -11,7 +11,7 @@ const VB_MAX=40;
 var VB_ICON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="8" height="10" rx="2"/><rect x="13" y="3" width="8" height="6" rx="2"/><rect x="13" y="11" width="8" height="10" rx="2"/><rect x="3" y="15" width="8" height="6" rx="2"/></svg>';
 const VB_PLAY='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.6-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>';
 const VB_COLORS=['#FF8A5B','#7CE0A8','#8FB4FF','#B98CFF','#F5C77E','#F4F4F5'];
-const VB_KINDS=[['photo','Photo'],['art','Art'],['quote','Quote'],['word','Word'],['goal','Goal']];
+const VB_KINDS=[['photo','Photo'],['art','Art'],['quote','Quote'],['word','Word']];
 /* our own flat illustrations (0.311): no stock photos, no copyright worries; they suit both Classic and Flow */
 const VB_ART={
   sunrise:['Sunrise','<rect width="300" height="360" fill="#F7D9B6"/><circle cx="150" cy="210" r="62" fill="#FF8A5B"/><path d="M0 230 Q80 190 160 228 T300 214 V360 H0Z" fill="#4E7A5C"/><path d="M0 268 Q90 238 170 266 T300 258 V360 H0Z" fill="#2F4A3A"/>'],
@@ -34,7 +34,6 @@ const vbCards=y=>vbAll().filter(c=>vbYearOf(c)===y).sort((a,b)=>(a.ord||0)-(b.or
 const vbAreas=()=>Array.isArray(S.cfg.vAreas)?S.cfg.vAreas:['Health','Career','Home','Travel'];
 const vbYears=()=>[...new Set([new Date().getFullYear(),vbYear,...vbAll().map(vbYearOf)])].sort();
 const vbWord=y=>{const w=vbCards(y).find(c=>c.k==='word');return w?w.t:''};
-const vbGoal=c=>c&&c.g!=null?(S.goals||[]).find(g=>String(g.id)===String(c.g)):null;
 const vbDesk=()=>matchMedia('(min-width:1100px)').matches;
 
 /* ---------- photos: shrunk, kept on this device ---------- */
@@ -54,23 +53,19 @@ function vbShrink(file){return new Promise((res,rej)=>{if(!file||!/^image\//.tes
 function vbClean(){if(vbCleaned)return;vbCleaned=true;const ids=new Set(vbAll().map(c=>String(c.id)));vbDB.keys().then(ks=>(ks||[]).forEach(k=>{if(!ids.has(String(k)))vbDB.del(k)})).catch(()=>{})}
 
 /* ---------- cards ---------- */
-function vbRing(p,sz){const r=14,c=2*Math.PI*r;return `<svg class="vb-ring" viewBox="0 0 36 36" width="${sz||34}" height="${sz||34}" aria-hidden="true"><circle cx="18" cy="18" r="${r}" class="vb-r0"/><circle cx="18" cy="18" r="${r}" class="vb-r1" stroke-dasharray="${(p*c).toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 18 18)"/></svg>`}
-function vbGoalInner(c){const g=vbGoal(c);if(!g)return `<span class="vb-lbl">Goal</span><b class="vb-gn">${esc(c.t||'A goal')}</b><small class="vb-gs">This goal was removed</small>`;
-  const pr=gProg(g),nx=(g.ms||[]).find(m=>!m.done);
-  return `${g.done?'<span class="vb-stamp">Achieved</span>':''}<span class="vb-gh"><span class="vb-lbl">Goal</span>${g.done?'':vbRing(pr.p)}</span><b class="vb-gn">${esc(g.name)}</b>
-    <small class="vb-gs">${g.done?'Done. Well done.':nx?`Next: ${esc(nx.t)}`:`${pr.n} of ${pr.of} milestones`}</small>`}
 /* pinned cards (0.318): up to 3, shown first, one column, large. The word of the year is pinned unless you unpin it. */
 const VB_PINS=3,vbPinned=c=>c.pin===true||(c.k==='word'&&c.pin!==false);
 const VB_PIN=`<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M15 3l6 6-3 1-4 4 1 5-2 2-4-4-5 5-1-1 5-5-4-4 2-2 5 1 4-4z"/></svg>`;
-function vbCardHTML(c,i){const sz=c.size||'m',cap=(c.t||'').trim(),gl=vbGoal(c);
+function vbCardHTML(c,i){const sz=c.size||'m',cap=(c.t||'').trim();
   const a=`data-vbe="${c.id}" data-vbi="${i}" draggable="true"`;
   if(c.k==='photo'){const u=vbImg[c.id];vbLoad([c]);
-    return `<button class="vb-c vb-photo sz-${sz}" ${a} aria-label="${esc(cap||'Photo')}${gl?`, goal ${esc(gl.name)}`:''}">${u?`<img src="${u}" alt="">`:u===''?`<span class="vb-miss">${VB_ICON}<small>Photo is on another device</small></span>`:'<span class="vb-load"></span>'}
-      ${cap?`<span class="vb-cap">${esc(cap)}</span>`:''}${gl?`<span class="vb-gb">${gl.done?'✓':vbRing(gProg(gl).p,22)}</span>`:''}</button>`}
-  if(c.k==='art')return `<button class="vb-c vb-art sz-${sz}" ${a} aria-label="${esc(cap||(VB_ART[c.a]||VB_ART.sunrise)[0])}">${vbArt(c.a)}${cap?`<span class="vb-cap">${esc(cap)}</span>`:''}${gl?`<span class="vb-gb">${gl.done?'✓':vbRing(gProg(gl).p,22)}</span>`:''}</button>`;
+    return `<button class="vb-c vb-photo sz-${sz}" ${a} aria-label="${esc(cap||'Photo')}">${u?`<img src="${u}" alt="">`:u===''?`<span class="vb-miss">${VB_ICON}<small>Photo is on another device</small></span>`:'<span class="vb-load"></span>'}
+      ${cap?`<span class="vb-cap">${esc(cap)}</span>`:''}</button>`}
+  if(c.k==='art')return `<button class="vb-c vb-art sz-${sz}" ${a} aria-label="${esc(cap||(VB_ART[c.a]||VB_ART.sunrise)[0])}">${vbArt(c.a)}${cap?`<span class="vb-cap">${esc(cap)}</span>`:''}</button>`;
   if(c.k==='quote')return `<button class="vb-c vb-quote sz-${sz}${cap.length>70?' long':''}" ${a} style="--vc:${esc(c.c||VB_COLORS[0])}"><span class="vb-qt">“${esc(cap)}”</span></button>`;
   if(c.k==='word')return `<button class="vb-c vb-word" ${a} style="--n:${Math.max(5,cap.length)}"><span class="vb-lbl">Word of the year</span><span class="vb-w">${esc(cap)}</span></button>`;
-  return `<button class="vb-c vb-goal${vbGoal(c)&&vbGoal(c).done?' won':''}" ${a}>${vbGoalInner(c)}</button>`}
+  /* goal cards saved before Goals was removed keep their name */
+  return `<button class="vb-c vb-goal" ${a}><span class="vb-lbl">Goal</span><b class="vb-gn">${esc(cap||'A goal')}</b></button>`}
 
 /* ---------- the page ---------- */
 document.body.insertAdjacentHTML('beforeend','<div class="inbox-pg rh-pg vb-pg" id="visionPg" role="region" aria-label="Vision board"><div class="ib-in" id="vbIn"></div></div>');
@@ -97,14 +92,14 @@ function drawVision(){if(!vbOn)return;const pg=$('visionPg'),y=pg.scrollTop,cs=v
     ${ex}${cs.length?chips:''}${empty}${vis.some(vbPinned)?`<div class="vb-pins" aria-label="Pinned">${vis.filter(vbPinned).map(c=>vbCardHTML(c,vis.indexOf(c)).replace('class="vb-c ','class="vb-c vb-pinned ')).join('')}</div>`:''}${vis.length?`<div class="vb-grid" id="vbGrid">${vis.filter(c=>!vbPinned(c)).map(c=>vbCardHTML(c,vis.indexOf(c))).join('')}${add}</div>`:''}
     ${cs.length>=VB_MAX?`<p class="vb-none">${VB_MAX} cards is the most for one board, so it stays clear. Remove one to add another.</p>`:''}`;
   pg.scrollTop=y;if(vbAddArea){const i=$('vbAreaIn');if(i)i.focus()}}
-function vbCloseOthers(){if(ibOn)closeInbox();if(rhOn)closeRhythm();if(glOn)closeGoals();if(typeof gdOn!=='undefined'&&gdOn)closeGoal();if(typeof mtOn!=='undefined'&&mtOn)closeMetrics();
-  if(typeof wnOn!=='undefined'&&wnOn)closeWins();if(typeof rtOn!=='undefined'&&rtOn)closeRoutines();if(typeof pnOn!=='undefined'&&pnOn)closePlan();if(typeof jrOn!=='undefined'&&jrOn)closeJournal();if(typeof closeSearch==='function')closeSearch()}
+function vbCloseOthers(){if(ibOn)closeInbox();if(rhOn)closeRhythm();if(typeof mtOn!=='undefined'&&mtOn)closeMetrics();
+  if(typeof jrOn!=='undefined'&&jrOn)closeJournal();if(typeof closeSearch==='function')closeSearch()}
 function vbSeed(){if(S.cfg.vSeeded||vbAll().length)return;S.cfg.vSeeded=1;S.cfgU=Date.now();const y=new Date().getFullYear(),t=Date.now();
   VB_SEED.forEach((x,i)=>vbAll().push({id:newId(),at:t+i,year:y,ord:i,size:'m',area:'',...x,sample:true}));save()}
 function openVision(){if(!visionOn())return;vbCloseOthers();vbSeed();vbOn=true;vbArea='';vbYOpen=false;vbAddArea=false;drawVision();vbClean();
   $('visionPg').classList.add('on');document.body.classList.add('ib-open');$('visionPg').scrollTop=0;haptic(5);if(typeof renderDesk==='function')renderDesk();try{drawTabs()}catch(e){}}
 function closeVision(){if(!vbOn)return;vbOn=false;$('visionPg').classList.remove('on');
-  if(!ibOn&&!rhOn&&!(typeof wnOn!=='undefined'&&wnOn)&&!(typeof rtOn!=='undefined'&&rtOn)&&!(typeof pnOn!=='undefined'&&pnOn)&&!(typeof jrOn!=='undefined'&&jrOn))document.body.classList.remove('ib-open');
+  if(!ibOn&&!rhOn&&!(typeof jrOn!=='undefined'&&jrOn))document.body.classList.remove('ib-open');
   const a=document.activeElement;if(a&&a.closest&&a.closest('#visionPg'))a.blur();if(typeof renderDesk==='function')renderDesk();try{drawTabs()}catch(e){}}
 $('visionPg').addEventListener('click',e=>{
   if(e.target.closest('#vbBack'))return closeVision();
@@ -171,7 +166,7 @@ function openVbCard(id,kind){const c=id!=null?vbAll().find(x=>String(x.id)===Str
   if(!c&&vbD.k==='word'&&vbWord(vbYear))vbD.k='photo';
   $('vbTitle').textContent=c?'Edit card':'Add to your board';drawVbForm();openSheet('vbSheet');
   setTimeout(()=>{const i=$('vbText');if($('vbSheet').classList.contains('on')&&i&&!c)i.focus()},300)}
-function drawVbForm(){const d=vbD,isNew=vbE==null,gs=(S.goals||[]),gOn=typeof goalsOn==='function'&&goalsOn();
+function drawVbForm(){const d=vbD,isNew=vbE==null;
   const kinds=isNew?`<div class="vb-kinds" role="group" aria-label="Kind of card">${VB_KINDS.map(([k,n])=>`<button class="vb-k${d.k===k?' on':''}" data-vbk="${k}" aria-pressed="${d.k===k}"${k==='word'&&vbWord(vbYear)?' disabled title="You already have a word for this year"':''}>${n}</button>`).join('')}</div>`:'';
   let body='';
   if(d.k==='photo')body=`<button class="vb-pick${d.img?' has':''}" data-vbpick aria-label="${d.img?'Change photo':'Choose a photo'}">${d.img?`<img src="${d.img}" alt=""><span class="vb-pk">Change photo</span>`:`${VB_ICON}<b>Choose a photo</b><small>From your phone or computer</small>`}</button>
@@ -183,18 +178,16 @@ function drawVbForm(){const d=vbD,isNew=vbE==null,gs=(S.goals||[]),gOn=typeof go
     <div class="vb-ideas" role="group" aria-label="Ideas">${VB_IDEAS.map(q=>`<button data-vbq="${esc(q)}">${esc(q)}</button>`).join('')}</div>
     <span class="vb-l">Colour</span><div class="vb-sw" role="group" aria-label="Colour">${VB_COLORS.map(c=>`<button class="${d.c===c?'on':''}" data-vbc="${c}" style="background:${c}" aria-label="Colour ${c}" aria-pressed="${d.c===c}"></button>`).join('')}</div>`;
   if(d.k==='word')body=`<label class="vb-l" for="vbText">One word for ${vbYear}</label><input class="field vb-wi" id="vbText" maxlength="18" placeholder="Brave" value="${esc(d.t)}">`;
-  if(d.k==='goal')body=!gOn?`<p class="vb-note">Turn on Goals in Settings → Modes to put a goal on your board.</p>`:!gs.length?`<p class="vb-note">You have no goals yet. Make a photo card first, then tap “Also make it a goal”.</p>`
-    :`<span class="vb-l">Which goal?</span><div class="vb-gl">${gs.map(g=>`<button class="vb-go${String(d.g)===String(g.id)?' on':''}" data-vbg="${g.id}" aria-pressed="${String(d.g)===String(g.id)}">${g.e?esc(g.e)+' ':''}${esc(g.name)}${g.done?' <small>· achieved</small>':''}</button>`).join('')}</div>`;
+  if(d.k==='goal')body=`<label class="vb-l" for="vbText">Caption</label><input class="field" id="vbText" maxlength="60" value="${esc(d.t)}">`;
   const opts=d.k==='word'||d.k==='goal'?'':`<div class="vb-row"><span class="vb-l">Card size</span><div class="vb-seg" role="group" aria-label="Card size">${[['s','Small'],['m','Medium'],['l','Large']].map(([z,n])=>`<button class="${d.size===z?'on':''}" data-vbsz="${z}" aria-pressed="${d.size===z}"><i class="vb-szi z-${z}" aria-hidden="true"></i>${n}</button>`).join('')}</div></div>`;
   const pinN=vbCards(vbYear).filter(c=>vbPinned(c)&&String(c.id)!==String(vbE)).length,pinOn=vbPinned(d);
   const pin=`<div class="vb-row vb-pinr"><span class="vb-l"><b>Pin to top</b><small>${pinOn?'Shown first, large.':pinN>=VB_PINS?`Up to ${VB_PINS} pinned cards. Unpin one first.`:'Shown first, large. Up to 3.'}</small></span><button class="tg${pinOn?' on':''}" data-vbpin role="switch" aria-checked="${pinOn}" aria-label="Pin to top" ${!pinOn&&pinN>=VB_PINS?'disabled':''}></button></div>`;
   const area=`<span class="vb-l">Area</span><div class="vb-ac" role="group" aria-label="Area">${['',...vbAreas()].map(a=>`<button class="${(d.area||'')===a?'on':''}" data-vba="${esc(a)}" aria-pressed="${(d.area||'')===a}">${a?esc(a):'None'}</button>`).join('')}</div>`;
-  const ok=d.k==='photo'?!!d.img:d.k==='art'?!!d.a:d.k==='goal'?d.g!=null:!!d.t.trim();
-  const mk=gOn&&(d.k==='photo'||d.k==='quote'||d.k==='art')&&!vbGoal(d)?`<button class="le-btn vb-mk" data-vbmk ${d.t.trim()?'':'disabled'}>◎ Also make it a goal</button>`:'';
+  const ok=d.k==='photo'?!!d.img:d.k==='art'?!!d.a:!!d.t.trim();
   const ed=isNew?'':`<div class="vb-move"><button class="le-btn" data-vbmv="-1">← Move earlier</button><button class="le-btn" data-vbmv="1">Move later →</button></div><div class="le-acts"><button class="le-btn warn" data-vbdel>Delete card</button></div>`;
-  $('vbForm').innerHTML=`${kinds}${body}${opts}${pin}${area}<button class="primary vb-save" id="vbSave" ${ok?'':'disabled'}>${isNew?'Add to board':'Save'}</button>${mk}${ed}`}
+  $('vbForm').innerHTML=`${kinds}${body}${opts}${pin}${area}<button class="primary vb-save" id="vbSave" ${ok?'':'disabled'}>${isNew?'Add to board':'Save'}</button>${ed}`}
 $('vbSheet').addEventListener('click',e=>{const d=vbD;if(!d)return;
-  const k=e.target.closest('[data-vbk]');if(k&&!k.disabled){const t=$('vbText');if(t)d.t=t.value;d.k=k.dataset.vbk;if(d.k!=='goal')d.g=null;else d.t='';drawVbForm();const i=$('vbText');if(i)i.focus();return}
+  const k=e.target.closest('[data-vbk]');if(k&&!k.disabled){const t=$('vbText');if(t)d.t=t.value;d.k=k.dataset.vbk;drawVbForm();const i=$('vbText');if(i)i.focus();return}
   if(e.target.closest('[data-vbpick]'))return $('vbFile').click();
   const cl=e.target.closest('[data-vbc]');if(cl){d.c=cl.dataset.vbc;return drawVbForm()}
   const sz=e.target.closest('[data-vbsz]');if(sz){d.size=sz.dataset.vbsz;return drawVbForm()}
@@ -202,12 +195,10 @@ $('vbSheet').addEventListener('click',e=>{const d=vbD;if(!d)return;
   const ar=e.target.closest('[data-vba]');if(ar){d.area=ar.dataset.vba;return drawVbForm()}
   const at=e.target.closest('[data-vbart]');if(at){d.a=at.dataset.vbart;return drawVbForm()}
   const qi=e.target.closest('[data-vbq]');if(qi){d.t=qi.dataset.vbq;return drawVbForm()}
-  const g=e.target.closest('[data-vbg]');if(g){d.g=g.dataset.vbg;const gg=vbGoal(d);d.t=gg?gg.name:'';return drawVbForm()}
   if(e.target.closest('#vbSave'))return vbSave();
-  if(e.target.closest('[data-vbmk]'))return vbMakeGoal();
   const mv=e.target.closest('[data-vbmv]');if(mv){closeSheets();return vbNudge(vbE,+mv.dataset.vbmv)}
   if(e.target.closest('[data-vbdel]')){const id=vbE;closeSheets();return commit(()=>{S.vision=vbAll().filter(c=>String(c.id)!==String(id))},'Card deleted')}});
-$('vbSheet').addEventListener('input',e=>{if(!vbD)return;if(e.target.id==='vbText'){vbD.t=e.target.value;const s=$('vbSave'),ok=vbD.k==='photo'?!!vbD.img:vbD.k==='art'?!!vbD.a:vbD.k==='goal'?vbD.g!=null:!!vbD.t.trim();if(s)s.disabled=!ok;const m=$('vbSheet').querySelector('[data-vbmk]');if(m)m.disabled=!vbD.t.trim()}});
+$('vbSheet').addEventListener('input',e=>{if(!vbD)return;if(e.target.id==='vbText'){vbD.t=e.target.value;const s=$('vbSave'),ok=vbD.k==='photo'?!!vbD.img:vbD.k==='art'?!!vbD.a:!!vbD.t.trim();if(s)s.disabled=!ok;}});
 $('vbSheet').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='vbText'&&e.target.tagName==='INPUT'){e.preventDefault();const s=$('vbSave');if(s&&!s.disabled)vbSave()}});
 $('vbFile').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(!f||!vbD)return;
   vbShrink(f).then(u=>{vbD.img=u;if(!vbD.t)vbD.t='';drawVbForm()}).catch(err=>toast(err.message||'That photo could not be added'))});
@@ -220,27 +211,17 @@ function vbSave(){const d=vbD;if(!d)return;const isNew=vbE==null,id=isNew?newId(
       if(c.c===undefined)delete c.c},isNew?'Added to your board':'Saved');
   closeSheets();haptic(6);
   if(d.k==='photo'&&d.img&&d.img!==vbImg[id]){vbImg[id]=d.img;vbDB.put(id,d.img).catch(()=>toast('This browser could not keep the photo. It shows until you close the app.')).then(keep)}else keep()}
-/* "Also make it a goal": open the goal setup with the caption; the new goal links back to this card */
-let vbPend=null;
-function vbMakeGoal(){const d=vbD;if(!d||!d.t.trim())return;const was=new Set((S.goals||[]).map(g=>String(g.id)));
-  if((S.goals||[]).length>=(typeof G_MAX!=='undefined'?G_MAX:99)){return toast('You have the most goals at once. Finish one first.')}
-  if(d.k==='photo'&&!d.img)return toast('Choose a photo first');
-  vbSave();const id=vbE!=null?vbE:vbAll().slice(-1)[0].id;vbPend={card:id,was};
-  setTimeout(()=>{openSetup(null);try{gsD.name=d.t.trim();gsD.touched=true;drawSetup()}catch(e){const i=$('gsName');if(i){i.value=d.t.trim();i.dispatchEvent(new Event('input',{bubbles:true}))}}},350)}
-function vbLinkNew(){if(!vbPend)return;const g=(S.goals||[]).find(x=>!vbPend.was.has(String(x.id)));if(!g)return;const c=vbAll().find(x=>String(x.id)===String(vbPend.card));vbPend=null;
-  if(c){c.g=g.id;save();toast('Linked: the card now shows this goal\'s progress')}}
-
 /* ---------- Morning look: a full-screen slideshow ---------- */
 document.body.insertAdjacentHTML('beforeend','<div class="vb-show" id="vbShow" role="dialog" aria-modal="true" aria-label="Morning look"></div>');
 let vbS=null;
 function vbShowOpen(){const cs=vbCards(vbYear).filter(c=>!vbArea||c.area===vbArea);if(!cs.length)return;vbS={cs,i:0,paused:false,t0:Date.now(),left:6000,tm:null};
   $('vbShow').classList.add('on');document.body.classList.add('vb-showing');vbSlide();haptic(5)}
 function vbShowClose(){if(!vbS)return;clearTimeout(vbS.tm);vbS=null;$('vbShow').classList.remove('on');document.body.classList.remove('vb-showing');$('vbShow').innerHTML=''}
-function vbSlide(){if(!vbS)return;const {cs,i}=vbS,c=cs[i],u=c.k==='photo'?vbImg[c.id]:null,g=vbGoal(c);
+function vbSlide(){if(!vbS)return;const {cs,i}=vbS,c=cs[i],u=c.k==='photo'?vbImg[c.id]:null;
   const bars=cs.map((x,j)=>`<i class="${j<i?'done':j===i?(vbS.paused?'now paused':'now'):''}"></i>`).join('');
   const art=c.k==='art'?`<div class="vb-sbg vb-sart">${vbArt(c.a)}</div>`:c.k==='photo'?(u?`<img class="vb-sbg" src="${u}" alt="">`:''):c.k==='quote'?`<div class="vb-sq" style="--vc:${esc(c.c||VB_COLORS[0])}"></div>`:'';
   const main=c.k==='quote'?`<div class="vb-sqt">“${esc(c.t)}”</div>`:c.k==='word'?`<div class="vb-sw2" style="--n:${Math.max(5,(c.t||'').length)}"><small>Word of the year</small><b>${esc(c.t)}</b></div>`
-    :`<div class="vb-sc">${c.area?`<span class="vb-sa">${esc(c.area)}</span>`:''}<b>${esc(c.k==='goal'&&g?g.name:c.t||'')}</b>${g?`<small>${g.done?'Achieved':`${gProg(g).n} of ${gProg(g).of} milestones`} · ${esc(g.name)}</small>`:''}</div>`;
+    :`<div class="vb-sc">${c.area?`<span class="vb-sa">${esc(c.area)}</span>`:''}<b>${esc(c.t||'')}</b></div>`;
   $('vbShow').className='vb-show on k-'+c.k;
   $('vbShow').innerHTML=`${art}<div class="vb-shade"></div><div class="vb-bars">${bars}</div>
     <div class="vb-top"><span>Morning look · ${i+1} of ${cs.length}</span><button class="vb-x" data-vbsx aria-label="Close">✕</button></div>${main}
@@ -266,7 +247,7 @@ function vbHomePaint(force){const c=vbToday();document.querySelectorAll('.vb-hom
 document.addEventListener('click',e=>{if(!e.target.closest('[data-vbopen]'))return;e.stopPropagation();openVision()},true);
 
 /* every draw: keep the page and Home's card fresh; link a goal made from a card */
-onRender('vision',function(d){vbLinkNew();vbHomePaint();if(vbOn){if(!visionOn())closeVision();else if(!document.activeElement||!document.activeElement.closest||!document.activeElement.closest('#vbAreaIn'))drawVision()}});
+onRender('vision',function(d){vbHomePaint();if(vbOn){if(!visionOn())closeVision();else if(!document.activeElement||!document.activeElement.closest||!document.activeElement.closest('#vbAreaIn'))drawVision()}});
 const _vbDeskR=hkBelow('renderDesk','vision',renderDesk__core);hkLayer('renderDesk','vision',function(){_vbDeskR.apply(this,arguments);try{vbHomePaint();if(vbOn){const h=$('sHome');if(h)h.classList.remove('on')}}catch(e){}});
 
 /* ---------- computers: "Vision" under Modes in the sidebar ---------- */
@@ -276,7 +257,7 @@ hkLayer('rhythmSide','vision',function(){const h=_vbSide();if(!visionOn())return
   return h?h+it:`<div class="s-lbl2"><span class="s-name">Modes</span></div>${it}`});
 $('sLists').addEventListener('click',e=>{
   if(e.target.closest('#sVision')){e.stopImmediatePropagation();return vbOn?closeVision():openVision()}
-  if(vbOn&&e.target.closest('#sHome,#sAll,[data-sp],#sNewSp,[data-l],#sInbox,#sRhythm,#sGoals,[data-sgoal],[data-sgnew],#sMetrics,#sWins,#sRoutines,#sPlan,#sJournal'))closeVision()},true);
+  if(vbOn&&e.target.closest('#sHome,#sAll,[data-sp],#sNewSp,[data-l],#sInbox,#sRhythm,#sMetrics,#sJournal'))closeVision()},true);
 /* a full page: opening any other page closes it (see regPage in core/data.js) */
 regPage('vision',['openVision'],()=>vbOn,closeVision);
 document.addEventListener('keydown',e=>{if(e.key!=='Escape'||!vbOn||vbS||e.defaultPrevented||$('dlg').classList.contains('on')||document.querySelector('.sheet.on,.cx-pop.on'))return;

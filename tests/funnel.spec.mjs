@@ -266,32 +266,16 @@ test('Home: the optional Now card shows the task you are on, and Start opens foc
   noErrors(errors);
 });
 
-test('the whole funnel done → a quiet "You won the day" and one Win (once a day)', async ({ page }) => {
+test('the whole funnel done → a quiet "You won the day" (once a day)', async ({ page }) => {
   await page.setViewportSize({ width: 1400, height: 900 });
   const errors = await openApp(page);
-  await page.evaluate(() => { S.cfg.wins = true; });
   await on(page); await page.evaluate(() => fnFromTpl(FN_TPL[3]));
   await page.evaluate(() => { fnSteps().forEach(s => S.tasks.push(newTask('Do ' + listOf(s.list).name, 'today', s.list, 15))); save(); openFunnel(); });
-  const before = await page.evaluate(() => (S.wins || []).length);
   for (let i = 0; i < 3; i++) { await page.locator(`.fn-row >> nth=${i}`).click(); await page.locator('.fn-task.now [data-fntick]').click(); }
   await expect(page.locator('.fn-note')).toContainText('You won the day');
-  expect(await page.evaluate(() => S.wins.filter(w => w.t.startsWith('Funnel done')).length)).toBe(1);
-  expect(await page.evaluate(() => S.wins.length)).toBe(before + 1);
   noErrors(errors);
 });
 
-test('Plan and Journal buttons show only when those modes are on, and open them', async ({ page }) => {
-  await page.setViewportSize({ width: 1400, height: 900 });
-  const errors = await openApp(page);
-  await on(page); await sales(page);
-  await page.evaluate(() => openFunnel());
-  await expect(page.locator('[data-fnplan],[data-fnjr]')).toHaveCount(0);
-  await page.evaluate(() => { S.cfg.plan = true; S.cfg.journal = true; save(); applySettings(); render(); openFunnel(); });
-  await page.locator('[data-fnplan]').click();
-  await expect(page.locator('#funnelPg')).not.toHaveClass(/on/);
-  expect(await page.evaluate(() => pnOn)).toBe(true);
-  noErrors(errors);
-});
 
 test('0.332: whole-funnel targets are picked from the app menu (no native dropdown)', async ({ page }) => {
   await page.setViewportSize({ width: 1400, height: 900 });

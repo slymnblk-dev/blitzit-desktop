@@ -63,7 +63,7 @@ const _moTab=hkBelow('tbGo','motion',tbGo__core);hkLayer('tbGo','motion',functio
 const moTodayLeft=()=>S.tasks.filter(t=>shown(t)&&t.stage==='today').length;
 let moLeft=null;
 function moWon(){
-  if(!moOK())return;if($('focus').classList.contains('on')||(typeof tideOn==='function'&&tideOn()))return;
+  if(!moOK())return;if($('focus').classList.contains('on'))return;
   const c=$('celeb');if(c)c.remove();const old=$('moWin');if(old)old.remove();
   const n=S.tasks.filter(t=>shown(t)&&t.stage==='done'&&t.doneAt&&dkey(t.doneAt)===today()).length;
   const el=document.createElement('div');el.id='moWin';el.className='mo-win';el.setAttribute('aria-live','polite');
@@ -124,8 +124,7 @@ document.addEventListener('touchend',()=>{
 /* 10 · focus: the last 10 seconds of a timed block tick with a soft pulse */
 setInterval(()=>{
   let el=null,rem=null;
-  try{if(typeof tideOn==='function'&&tideOn()&&T&&T.mode==='run'&&!T.pt){el=$('tTime');rem=Math.ceil(tLeft()/1000)}
-    else if(F&&F.on&&F.run&&!$('focus').classList.contains('sum')){el=$('fTime');const t=F.q[F.i];
+  try{if(F&&F.on&&F.run&&!$('focus').classList.contains('sum')){el=$('fTime');const t=F.q[F.i];
       rem=F.mode==='pomo'?F.left:t&&t.est>0?t.est*60+(F.extra||0)-F.sec:null}}catch(e){}
   document.querySelectorAll('.mo-last').forEach(x=>{if(x!==el)x.classList.remove('mo-last','mo-tk')});
   if(!el||rem==null)return;

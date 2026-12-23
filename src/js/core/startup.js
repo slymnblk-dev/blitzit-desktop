@@ -98,7 +98,7 @@ if(HANDOFF)showHandoff();else{
 initCloud();
 try{maybeWelcome()}catch(e){}
 if(!S.onboarded){if(S.demoOn){S.onboarded=true;save();tourSoon()}else openIntro(false)}
-try{const cr=S.classicRun;window.__crHold=false;if(cr&&cr.ids&&!(S.tideRun&&S.tideRun.ids)){
+try{const cr=S.classicRun;window.__crHold=false;if(cr&&cr.ids){
   const q=cr.ids.map(id=>S.tasks.find(t=>t.id===id)).filter(Boolean),ci=q.findIndex(t=>t.id===cr.cid);
   if(ci>=0&&q[ci].stage!=='done')setTimeout(()=>{
     startBlitz(q,{i:ci,done:cr.done||0,focused:cr.focused||0,classic:true});
@@ -107,7 +107,6 @@ try{const cr=S.classicRun;window.__crHold=false;if(cr&&cr.ids&&!(S.tideRun&&S.ti
     $('focus').classList.toggle('brk',F.phase==='break');drawFocus();step();save();
   },200);else{S.classicRun=null;save()}
 }}catch(e){}
-try{const tr=S.tideRun;if(tr&&tr.ids){const q=tr.ids.map(id=>S.tasks.find(t=>t.id===id)).filter(Boolean),ci=tr.cid!=null?q.findIndex(t=>t.id===tr.cid):tr.i;if(q.length&&ci>=0&&ci<q.length)setTimeout(()=>startTide(q,{i:ci,done:tr.done||0,focused:tr.focused||0,T:tr.T}),200);else{S.tideRun=null;save()}}}catch(e){}
 /* old address (netlify.app) in a browser: point people to windaday.com. The desktop app keeps using this address on purpose. */
 try{if(/\.netlify\.app$/.test(location.hostname)&&!DESK()&&localStorage.getItem('movedSeen')!=='1'){
   const b=document.createElement('div');b.className='moved';

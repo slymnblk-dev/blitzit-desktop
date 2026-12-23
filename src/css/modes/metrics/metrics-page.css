@@ -61,9 +61,6 @@
 .mt-pastb+.mt-og{margin-top:10px}
 .mt-empty{border-radius:20px;padding:22px;background:color-mix(in srgb,var(--surface) 72%,transparent);box-shadow:inset 0 0 0 1px var(--line)}
 /* Goals | Metrics switch (phones and tablets) */
-.mt-sw{display:flex;gap:4px;padding:4px;margin:0 0 18px;border-radius:999px;background:var(--surface);width:max-content}
-.mt-sw button{height:36px;padding:0 18px;border-radius:999px;font:inherit;font-size:15px;font-weight:800;color:var(--muted);transition:background .2s,color .2s}
-.mt-sw button[aria-selected="true"]{background:var(--text);color:var(--bg)}
 .mt-sps button{white-space:nowrap}
 @media (max-width:699px){
   .mt-og{grid-template-columns:1fr}.mt-kg{grid-template-columns:1fr}

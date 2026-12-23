@@ -13,8 +13,14 @@ $('goBtn').onclick=()=>{
   if(!q.length)return toast('Add a task to Today first');
   startBlitz(q);
 };
-function startBlitz(q,from){if(!from){sfx('start');setTimeout(ambFocusStart,300)}
-  if(!from&&S.cfg.focusStyle==='tide')return startTide(q);
+/* after a few seconds of running, only the task, step and time stay */
+let fQ=null;
+function fReveal(){
+  const el=$('focus');el.classList.remove('quiet');clearTimeout(fQ);
+  if(F.on&&F.run&&!el.classList.contains('sum'))fQ=setTimeout(()=>{if(F.on&&F.run&&!el.classList.contains('sum'))el.classList.add('quiet')},3000);
+}
+$('focus').addEventListener('pointerdown',fReveal);
+function startBlitz(q,from){if(!from)sfx('start');
   focusLive=null;applyFocusColor();
   F={on:true,q,i:from?from.i:0,sec:0,run:true,mode:S.cfg.focusMode,phase:'work',left:POMO.work,round:1,focused:from?from.focused:0,done:from?from.done:0,last:Date.now(),tick:setInterval(step,500)};
   $('focus').classList.remove('sum','brk');
@@ -73,7 +79,7 @@ function drawFocus(){
 }
 /* the task's steps, all of them: tick (or untick) any, add one, without leaving focus (Classic and Tide alike) */
 let fAddStep=false;
-const fsBox=()=>document.querySelector('#tide.on #tSteps')||$('fSteps');
+const fsBox=()=>$('fSteps');
 const fCur=()=>F.on&&F.q?liveTask(F.q[F.i]):null;
 const FS_TICK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 12.5l3.5 3.5 7.5-8"/></svg>';
 const FS_PLUS='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';

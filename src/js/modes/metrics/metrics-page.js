@@ -14,7 +14,6 @@ const mtIn=sp=>mtSp==='all'||String(sp??'none')===String(mtSp);
 document.body.insertAdjacentHTML('beforeend','<div class="inbox-pg rh-pg mt-pg" id="metricsPg" role="region" aria-label="Metrics"><div class="ib-in" id="mtIn"></div></div>');
 
 /* the Goals | Metrics switch (phones and tablets, when both are on) */
-const mtSwitch=on=>goalsOn()&&mxOn()&&!mtWide()?`<div class="mt-sw" role="tablist" aria-label="Goals or Metrics"><button role="tab" data-mtsw="goals" aria-selected="${on==='goals'}">Goals</button><button role="tab" data-mtsw="metrics" aria-selected="${on==='metrics'}">Metrics</button></div>`:'';
 
 function mtKpiCard(k){const x=mxHomeItems().find(y=>y.kind==='kpi'&&y.k===k)||{p:mxKpiP(k),behind:0,sp:k.space};const it=mxIt({...x,kind:'kpi',k,sp:k.space});
   const left=mxDays(mxShift(k.period,mxStart(k.period,Date.now()),1)),v=mxKpiNow(k)??0,tg=+k.target,late=x.behind>.15,sp=spaceOf(k.space)||{};
@@ -32,7 +31,7 @@ function mtOkrCard(o){const p=o.closed?(o.score||0):mxOkrP(o),sp=spaceOf(o.space
     ${o.closed?'':`<span class="mt-krs">${o.krs.map(k=>`<span class="mt-kr"><span class="mt-krt"><span>${esc(k.name)}</span><b>${mxFmt(mxKrNow(k),k.unit)}<small> ${mxKrKind(k)==='sum'?'/':'→'} ${mxFmt(+k.target,k.unit)}</small></b></span><span class="mx-bar"><i style="width:${(mxKrP(k)*100).toFixed(1)}%"></i></span></span>`).join('')}</span>`}</button>`}
 /* drawMetrics: final version lives further down the load order */
 function openMetrics(){if(!mxOn())return;
-  if(ibOn)closeInbox();if(rhOn)closeRhythm();if(glOn)closeGoals();if(typeof gdOn!=='undefined'&&gdOn)closeGoal();if(typeof closeSearch==='function')closeSearch();
+  if(ibOn)closeInbox();if(rhOn)closeRhythm();if(typeof closeSearch==='function')closeSearch();
   mtOn=true;drawMetrics();$('metricsPg').classList.add('on');document.body.classList.add('ib-open');$('metricsPg').scrollTop=0;haptic(5);
   if(typeof renderDesk==='function')renderDesk();try{drawTabs()}catch(e){}}
 function closeMetrics(){if(!mtOn)return;mtOn=false;$('metricsPg').classList.remove('on');if(!ibOn&&!rhOn)document.body.classList.remove('ib-open');
@@ -41,9 +40,6 @@ $('metricsPg').addEventListener('click',e=>{
   const f=e.target.closest('[data-mtsp]');if(f){mtSp=isNaN(+f.dataset.mtsp)||f.dataset.mtsp==='all'?f.dataset.mtsp:+f.dataset.mtsp;haptic(4);return drawMetrics()}
   if(e.target.closest('[data-mtpast]')){mtPast=!mtPast;return drawMetrics()}
   const n=e.target.closest('[data-mtnew]');if(n){const sp=mtSp!=='all'?mtSp:(mtSpaces()[0]||{}).id;if(sp==null)return;mxOpenPop(sp);if(mxOpen){mxNew(n.dataset.mtnew);if(mxDraft&&mtSp==='all'){mxDraft.pickSp=true;mxDraw()}}}});
-/* the Goals | Metrics switch */
-document.addEventListener('click',e=>{const b=e.target.closest('[data-mtsw]');if(!b)return;e.preventDefault();haptic(4);
-  if(b.dataset.mtsw==='metrics'){if(!mtOn)openMetrics()}else{closeMetrics();if(typeof gdOn!=='undefined'&&gdOn)closeGoal();openGoals()}try{drawTabs()}catch(err){}});
 /* New KPI / OKR from "All spaces": the form asks which space it belongs to */
 const _mtKpiForm=mxKpiForm,_mtOkrForm=mxOkrForm;
 const mtPickSps=()=>[...orderedSpaces(),{id:'none',name:'No space',e:''}];
@@ -59,7 +55,7 @@ hkLayer('rhythmSide','metrics',function(){let h=_mtSide();if(!mxOn())return h;co
   return h+`<button class="s-list s-home s-inbox ${mtOn?'on':''}" id="sMetrics" title="Metrics">${MX_ICON}<span class="s-name">Metrics</span>${n?`<span class="n">${n}</span>`:''}</button>`});
 $('sLists').addEventListener('click',e=>{
   if(e.target.closest('#sMetrics')){e.stopImmediatePropagation();return mtOn?closeMetrics():openMetrics()}
-  if(mtOn&&e.target.closest('#sHome,#sAll,[data-sp],#sNewSp,[data-l],#sInbox,#sRhythm,#sGoals,[data-sgoal],[data-sgnew]'))closeMetrics()},true);
+  if(mtOn&&e.target.closest('#sHome,#sAll,[data-sp],#sNewSp,[data-l],#sInbox,#sRhythm'))closeMetrics()},true);
 /* a full page: opening any other page closes it (see regPage in core/data.js) */
 regPage('metrics',['openMetrics'],()=>mtOn,closeMetrics);
 /* keep the page in step with every change, and Home not lit while Metrics is open */
@@ -68,20 +64,16 @@ const _mtDesk=hkBelow('renderDesk','metrics',renderDesk__core);hkLayer('renderDe
 /* Escape closes it (computer) */
 document.addEventListener('keydown',e=>{if(e.key!=='Escape'||!mtOn||mxOpen||$('dlg').classList.contains('on')||document.querySelector('.sheet.on'))return;if(!mtWide())return;e.preventDefault();closeMetrics()});
 
-/* phones: the flag tab holds Goals and Metrics */
+/* phones: a Metrics tab */
 const _mtTabs=hkBelow('tabsList','metrics',tabsList__core);
-hkLayer('tabsList','metrics',function(){let t=_mtTabs();if(goalsOn()||!mxOn())return t;
+hkLayer('tabsList','metrics',function(){let t=_mtTabs();if(!mxOn())return t;
   t=t.length?t:[['home','Home',TB_HOME]];t.push(['metrics','Metrics',MX_ICON]);return t});
 const _mtTabNow=hkBelow('tabNow','metrics',tabNow__core);
-hkLayer('tabNow','metrics',function(){if(mtOn)return goalsOn()?'goals':'metrics';return _mtTabNow()});
+hkLayer('tabNow','metrics',function(){if(mtOn)return 'metrics';return _mtTabNow()});
 const _mtTbGo=hkBelow('tbGo','metrics',tbGo__core);
 hkLayer('tbGo','metrics',function(k){
   if(k==='metrics'){if(!mtOn)openMetrics();else $('metricsPg').scrollTo({top:0,behavior:'smooth'});return drawTabs()}
-  if(k==='goals'&&mtOn){if(tabNow()==='goals'){$('metricsPg').scrollTo({top:0,behavior:'smooth'});return}}
   if(mtOn)closeMetrics();return _mtTbGo(k)});
-/* the switch also sits on top of the phone Goals page */
-const _mtDrawGoals=drawGoals;
-drawGoals=function(){_mtDrawGoals.apply(this,arguments);const sw=mtSwitch('goals');if(sw)$('glIn').insertAdjacentHTML('afterbegin',sw)};
 /* turning KPIs & OKRs off while the page is open */
 const _mtApply=hkBelow('applySettings','metrics',applySettings__core);hkLayer('applySettings','metrics',function(){_mtApply.apply(this,arguments);if(mtOn&&!mxOn())closeMetrics()});
 /* the popup opened from Metrics: Back, Escape and Save return to Metrics (not to the space's scoreboard) */

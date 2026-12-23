@@ -28,7 +28,7 @@ function celebrate(n,x,y,styleId){
 /* called when a task is finished by the person (never by sync or startup) */
 function maybeCelebrate(){
   if(!S.cfg.celebrate)return;
-  if($('focus').classList.contains('on')||(typeof tideOn==='function'&&tideOn()))return; // focus has its own finish
+  if($('focus').classList.contains('on'))return; // focus has its own finish
   const n=doneToday(),every=+S.cfg.celebEvery||3;if(!n||n%every)return;
   celebrate(n,sfxPt&&sfxPt.x,sfxPt&&sfxPt.y);
 }

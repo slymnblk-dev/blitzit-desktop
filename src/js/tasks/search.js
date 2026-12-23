@@ -1,6 +1,6 @@
 /* ---------- search & filter (optional, Settings → Tasks; on by default) ----------
    The round search button opens into a bar. Typing finds everything, grouped: tasks in every space and the Inbox
-   (title, notes, steps), Inbox notes, goals (name, why, milestones) and habits, each when its feature is on.
+   (title, notes, steps), Inbox notes, habits, each when its feature is on.
    The filter card below narrows the board itself by priority and tags, and stays on until cleared. */
 const SF={pri:new Set(),tags:new Set()};
 let srchQ='',srchOpen=false,srchSel=0,srchKind='all';
@@ -22,17 +22,16 @@ function srchHits(){
   return S.tasks.filter(t=>!t.archived&&!t.note&&(shown(t)||(ib&&t.inbox))&&srchPass(t)&&words.every(w=>hay(t).includes(w)))
     .sort((a,b)=>(a.stage==='done')-(b.stage==='done')||(srchNorm(b.title).startsWith(words[0]||'~'))-(srchNorm(a.title).startsWith(words[0]||'~'))).slice(0,30);
 }
-/* everything else that matches: notes, goals, habits (not while the board filters are on: those narrow tasks) */
+/* everything else that matches: notes, habits (not while the board filters are on: those narrow tasks) */
 function srchGroups(){
   const q=srchNorm(srchQ.trim()),words=q.split(/\s+/).filter(Boolean),has=s=>{const h=srchNorm(s);return words.every(w=>h.includes(w))};
-  const g={task:srchHits(),note:[],goal:[],habit:[]};if(!q||srchFiltering())return g;
+  const g={task:srchHits(),note:[],habit:[]};if(!q||srchFiltering())return g;
   if(typeof inboxOn==='function'&&inboxOn())g.note=inboxNotes().filter(t=>has(t.notes||t.title)).slice(0,10);
-  if(typeof goalsOn==='function'&&goalsOn())g.goal=gList().filter(x=>x&&gSpaceOk(x)&&has([x.name,x.why,...(x.ms||[]).flatMap(m=>[m.t,...(m.items||[]).map(i=>i.t)])].join(' '))).sort((a,b)=>!!a.done-!!b.done).slice(0,8);
   if(typeof habitsOn==='function'&&habitsOn())g.habit=hbAll().filter(h=>has(h.name)).slice(0,8);
   return g;
 }
-const SR_KINDS=[['task','Tasks'],['note','Notes'],['goal','Goals'],['habit','Habits']];
-const srchKindsOn=()=>SR_KINDS.filter(([k])=>k==='task'||(k==='note'?typeof inboxOn==='function'&&inboxOn():k==='goal'?typeof goalsOn==='function'&&goalsOn():typeof habitsOn==='function'&&habitsOn()));
+const SR_KINDS=[['task','Tasks'],['note','Notes'],['habit','Habits']];
+const srchKindsOn=()=>SR_KINDS.filter(([k])=>k==='task'||(k==='note'?typeof inboxOn==='function'&&inboxOn():typeof habitsOn==='function'&&habitsOn()));
 function srchPh(){const k=srchKindsOn().map(x=>x[1].toLowerCase());return k.length<2?'Search tasks':`Search ${k.slice(0,-1).join(', ')} and ${k[k.length-1]}`}
 /* tags you can filter by: the lists of the open space (or all lists) */
 function srchTagPool(){
@@ -54,11 +53,6 @@ function srchRow(k,x,i){const sel=i===srchSel?' sel':'',q=srchQ;
     return `<button class="sr-item${sel} ${t.stage==='done'?'done':''}" data-srt="${t.id}" role="option"><i class="sr-st" style="background:${color(t.stage)}"></i><span class="sr-tx"><b>${srchMark(t.title,q)}</b><small>${sp?esc(sp.name)+' › ':''}${esc(l.name)} · ${esc(STAGES[idx(t.stage)].name)}</small></span>${pr?`<span class="sr-pr ${pr.id}">${priIcon(pr.n)}</span>`:''}</button>`}
   if(k==='note'){const sn=srchSnip(x);
     return `<button class="sr-item${sel}" data-srn="${x.id}" role="option"><span class="sr-ic">${I_NOTE2}</span><span class="sr-tx"><b>${srchMark(x.title,q)}</b>${sn?`<span class="sr-sn">${srchMark(sn,q)}</span>`:''}<small>Note · ${esc(nbWhen(x))}</small></span></button>`}
-  if(k==='goal'){const ms=x.ms||[],dn=ms.filter(m=>m.done).length,w=srchNorm(q.trim()).split(/\s+/)[0]||'',inName=srchNorm(x.name).includes(w),left=gDaysLeft(x);
-    const hit=!inName&&ms.find(m=>srchNorm(m.t).includes(w)),ih=!inName&&!hit&&ms.map(m=>[m,(m.items||[]).find(i=>srchNorm(i.t).includes(w))]).find(([,i])=>i);
-    const meta=x.done?'Achieved':[ms.length?`${dn} of ${ms.length} milestones`:'',left!==null&&left>=0?`${left} ${left===1?'day':'days'} left`:''].filter(Boolean).join(' · ');
-    const sm=hit?hit.id:ih?ih[0].id:'',sub=hit?`Milestone: ${srchMark(hit.t,q)}`:ih?`${srchMark(ih[1].t,q)} · in ${esc(ih[0].t)}`:`Goal${meta?' · '+meta:''}`;
-    return `<button class="sr-item${sel}" data-srg="${x.id}"${sm?` data-srm="${esc(sm)}"`:''} role="option"><span class="sr-ic g">${G_FLAG}</span><span class="sr-tx"><b>${x.e?esc(x.e)+' ':''}${srchMark(x.name,q)}</b><small>${sub}</small></span></button>`}
   const st=hbStats(x).st;
   return `<button class="sr-item${sel}" data-srh="${x.id}" role="option"><span class="sr-ic">${RH_ICON}</span><span class="sr-tx"><b>${x.e?esc(x.e)+' ':''}${srchMark(x.name,q)}</b><small>Habit · ${srHbDays(x)}${st>1?` · ${st}-day streak`:''}</small></span></button>`}
 /* nothing typed yet: "Search in" — one row per kind, with a hint of how many; tap one to look only there */
@@ -66,10 +60,9 @@ const SR_IN_IC={task:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
 function srchInMeta(k){try{
   if(k==='task'){const n=S.tasks.filter(t=>!t.archived&&!t.note&&shown(t)&&t.stage==='today').length;return n?`${n} today`:''}
   if(k==='note'){const n=inboxNotes().length;return n?`${n} in the Inbox`:'In the Inbox'}
-  if(k==='goal'){const n=gList().filter(x=>x&&!x.done).length;return n?`${n} in progress`:''}
   if(k==='habit'){const n=hbAll().length;return n?`${n} habit${n>1?'s':''}`:''}}catch(e){}return ''}
 function srchIn(ks){if(ks.length<2)return '';
-  const ic={task:SR_IN_IC.task,note:I_NOTE2,goal:G_FLAG,habit:RH_ICON};
+  const ic={task:SR_IN_IC.task,note:I_NOTE2,habit:RH_ICON};
   return `<div class="sr-inh">Search in</div><div class="sr-in" role="group" aria-label="Search in">${ks.map(([k,l])=>`<button class="sr-inr${srchKind===k?' on':''}" data-srin="${k}" aria-pressed="${srchKind===k}"><span class="sr-ic">${ic[k]}</span><b>${l}</b><small>${esc(srchInMeta(k))}</small></button>`).join('')}</div>`}
 function srchResults(){
   const ks=srchKindsOn();
@@ -135,13 +128,12 @@ document.addEventListener('click',e=>{
   const k=e.target.closest('[data-srk]');if(k){srchKind=k.dataset.srk;srchSel=0;haptic(4);srchDraw();$('srchIn').focus({preventScroll:true});return}
   const it=e.target.closest('[data-srt]');if(it){const id=+it.dataset.srt,t=S.tasks.find(x=>x.id===id);closeSearch();if(t&&t.inbox)srchToInbox();setTimeout(()=>openDetail(id),120);return}
   const nt=e.target.closest('[data-srn]');if(nt){const id=+nt.dataset.srn;closeSearch();srchToInbox();setTimeout(()=>openNote(id),160);return}
-  const go=e.target.closest('[data-srg]');if(go){closeSearch();openGoal(go.dataset.srg);if(go.dataset.srm&&gdOn){gSelId=go.dataset.srm;drawGoal()}return}
-  if(e.target.closest('[data-srh]')){closeSearch();if(typeof gdOn!=='undefined'&&gdOn)closeGoal();openRhythm();return}
+  if(e.target.closest('[data-srh]')){closeSearch();openRhythm();return}
   const fp=e.target.closest('[data-sfp]');if(fp){const v=fp.dataset.sfp;SF.pri.has(v)?SF.pri.delete(v):SF.pri.add(v);haptic(5);sfx('toggle');render();srchChip();srchDraw();return}
   const ft=e.target.closest('[data-sft]');if(ft){const v=ft.dataset.sft;SF.tags.has(v)?SF.tags.delete(v):SF.tags.add(v);haptic(5);sfx('toggle');render();srchChip();srchDraw();return}
 },true);
 /* notes and Inbox tasks open in the Inbox, so it comes forward first */
-function srchToInbox(){if(typeof gdOn!=='undefined'&&gdOn)closeGoal();if(typeof glOn!=='undefined'&&glOn)closeGoals();if(!ibOn)openInbox()}
+function srchToInbox(){if(!ibOn)openInbox()}
 document.addEventListener('input',e=>{if(e.target.id!=='srchIn')return;srchQ=e.target.value;srchSel=0;srchDraw()});
 document.addEventListener('keydown',e=>{
   if(srchOpen&&e.target.id==='srchIn'){

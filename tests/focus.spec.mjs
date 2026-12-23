@@ -30,26 +30,4 @@ test('Classic: a running session comes back after a reload', async ({ page }) =>
   noErrors(errors);
 });
 
-test('Tide: time is up, +5 minutes, then done', async ({ page }) => {
-  const errors = await openApp(page);
-  await page.evaluate(() => { S.cfg.focusStyle = 'tide'; save(); $('goBtn').click(); });
-  await page.locator('#tide [data-a="go"]').click();
-  await page.evaluate(() => { T.st = Date.now() - T.dur - 1000; tideTick(); });
-  await expect.poll(() => page.evaluate(() => T.mode)).toBe('end');
-  await page.locator('#tide [data-a="more"]').click();
-  expect(await page.evaluate(() => T.mode)).toBe('run');
-  const before = await page.evaluate(() => F.done);
-  await page.locator('#tide [data-a="done"]').click();
-  await expect.poll(() => page.evaluate(() => F.done)).toBe(before + 1);
-  noErrors(errors);
-});
 
-test('Tide: a running session comes back after a reload', async ({ page }) => {
-  const errors = await openApp(page);
-  await page.evaluate(() => { S.cfg.focusStyle = 'tide'; save(); $('goBtn').click(); });
-  await page.locator('#tide [data-a="go"]').click();
-  await page.waitForTimeout(300);
-  await page.reload(); await ready(page);
-  await expect.poll(() => page.evaluate(() => typeof tideOn === 'function' && tideOn())).toBe(true);
-  noErrors(errors);
-});

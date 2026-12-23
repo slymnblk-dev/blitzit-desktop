@@ -2,7 +2,7 @@
 import { test, expect } from '@playwright/test';
 import { openApp, noErrors } from './helpers.mjs';
 
-const LAYERED = { render: 27, renderDesk: 11, applySettings: 11, setStage: 4, tbGo: 10, tabNow: 7, tabsList: 8, rhythmSide: 9, modesPage: 8, ciCard: 3 };   // +1 each from Funnel (0.329); ciCard layered in 0.331; renderDesk +1 sidebar-fold (0.335)
+const LAYERED = { render: 20, renderDesk: 7, applySettings: 6, setStage: 3, tbGo: 7, tabNow: 4, tabsList: 5, rhythmSide: 5, modesPage: 4, ciCard: 1 };
 
 test('every layered function runs through its named layers, nobody replaced it', async ({ page }) => {
   const errors = await openApp(page);
@@ -20,7 +20,7 @@ test('every layered function runs through its named layers, nobody replaced it',
 test('tabs, stages, settings and modes still work through their layers', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   const errors = await openApp(page);
-  await page.evaluate(() => { Object.assign(S.cfg, { habits: true, goals: true, vision: true, journal: true }); save(); applySettings(); render(); });
+  await page.evaluate(() => { Object.assign(S.cfg, { habits: true, vision: true, journal: true }); save(); applySettings(); render(); });
   const tabs = await page.evaluate(() => tabsList().map(t => t[0]));
   expect(tabs).toContain('home');
   for (const k of tabs) { await page.evaluate(k => tbGo(k), k); expect(await page.evaluate(() => tabNow())).toBe(k); }

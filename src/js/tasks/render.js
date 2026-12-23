@@ -96,7 +96,6 @@ function rowHTML(t){
   const im=t.stage!=='done'&&impOn()&&+t.imp>0;
   const extra=[
     pr&&ps==='bars'?`<span class="mi pri ${pr.id}" title="${pr.name} priority">${priIcon(pr.n)}${pr.name}</span>`:'',
-    goalStar(t),
     im?`<span class="mi imp" title="${impLabel(t)}">${impStyle()==='num'?`<b>${t.imp}</b>`:impSparks(impLv(t).n)}</span>`:'',
     im&&impQuick(t)?`<span class="mi imp-qw">${SPARK}Quick win</span>`:'',
     (typeof mxMark==='function'?mxMark(t):''),
@@ -183,8 +182,8 @@ function homeHTML(){
 /* phones: what else today holds, as rows in one card (north star, the next habit, tonight's or this week's nudge).
    Tiles or pills (a habits style you can pick) and the backup reminder keep their own card. */
 function homeAlso(){
-  const hw=hbWidget(),one=!!hw&&(hwStyle()==='one'||hwStyle()==='ticks'),nd=ciCard()||reviewCard(),bk=nd?'':backupCard();
-  const rows=[nsCard(),one?hw:'',typeof mxHome==='function'?mxHome():'',nd].filter(Boolean);
+  const hw=hbWidget(),one=!!hw&&(hwStyle()==='one'||hwStyle()==='ticks'),nd=ciCard(),bk=nd?'':backupCard();
+  const rows=[one?hw:'',typeof mxHome==='function'?mxHome():'',nd].filter(Boolean);
   return (rows.length?`<section class="also" aria-label="Also today"><h2 class="sec-h">Also today</h2><div class="also-in">${rows.join('')}</div></section>`:'')+(one?'':hw)+bk;
 }
 /* ---------- the draw pipeline (0.323) ----------

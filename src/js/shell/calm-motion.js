@@ -3,7 +3,7 @@
    "slide in" animation then, so the page flashed. Now cards slide in only when you arrive on a screen; a redraw
    of the same screen just updates what changed. */
 let calmKey='';
-const calmNow=()=>[S.space,S.list,S.stage,S.subHidden,typeof spPage!=='undefined'?spPage:'',ibOn,rhOn,glOn,gdOn,gdOn?gdId:''].join('|');
+const calmNow=()=>[S.space,S.list,S.stage,S.subHidden,typeof spPage!=='undefined'?spPage:'',ibOn,rhOn].join('|');
 function calmFinish(){
   if(!document.getAnimations)return;
   for(const a of document.getAnimations()){

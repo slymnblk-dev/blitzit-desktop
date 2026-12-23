@@ -108,18 +108,19 @@ function askDeleteSpace(id){
   const sp=spaceOf(id);if(!sp)return;
   if(S.spaces.length<2)return toast('You need at least one space');
   const ls=S.lists.filter(l=>l.space===id).map(l=>l.id),nt=S.tasks.filter(t=>ls.includes(t.list)).length;
-  const hs=(S.habits||[]).filter(h=>h.space===id),gs=(S.goals||[]).filter(g=>g.space===id),pl=(n,a,b)=>`${n} ${n===1?a:b}`;
-  const what=[hs.length&&pl(hs.length,'habit','habits'),gs.length&&pl(gs.length,'goal','goals')].filter(Boolean).join(' and ');
-  /* habits and goals don't need a space, so by default they stay (in "No space") instead of quietly going with it */
+  const hs=(S.habits||[]).filter(h=>h.space===id),pl=(n,a,b)=>`${n} ${n===1?a:b}`;
+  const what=hs.length?pl(hs.length,'habit','habits'):'';
+  /* habits don't need a space, so by default they stay (in "No space") instead of quietly going with it */
   const choice=what?{legend:`${what[0].toUpperCase()+what.slice(1)} in this space`,val:'keep',opts:[['keep','Keep them','They move to “No space”. Streaks and progress stay.'],
-    ['drop','Delete them too',[...hs.map(h=>h.name),...gs.map(g=>g.name)].slice(0,3).join(', ')+(hs.length+gs.length>3?'…':'')]]}:null;
+    ['drop','Delete them too',hs.map(h=>h.name).slice(0,3).join(', ')+(hs.length>3?'…':'')]]}:null;
   confirmDanger({title:`Delete ${sp.name}?`,
     text:`This deletes the space, its ${pl(ls.length,'list','lists')} and ${pl(nt,'task','tasks')} for good. To keep them safe, choose Archive instead.`,
     word:sp.name,yes:'Delete space',choice,
     onYes:v=>{const drop=v==='drop',dead=t=>ls.includes(t.list);commit(()=>{
       S.spaces=S.spaces.filter(x=>x.id!==id);S.lists=S.lists.filter(l=>l.space!==id);S.hchains=(S.hchains||[]).filter(c=>c.space!==id);
-      if(drop){S.habits=(S.habits||[]).filter(h=>h.space!==id);S.goals=(S.goals||[]).filter(g=>g.space!==id)}
-      else{(S.habits||[]).forEach(h=>{if(h.space===id)h.space=null});(S.goals||[]).forEach(g=>{if(g.space===id)g.space=null})}
+      if(drop)S.habits=(S.habits||[]).filter(h=>h.space!==id);
+      else(S.habits||[]).forEach(h=>{if(h.space===id)h.space=null});
+      (S.goals||[]).forEach(g=>{if(g.space===id)g.space=null}); // saved goals are kept
       /* a goal that stays keeps its milestone tasks from those lists: they become tasks of the milestone only */
       (S.goals||[]).forEach(g=>S.tasks.forEach(t=>{if(!dead(t)||t.goal!==g.id)return;const m=(g.ms||[]).find(x=>String(x.id)===String(t.ms));if(!m)return;
         m.items=m.items||[];m.items.push({id:newId(),t:t.title,done:t.stage==='done',...(t.stage==='done'?{doneAt:t.doneAt||Date.now()}:{}),subs:(t.subs||[]).map(s=>({...s}))})}));
@@ -247,11 +248,6 @@ document.addEventListener('keydown',e=>{
     return;
   }
   if(e.metaKey||e.ctrlKey||e.altKey)return;
-  if(tideOn()){
-    if(e.key==='Escape'){e.preventDefault();return tideLeave()}
-    if(e.key===' '&&e.target.id!=='tIn'&&T&&(T.mode==='run'||T.mode==='pause')){e.preventDefault();const b=$('tide').querySelector(`[data-a="${T.mode==='run'?'pause':'resume'}"]`);b&&b.click();return}
-    return;
-  }
   const inFocus=$('focus').classList.contains('on');
   if(e.key==='Escape'){
     if(inFocus){$('focus').classList.contains('sum')?closeFocus():$('fClose').click()}

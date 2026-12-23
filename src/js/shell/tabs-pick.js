@@ -1,10 +1,10 @@
 /* ---------- Phone tab bar: Home and up to 3 more (the + sits on its own) ----------
-   Settings → Appearance → Tabs: Home is always there; pick up to three of your modes (Inbox, Habits, Goals, Wins, Routines, Plan…).
+   Settings → Appearance → Tabs: Home is always there; pick up to three of your modes (Inbox, Habits, Journal…).
    S.cfg.tabs holds the picked keys; not set yet, the first three in order. Turning a mode on adds its tab while there's room.
    Modes without a tab open from the Modes button on phone Home, and their pages get a Back button.
    This file must stay last of the tab-bar wrappers (08zz), so every mode has added its tab before we choose. */
 const TB_MAX=3;
-const TB_CFG={inbox:'inbox',habits:'habits',goals:'goals',mx:'metrics',wins:'wins',routines:'routines',plan:'plan',journal:'journal',vision:'vision'};
+const TB_CFG={inbox:'inbox',habits:'habits',mx:'metrics',journal:'journal',vision:'vision'};
 const _tpList=hkBelow('tabsList','tp',tabsList__core);
 const tbAvail=()=>_tpList().filter(x=>x[0]!=='home');
 function tbPicked(sel){const av=tbAvail().map(x=>x[0]),c=sel||S.cfg.tabs;return (Array.isArray(c)?av.filter(k=>c.includes(k)):av).slice(0,TB_MAX)}

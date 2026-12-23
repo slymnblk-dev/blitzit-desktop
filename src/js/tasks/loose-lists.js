@@ -9,7 +9,7 @@ const isLooseView=()=>S.space==='all'&&S.list!=='all'&&!!(S.lists.find(l=>l.id==
 const nwOpenN=id=>S.tasks.filter(t=>shown(t)&&t.list===id&&t.stage!=='done').length;
 function nwPagesShut(){
   if(typeof ibOn!=='undefined'&&ibOn)closeInbox();if(typeof rhOn!=='undefined'&&rhOn)closeRhythm();
-  if(typeof glOn!=='undefined'&&glOn)closeGoals();if(typeof gdOn!=='undefined'&&gdOn)closeGoal()}
+  }
 function openLoose(id){if(!S.lists.some(l=>l.id===id&&l.loose))return;nwPagesShut();try{spPage=null;fwPeek=null}catch(e){}
   S.subHidden=true;openSpace('all');S.list=id;render()}
 function openListEditor(id){if(inSpaceMode())openLoose(id);editing=true;nl=null;leOpen=id;leSub=null;drawLists();openSheet('listSheet')}
@@ -18,7 +18,7 @@ function openListEditor(id){if(inSpaceMode())openLoose(id);editing=true;nl=null;
 const NW_DOTS='<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>';
 function looseDesk(){
   const lo=looseLists(),sl=$('sLists');if(!sl)return;
-  const pageOn=(typeof ibOn!=='undefined'&&ibOn)||(typeof rhOn!=='undefined'&&rhOn)||(typeof glOn!=='undefined'&&glOn);
+  const pageOn=(typeof ibOn!=='undefined'&&ibOn)||(typeof rhOn!=='undefined'&&rhOn);
   if(lo.length&&!sl.querySelector('.s-loose-g')){
     const h=`<div class="s-lbl2 s-loose-g"><span class="s-name">Lists</span></div>`+lo.map(l=>`<button class="s-list s-sp s-loose s-loose-g ${isLooseView()&&S.list===l.id&&!pageOn?'on':''}" data-loose="${l.id}" title="${esc(l.name)}"><i class="sp-sq lo-sq" style="background:${l.c}"></i><span class="s-name">${esc(l.name)}</span><span class="n">${nwOpenN(l.id)}</span><span class="s-more" data-looseedit="${l.id}" role="button" aria-label="Edit ${esc(l.name)}" title="Edit list">${NW_DOTS}</span></button>`).join('');
     const lab=[...sl.querySelectorAll('.s-lbl2')].find(x=>!x.classList.contains('s-loose-g'));lab?lab.insertAdjacentHTML('beforebegin',h):sl.insertAdjacentHTML('beforeend',h)}
@@ -130,6 +130,6 @@ closeSheets=function(){const r=_nwShut.apply(this,arguments);setTimeout(()=>{if(
    Pages with their own kind keep their direct add: Habits (+ habit), Goals (+ goal), and Wins / Routines / Journal (their own handlers run first).
    Code that "clicks" the + itself (N key, "Add a task" buttons, a menu pick) still opens the task card straight away. */
 document.addEventListener('click',e=>{const b=e.target.closest('#addBtn,#tbAdd');if(!b||!e.isTrusted)return;
-  if((typeof rhOn!=='undefined'&&rhOn)||(typeof glOn!=='undefined'&&glOn&&!(typeof gdOn!=='undefined'&&gdOn)))return;
+  if((typeof rhOn!=='undefined'&&rhOn))return;
   e.preventDefault();e.stopImmediatePropagation();if(nwOn)return closeNw();nwFromFab=false;openNw(b)},true);
 nwFabPaint();

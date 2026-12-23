@@ -24,14 +24,14 @@ test('sounds: one finish sound per tick, steps in focus', async ({ page }) => {
   await page.locator('#list .row .check').first().click();
   await page.waitForTimeout(1500);
   expect((await page.evaluate(() => __sfxLog)).filter(x => x === 'done')).toHaveLength(1);   // not twice
-  // focus: ticking a step plays a sound (both looks)
-  for (const look of ['classic', 'tide']) {
-    await page.evaluate(look => { __sfxLog.length = 0; S.cfg.focusStyle = look; const l = S.lists[0]; const t = newTask('Steps ' + look, 'today', l.id, 30); t.subs = [{ id: 901, t: 'A', done: false }, { id: 902, t: 'B', done: false }]; S.tasks.unshift(t); look === 'tide' ? startTide([t]) : startBlitz([t]); }, look);
+  // focus: ticking a step plays a sound 
+  for (const look of ['classic']) {
+    await page.evaluate(look => { __sfxLog.length = 0; const l = S.lists[0]; const t = newTask('Steps ' + look, 'today', l.id, 30); t.subs = [{ id: 901, t: 'A', done: false }, { id: 902, t: 'B', done: false }]; S.tasks.unshift(t); look === 'tide' ? startTide([t]) : startBlitz([t]); }, look);
     await page.waitForTimeout(500);
-    await page.locator(look === 'tide' ? '#tSteps [data-fst]' : '#fSteps [data-fst]').first().click();
+    await page.locator('#fSteps [data-fst]').first().click();
     await page.waitForTimeout(200);
     expect(await page.evaluate(() => __sfxLog)).toContain('tick');
-    await page.evaluate(look => { try { look === 'tide' ? tideLeave() : closeFocus(); } catch (e) {} }, look);
+    await page.evaluate(look => { try { closeFocus(); } catch (e) {} }, look);
     await page.waitForTimeout(300);
   }
   noErrors(errors);

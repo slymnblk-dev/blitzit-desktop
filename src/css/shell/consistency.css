@@ -5,38 +5,25 @@
 /* 8 · every tick you make is coral (white tick); the Done stage keeps its green label */
 .row.row.is-done .check{background:var(--today);border-color:var(--today);border-style:solid}
 .row.is-done .check svg{stroke:#fff}
-.rv-ck,.gpp-fk,.cb-pill svg,.updm-new li i{background:var(--today);color:#fff}
+.cb-pill svg,.updm-new li i{background:var(--today);color:#fff}
 .cb-halo i{border-color:var(--today);box-shadow:0 0 24px color-mix(in srgb,var(--today) 40%,transparent)}
 .cb-orbit rect{stroke:var(--today);filter:drop-shadow(0 0 6px var(--today))}
 .cb-aurora i:nth-child(1){background:var(--today)}
-.gpp-fb{background:color-mix(in srgb,var(--today) 13%,transparent)}
 .an-hero b{color:var(--today)}.an-bar span,.you-bar span,.you-week .hit i{background:var(--today)}
 .you-week .some i{background:color-mix(in srgb,var(--today) 35%,var(--surface2))}
 .av.has-goal{background:conic-gradient(var(--today) calc(var(--p)*1%),color-mix(in srgb,var(--text) 12%,transparent) 0)}
-.gpp-fb{color:var(--today-ink)}
 
 /* 1 · one way to complete: the main "finish this" action is a coral pill with a tick (task details, milestones).
    Quick inline "Done" on rows stays ink. */
 .d-complete:not(.undo):not(.send){background:var(--win-today);color:#fff;box-shadow:0 10px 24px -14px rgba(229,84,63,.6)}
 .d-complete svg{width:18px;height:18px;stroke:#fff;stroke-width:2.6;flex:none}
 .is-idea .d-complete{background:var(--text);color:var(--bg);box-shadow:none}
-.gpp-done.gpp-mk:not(.on){background:var(--win-today);color:#fff;box-shadow:0 10px 24px -14px rgba(229,84,63,.6)}
-.gpp-done.gpp-mk:not(.on):hover{background:var(--win-today);filter:brightness(1.05);box-shadow:0 10px 24px -14px rgba(229,84,63,.6)}
-.gpp-done.gpp-mk:not(.on) .gpp-dk{box-shadow:inset 0 0 0 2px #fff!important;color:#fff!important}
-.gm-done:not(.on){background:var(--win-today);color:#fff;box-shadow:none}
-.gm-done:not(.on):hover{color:#fff;filter:brightness(1.05)}
-.gm-card.hot .gm-done:not(.on){background:#0F1013;color:#F3F2EE}
 
 /* 4 · one set of round buttons: 40px, filled, back top-left, close and ⋯ top-right, on every page and sheet */
 .icon-btn,.f-x{width:40px;height:40px}
 @media (min-width:1100px){.m-right .srch-btn,.desk.fw .m-right .srch-btn{width:40px;height:40px}}
 .settings .set-top .icon-btn,.inbox-pg .set-top .icon-btn{background:var(--surface)}
 /* the phone goal page shows Back too (top-left), its facts move over to make room */
-@media (max-width:699px){
-  .gd-pg:has(.gr-hero,.gpp) #gdBack{display:grid}
-  .gd-pg:has(.gr-hero,.gpp) .gd-top{justify-content:space-between}
-  .gr-meta{left:74px}
-}
 
 /* 5 · phone header inside a space: Back · space switcher · search · ⋯ (KPIs & OKRs and your profile are in ⋯) */
 #homeBtn .hb-back{display:none}
@@ -75,7 +62,6 @@
   #rhIn .hp-head .hp-sub{display:block}
 }
 /* tab pages (Inbox, Habits, Goals) have no Back on phones while the tab bar is there; pages you drill into keep it */
-@media (max-width:1099px){body.tabs-on #glBack{visibility:hidden}}
 .m-title{flex-wrap:wrap;row-gap:0}
 .m-eye{flex-basis:100%}
 .m-eye[hidden]{display:none}
@@ -94,11 +80,10 @@
 .sub-add i{width:26px;height:26px;box-sizing:border-box;border:0;box-shadow:inset 0 0 0 1.5px var(--line);position:relative}
 .sub-add i::before,.sub-add i::after{content:"";position:absolute;left:50%;top:50%;width:11px;height:2px;margin:-1px 0 0 -5.5px;border-radius:1px;background:var(--muted)}
 .sub-add i::after{transform:rotate(90deg)}
-.gm-add input,.sub-add input,.hb-add,.mx-new,.hl2-new{font-size:15px}
+.sub-add input,.hb-add,.mx-new,.hl2-new{font-size:15px}
 /* empty cards: one soft pill (not a black one) */
 .dh-eb,.dh-eb.ghost{background:var(--surface2);color:var(--text)}
 .dh-eb:hover{filter:none;background:color-mix(in srgb,var(--text) 10%,var(--surface2))}
-.gmx-new{background:var(--surface2);color:var(--text)}
 
 /* 6–7 · three button sizes. Large 56: the bottom actions and the hero's action. Medium 44: actions inside a card.
    Small 36: quick actions on rows and empty cards. Round icon buttons are 40 (above). */
@@ -108,15 +93,12 @@
   :root[data-view="home"] .dock .plus{height:56px}
 }
 .cm-go{height:56px}
-.ts-go,.col-go,.gmx-new{height:44px}
-.gpp-done.gpp-mk{min-height:44px}
-.dh-eb,.gm-done{height:36px}
+.ts-go,.col-go{height:44px}
+.dh-eb{height:36px}
 /* Home's summary reads exactly like a list's: "6 tasks today   3h 40m planned" */
 .home-hero .summary{margin-top:12px}
 .m-sub span+span{margin-left:12px}
 .m-sub b{font-weight:600}
-.gpo-add{border-top:0;padding:8px 0 2px}
-.gpo-add .gv-add{padding:4px 0;font-size:15px}
 :root[data-view="home"][data-dhome="calm"][data-sppage="1"] .m-left{visibility:visible}
 /* KPIs & OKRs, nothing yet: two soft pills, like every empty card */
 .mx-pill[data-mxnew],.mx-pill.on[data-mxnew]{height:36px;background:var(--surface2);color:var(--text)}
@@ -257,9 +239,7 @@
 #inboxPg .ib-list .row-in{padding-left:0;padding-right:0}
 /* phone tab bar: Home + up to 3 (shell/tabs-pick.js) */
 .modes-btn{display:none}
-@media (max-width:1099px){body.tb-more .modes-btn{display:grid}:root[data-view="space"] .modes-btn{display:none!important}
-  body.tabs-on.tb-off #glBack{visibility:visible}
-  body.tabs-on.tb-off #winsPg .ib-top,body.tabs-on.tb-off #routinesPg .ib-top{display:flex}}
+@media (max-width:1099px){body.tb-more .modes-btn{display:grid}:root[data-view="space"] .modes-btn{display:none!important}}
 .tbp-row{flex-direction:column;align-items:stretch!important;gap:12px}
 .tbp-row .set-l b{color:var(--text);font-weight:600}
 .tbp-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));grid-auto-rows:72px;align-content:start;gap:8px}
@@ -281,4 +261,5 @@
 .bt-body[hidden]{display:none}
 .bt-body .md-card{margin:0}
 .bt-tag{display:inline-flex;align-items:center;height:22px;padding:0 9px;border-radius:999px;background:color-mix(in srgb,var(--today) 14%,transparent);color:var(--today-ink);font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;flex:none}
-#winsPg h1.ib-h::after,#routinesPg h1.ib-h::after,#planPg h1.ib-h::after,#journalPg h1.ib-h::after,#visionPg h1.ib-h::after,#metricsPg h1.hp-h::after{content:'Beta';display:inline-flex;align-items:center;vertical-align:middle;height:22px;padding:0 9px;margin-left:12px;border-radius:999px;background:color-mix(in srgb,var(--today) 14%,transparent);color:var(--today-ink);font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;font-family:inherit;line-height:1}
+#journalPg h1.ib-h::after,#visionPg h1.ib-h::after,#metricsPg h1.hp-h::after{content:'Beta';display:inline-flex;align-items:center;vertical-align:middle;height:22px;padding:0 9px;margin-left:12px;border-radius:999px;background:color-mix(in srgb,var(--today) 14%,transparent);color:var(--today-ink);font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;font-family:inherit;line-height:1}
+.fw-crumbs{display:flex;align-items:center}

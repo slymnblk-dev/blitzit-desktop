@@ -11,15 +11,15 @@ const TB_PLUS='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke
 document.body.insertAdjacentHTML('beforeend','<nav class="tabbar" id="tabBar" aria-label="Main"><div class="tb-in" id="tbIn"></div></nav>');
 function tabsList(){return hkCall('tabsList',tabsList__core,this,arguments)}
 function tabsList__core(){const t=[['home','Home',TB_HOME]];
-  if(inboxOn())t.push(['inbox','Inbox',IB_ICON]);if(habitsOn())t.push(['habits','Habits',RH_ICON]);if(goalsOn())t.push(['goals','Goals',G_FLAG]);
+  if(inboxOn())t.push(['inbox','Inbox',IB_ICON]);if(habitsOn())t.push(['habits','Habits',RH_ICON]);
   return t.length>1?t:[]}
 function tabNow(){return hkCall('tabNow',tabNow__core,this,arguments)}
-function tabNow__core(){return gdOn||glOn?'goals':rhOn?'habits':ibOn?'inbox':'home'}
+function tabNow__core(){return rhOn?'habits':ibOn?'inbox':'home'}
 let tbSig='';
 /* Settings → Appearance → Tab bar on phones: Floating (default) or With labels */
 const tbStyle=()=>C().navStyle==='labels'?'labels':'float';
 function drawTabs(){
-  const ts=tabsList(),on=ts.length>0&&(!S.space||ibOn||rhOn||glOn||gdOn);
+  const ts=tabsList(),on=ts.length>0&&(!S.space||ibOn||rhOn);
   document.body.classList.toggle('tabs-on',on);
   if(!on){tbSig='';return}
   const st=tbStyle(),cur=tabNow(),n=C().ibBadge===false?0:inboxItems().length,sig=ts.map(x=>x[0]).join()+'|'+cur+'|'+n+'|'+st;if(sig===tbSig)return;tbSig=sig;
@@ -34,19 +34,17 @@ function tbGo(){return hkCall('tbGo',tbGo__core,this,arguments)}
 function tbGo__core(k){
   const cur=tabNow();
   if(k===cur){
-    if(k==='goals'&&gdOn){closeGoal();if(!glOn)openGoals();return drawTabs()}
     const pg={home:null,inbox:'inboxPg',habits:'rhythmPg',goals:'goalsPg'}[k];
     if(pg)$(pg).scrollTo({top:0,behavior:'smooth'});else window.scrollTo({top:0,behavior:'smooth'});return}
-  if(gdOn&&k!=='goals')closeGoal();if(glOn&&k!=='goals')closeGoals();if(rhOn&&k!=='habits')closeRhythm();if(ibOn&&k!=='inbox')closeInbox();
+  if(rhOn&&k!=='habits')closeRhythm();if(ibOn&&k!=='inbox')closeInbox();
   if(k==='home'){if(S.space)goHome()}
   else if(k==='inbox')openInbox();
   else if(k==='habits')openRhythm();
-  else if(k==='goals'){if(gdOn)closeGoal();openGoals()}
   drawTabs();
 }
 $('tabBar').addEventListener('click',e=>{
   const b=e.target.closest('[data-tab]');if(b){haptic(5);return tbGo(b.dataset.tab)}
-  if(e.target.closest('#tbAdd')){addKindNext=rhOn?'habit':glOn&&!gdOn?'goal':null;$('addBtn').click()}
+  if(e.target.closest('#tbAdd')){addKindNext=rhOn?'habit':null;$('addBtn').click()}
 });
 onRender('tab-bar',function(d){drawTabs()});
 const _tbDesk=hkBelow('renderDesk','tabs',renderDesk__core);hkLayer('renderDesk','tabs',function(){_tbDesk.apply(this,arguments);try{drawTabs()}catch(err){console.error(err)}});

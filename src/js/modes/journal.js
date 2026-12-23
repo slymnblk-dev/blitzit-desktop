@@ -5,6 +5,7 @@
    days Journal shows your usual day and your best hours to focus.
    Phones: a Journal tab. Computers: "Journal" under Modes, the month of moods on the left and the day on the right. */
 var jrOn=false,jrDay=null,jrMonth=0;
+const JR_TICK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 function journalOn(){return !!(S.cfg&&S.cfg.journal)}
 const jrEnergyOn=()=>journalOn()&&!!S.cfg.jEnergy;
 var JR_ICON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4h10a2 2 0 0 1 2 2v14H8a2 2 0 0 1-2-2z"/><path d="M6 18a2 2 0 0 1 2-2h10"/><path d="M10 8h5M10 11h3"/></svg>';
@@ -70,7 +71,7 @@ function jrCalHTML(){const base=new Date();base.setDate(1);base.setMonth(base.ge
     <div class="jr-leg"><span><i class="jm-great"></i>Great</span><span><i class="jm-good"></i>Good</span><span><i class="jm-ok"></i>OK</span><span><i class="jm-meh"></i>Meh</span><span><i class="jm-lo"></i>Low</span><span><i></i>Not written</span></div></div>`}
 /* the morning line can point at a task; it shows a tick once that task is done */
 function jrLinkHTML(j,k){const t=j.task!=null&&S.tasks.find(x=>String(x.id)===String(j.task));
-  if(t){const done=t.stage==='done';return `<div class="jr-link"><button class="jr-lk${done?' done':''}" data-jrtask="${t.id}" aria-label="Linked task: ${esc(t.title)}${done?', done':''}">${done?RT_TICK:'<i></i>'}<span>${esc(t.title)}</span></button><button class="jr-lx" data-jrunlink aria-label="Unlink the task">${X}</button></div>`}
+  if(t){const done=t.stage==='done';return `<div class="jr-link"><button class="jr-lk${done?' done':''}" data-jrtask="${t.id}" aria-label="Linked task: ${esc(t.title)}${done?', done':''}">${done?JR_TICK:'<i></i>'}<span>${esc(t.title)}</span></button><button class="jr-lx" data-jrunlink aria-label="Unlink the task">${X}</button></div>`}
   if(k<today()||!S.tasks.some(x=>shown(x)&&x.stage==='today'))return '';
   return `<div class="jr-link"><button class="jr-lk add" data-jrlink>${PLUS_S}<span>Link a task</span></button></div>`}
 /* earlier days, or what matches your search */
@@ -94,10 +95,10 @@ function drawJournal(){if(!jrOn)return;const y=$('journalPg').scrollTop,desk=jrD
       :`<div class="jr-col">${jrDayHTML(k)}${k===today()?jrEnergyHTML():''}${jrEarlierHTML()}${jrCalHTML()}</div>`}`;
   $('journalPg').scrollTop=y}
 function openJournal(){if(!journalOn())return;
-  if(ibOn)closeInbox();if(rhOn)closeRhythm();if(glOn)closeGoals();if(typeof gdOn!=='undefined'&&gdOn)closeGoal();if(typeof mtOn!=='undefined'&&mtOn)closeMetrics();if(wnOn)closeWins();if(rtOn)closeRoutines();if(pnOn)closePlan();if(typeof closeSearch==='function')closeSearch();
+  if(ibOn)closeInbox();if(rhOn)closeRhythm();if(typeof mtOn!=='undefined'&&mtOn)closeMetrics();if(typeof closeSearch==='function')closeSearch();
   jrOn=true;jrDay=null;jrMonth=0;drawJournal();$('journalPg').classList.add('on');document.body.classList.add('ib-open');$('journalPg').scrollTop=0;haptic(5);
   if(typeof renderDesk==='function')renderDesk();try{drawTabs()}catch(e){}}
-function closeJournal(){if(!jrOn)return;jrSaveNow();jrOn=false;$('journalPg').classList.remove('on');if(!ibOn&&!rhOn&&!wnOn&&!rtOn&&!pnOn)document.body.classList.remove('ib-open');
+function closeJournal(){if(!jrOn)return;jrSaveNow();jrOn=false;$('journalPg').classList.remove('on');if(!ibOn&&!rhOn)document.body.classList.remove('ib-open');
   const a=document.activeElement;if(a&&a.closest&&a.closest('#journalPg'))a.blur();if(typeof renderDesk==='function')renderDesk();try{drawTabs()}catch(e){}}
 /* writing saves quietly as you type (no Undo toast per letter) */
 let jrT=null,jrPend=null;
@@ -125,7 +126,7 @@ hkLayer('rhythmSide','journal',function(){const h=_jrSide();if(!journalOn())retu
   return h?h+it:`<div class="s-lbl2"><span class="s-name">Modes</span></div>${it}`});
 $('sLists').addEventListener('click',e=>{
   if(e.target.closest('#sJournal')){e.stopImmediatePropagation();return jrOn?closeJournal():openJournal()}
-  if(jrOn&&e.target.closest('#sHome,#sAll,[data-sp],#sNewSp,[data-l],#sInbox,#sRhythm,#sGoals,[data-sgoal],[data-sgnew],#sMetrics,#sWins,#sRoutines,#sPlan'))closeJournal()},true);
+  if(jrOn&&e.target.closest('#sHome,#sAll,[data-sp],#sNewSp,[data-l],#sInbox,#sRhythm,#sMetrics'))closeJournal()},true);
 /* a full page: opening any other page closes it (see regPage in core/data.js) */
 regPage('journal',['openJournal'],()=>jrOn,closeJournal);
 const _jrDesk=hkBelow('renderDesk','journal',renderDesk__core);hkLayer('renderDesk','journal',function(){_jrDesk.apply(this,arguments);if(jrOn){const h=$('sHome');if(h)h.classList.remove('on')}});

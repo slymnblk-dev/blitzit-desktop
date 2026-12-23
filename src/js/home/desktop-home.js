@@ -23,7 +23,7 @@ const dhEye=(t,tone)=>`<span class="dh-eye ${tone||''}">${t}</span>`;
 function dhToday(){const td=bySpaceOrder(S.tasks.filter(t=>shown(t)&&t.stage==='today'));
   const dn=S.tasks.filter(t=>shown(t)&&t.stage==='done'&&t.doneAt&&dkey(t.doneAt)===today()).length;
   return {td,dn,m:td.reduce((a,t)=>a+t.est,0)}}
-function dhGoal(){if(!goalsOn()||C().wStar===false)return null;return gStarred()||gAll()[0]||false}
+
 function dhHabits(){if(!habitsOn()||!C().wHabits)return null;const hs=hbAll();if(!hs.length)return {none:true};
   const due=hs.filter(h=>{const s=hbStats(h);return s.due||s.dt});return {due,dn:due.filter(h=>hbStats(h).dt)}}
 function dhMx(){if(typeof mxOn!=='function'||!mxOn()||C().wMx===false)return null;const its=mxHomeItems();
@@ -39,12 +39,6 @@ function bnToday(){const {td,dn,m}=dhToday();const MAX=6,list=td.slice(0,MAX),mo
       <span class="bn-tt"><b>${esc(t.title)}</b>${i===0?`<small>Up next · ${sp.name?(sp.e?esc(sp.e)+' ':'')+esc(sp.name):esc(l.name||'')}</small>`:''}</span><span class="bn-te">${fmt(t.est)}</span></div>`}).join('');
   return `<section class="bn-c bn-today"><span class="hglint hot" aria-hidden="true"><i></i></span>${head}<div class="bn-tl">${rows}${more?`<button class="bn-more" data-bnall>+${more} more</button>`:''}</div>
     <div class="bn-go"><button class="ts-go" data-bngo>${sunIcon()}Win the day</button></div></section>`}
-function bnGoal(g){
-  if(!g)return `<section class="bn-c is-empty">${dhEye('Goal','gold')}${dhEmpty(DH_I.goal,'gold','One big goal','Pick an outcome and climb it in milestones.',dhBtn('data-gnew=""','Set a goal'))}</section>`;
-  const pr=gProg(g),left=gLeft(g,true),nx=typeof gNext==='function'?gNext(g):null;
-  return `<section class="bn-c bn-goal" data-gopen="${g.id}" role="button" tabindex="0">${dhEye(g.star?'North star':'Goal','gold')}<b class="bn-big">${gName(g)}</b>
-    <small class="bn-sub">${pr.of?`${pr.n} of ${pr.of} milestones`:'No milestones yet'}${left?` · ${left}`:''}</small>
-    <div class="bn-gr">${dhRing(pr.p,88,8,'gold',pr.of?`${pr.n}/${pr.of}`:'0')}<span class="bn-gn">${pr.of&&pr.n>=pr.of?`Ready to mark<br><b>achieved ›</b>`:nx?`Next<br><b>${esc(nx.t)}</b>`:`Add a first<br><b>milestone ›</b>`}</span></div></section>`}
 function bnHabits(h){
   const head=x=>`<div class="bn-h">${dhEye('Habits')}<span class="bn-hr">${x}</span></div>`;
   if(h.none)return `<section class="bn-c is-empty">${head('')}${dhEmpty(DH_I.hab,'hot','Small daily wins','Add a habit to tick off each day.',dhBtn('data-hbnew=""','New habit'))}</section>`;
@@ -69,8 +63,8 @@ function bnSpaces(){return `<div class="bn-sps">${orderedSpaces().map(sp=>{const
     return `<button class="bn-sp" data-space="${sp.id}"><span class="bn-spi">${sp.e?esc(sp.e):`<i style="background:${sp.c}"></i>`}</span><b>${esc(sp.name)}</b><small>${st.today?`${st.today} today · `:''}${st.open} open</small></button>`}).join('')}
   <button class="bn-sp new" id="spNew">${DH_PLUS}New space</button></div>`}
 function bentoHome(){
-  const g=dhGoal(),h=dhHabits(),mx=dhMx(),cards=[];
-  if(g!==null)cards.push(bnGoal(g));if(h)cards.push(bnHabits(h));
+  const h=dhHabits(),mx=dhMx(),cards=[];
+  if(h)cards.push(bnHabits(h));
   if(mx){cards.push(bnKpi(mx.k));cards.push(bnOkr(mx.o))}
   return `${homeNudge()}<div class="bn bn-n${cards.length}">${bnToday()}${cards.join('')}</div>${bnSpaces()}`}
 
@@ -81,10 +75,8 @@ function calmHome(){const {td,dn}=dhToday(),nx=td[0];
   const then=td.slice(1,3).map(t=>esc(t.title)).join(', ');
   const hero=nx?`<div class="cm-up"><span class="hglint" aria-hidden="true"><i></i></span><div class="cm-ut">${dhEye('Up next'+upChip(nsp))}<b>${esc(nx.title)}</b><small>${fmt(nx.est)}${td.length>1?` · then ${td.length-1} more${then?`: ${then}${td.length>3?'…':''}`:''}`:''}</small></div><button class="cm-go" data-bngo>${sunIcon()}Win the day</button></div>`
     :`<div class="cm-up is-empty">${dhEmpty(dn?sunIcon():DH_I.task,'hot',dn?'You won the day':'Nothing up next',dn?`${dn} ${dn===1?'task':'tasks'} done today.`:'Add a task for today and it shows up here.',dhBtn('data-bnadd','Add a task'))}</div>`;
-  /* 0.340: what else today holds, as cards side by side (goal · habits · KPIs), each still a .cm-r */
-  const rows=[];const g=dhGoal(),h=dhHabits(),mx=dhMx();
-  if(g!==null)rows.push(g?(()=>{const pr=gProg(g),left=gLeft(g,true),gn=gNext(g);return `<button class="cm-r cm-card" data-gopen="${g.id}"><span class="cm-eye">${g.star?'North star':'Goal'}</span><span class="cm-cr">${dhRing(pr.p,52,5,'gold',pr.of?`${pr.n}/${pr.of}`:'')}<span class="cm-rt"><b>${gName(g)}</b><small>${gn?`Next: ${esc(gn.t)}`:pr.of?'Every milestone done':'Add the first milestone'}${left?` · ${left}`:''}</small></span></span></button>`})()
-    :`<button class="cm-r cm-card cm-add" data-gnew=""><span class="cm-eye">Goal</span><span class="cm-cr"><span class="cm-ai gold">${DH_I.goal}</span><span class="cm-rt"><b>Set a goal</b><small>One big outcome, climbed in milestones</small></span></span></button>`);
+  /* 0.340: what else today holds, as cards side by side (habits · KPIs), each still a .cm-r */
+  const rows=[];const h=dhHabits(),mx=dhMx();
   if(h){if(h.none)rows.push(`<button class="cm-r cm-card cm-add" data-hbnew=""><span class="cm-eye">Habits</span><span class="cm-cr"><span class="cm-ai hot">${DH_I.hab}</span><span class="cm-rt"><b>Add a habit</b><small>Small daily wins to tick off</small></span></span></button>`);
     else{const list=h.due.slice(0,4),more=h.due.length-list.length,ck='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
       rows.push(`<div class="cm-r cm-card cm-hab"><button class="cm-eye cm-eyeb" data-hbopen>Habits${h.due.length?` · ${h.dn.length} of ${h.due.length}`:''}</button>${h.due.length?`<div class="cm-hl">${list.map(x=>{const st=hbStats(x);return `<button class="cm-hb${st.dt?' on':''}" data-hbt="${x.id}" aria-pressed="${st.dt}"><span class="cm-ck">${ck}</span><span class="cm-hn">${x.e?esc(x.e)+' ':''}${esc(x.name)}</span></button>`}).join('')}${more?`<button class="cm-hmore" data-hbopen>+${more} more</button>`:''}</div>`:`<span class="cm-rest">Rest day. Nothing due today.</span>`}</div>`)}}

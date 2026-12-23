@@ -70,7 +70,7 @@ function deskSend(){
 function deskDismiss(){clearInterval(deskT);deskMini=false;deskZ='';try{window.__TAURI__.core.invoke('close_mini',{restore:false}).catch(()=>{})}catch(_){}closeFocus()}
 /* desktop mini window sizes include room for its soft shadow */
 const DESK_SIZE={compact:{width:336,height:178},mini:{width:236,height:126}};
-const focusEl=()=>tideOn()?$('tide'):$('focus');
+const focusEl=()=>$('focus');
 function shrinkOut(){ // the focus view flies into the bottom-right corner, where the mini timer appears
   const el=focusEl();if(!el||root.dataset.motion==='off')return Promise.resolve();
   el.classList.add('to-mini');return new Promise(r=>setTimeout(r,380));
@@ -140,11 +140,7 @@ function pipStep(t){const nx=t&&t.subs&&t.subs.find(s=>!s.done);return nx?{t:nx.
 function pipState(){ // read the live session from whichever focus view is running
   if(!F.on)return null;
   if(F.sum)return {sum:true,n:F.done,time:fmt(Math.max(0,Math.round(F.focused/60)))};
-  const inT=tideOn(),t=inT?tCur():F.q&&F.q[F.i];if(!t)return null;
-  if(inT){
-    const pick=T.mode==='pick',left=pick?T.dur:T.mode==='end'?0:tLeft();
-    return {title:t.title,time:pick?tMmss(T.dur):tMmss(left),bar:pick?0:(1-left/T.dur)*100,run:T.mode==='run',pick,end:T.mode==='end',up:T.mode==='end',step:pipStep(t)};
-  }
+  const t=F.q&&F.q[F.i];if(!t)return null;
   const up=F.mode!=='pomo'&&t.est>0&&F.sec>=t.est*60+(F.extra||0);
   return {title:t.title,time:$('fTime').textContent,bar:parseFloat($('fBar').style.width)||0,run:F.run,pick:false,end:false,up,step:pipStep(t)};
 }
@@ -157,10 +153,9 @@ function drawPip(){
   q('pvDone').textContent=st.pick?'Begin':'Done';
 }
 function pipAct(a){
-  const inT=tideOn(),tb=k=>{const b=$('tide').querySelector(`[data-a="${k}"]`);b&&b.click()};
-  if(a==='play'){if(inT)tb(T.mode==='run'?'pause':T.mode==='pick'?'go':T.mode==='end'?'more':'resume');else $('fPause').click()}
-  else if(a==='done'){if(inT)tb(T.mode==='pick'?'go':'done');else $("fDone").click()}
-  else if(a==='more'){if(inT)tb('more');else{F.extra=(F.extra||0)+300;F.upd=false;drawTime()}}
+    if(a==='play')$('fPause').click()
+  else if(a==='done')$("fDone").click()
+  else if(a==='more'){F.extra=(F.extra||0)+300;F.upd=false;drawTime()}
   else if(a==='step')fTickNext();
   else if(a==='size'&&PIP){S.cfg.pipMode=pipMode()==='mini'?'compact':'mini';save();syncPip();const z=PIP_SIZE[pipMode()];try{PIP.resizeTo(z.width,z.height+(PIP.outerHeight-PIP.innerHeight||0))}catch(_){}}
   else if(a==='back')closePip();
@@ -195,9 +190,9 @@ function showSummary(){
   F.sum=true;if(deskMini)deskSend();else closePip(); // desktop: celebrate in the mini timer, don't pull the big window up
   $('focus').classList.remove('brk','quiet');clearTimeout(fQ);$('focus').classList.add('sum');haptic([20,40,20]);sfx('win');
 }
-function closeFocus(){ambFocusEnd();if(UPD.pending)setTimeout(()=>showUpdate(true),700);closePip();clearTimeout(fQ);$('focus').classList.remove('quiet');clearInterval(F.tick);unlockScreen();F.on=false;$('focus').classList.remove('on');render()}
+function closeFocus(){if(UPD.pending)setTimeout(()=>showUpdate(true),700);closePip();clearTimeout(fQ);$('focus').classList.remove('quiet');clearInterval(F.tick);unlockScreen();F.on=false;$('focus').classList.remove('on');render()}
 /* remember a running Classic session, so a reload or restart picks it up where it was */
-function fSave(){if(window.__crHold)return;S.classicRun=F&&F.on&&!F.tide&&!F.sum&&F.q&&F.q[F.i]?{ids:F.q.map(t=>t.id),cid:F.q[F.i].id,sec:F.sec||0,run:!!F.run,mode:F.mode,phase:F.phase,left:F.left,round:F.round,focused:F.focused||0,done:F.done||0,extra:F.extra||0,last:F.last||Date.now()}:null}
+function fSave(){if(window.__crHold)return;S.classicRun=F&&F.on&&!F.sum&&F.q&&F.q[F.i]?{ids:F.q.map(t=>t.id),cid:F.q[F.i].id,sec:F.sec||0,run:!!F.run,mode:F.mode,phase:F.phase,left:F.left,round:F.round,focused:F.focused||0,done:F.done||0,extra:F.extra||0,last:F.last||Date.now()}:null}
 $('fPause').onclick=()=>{step();F.run=!F.run;F.last=Date.now();$('fPause').innerHTML=F.run?PAUSE:PLAY;haptic(5);fReveal();save()};
 const liveTask=t=>t&&(S.tasks.find(x=>x.id===t.id)||t);
 $('fDone').onclick=()=>{if(Date.now()-(F.tapAt||0)<600)return;F.tapAt=Date.now();setStage(liveTask(F.q[F.i]),'done');F.done++;save();haptic(14);shuffleFocus();nextFocus()};

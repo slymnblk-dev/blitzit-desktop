@@ -1,5 +1,5 @@
 // Metrics: one page for every KPI and OKR. Computer: sidebar item when KPIs & OKRs is on.
-// Phone: the flag tab holds Goals and Metrics with a switch; with Goals off, the tab is Metrics itself.
+// Phone: a Metrics tab when KPIs & OKRs is on.
 import { test, expect } from '@playwright/test';
 import { openApp, noErrors } from './helpers.mjs';
 
@@ -46,7 +46,7 @@ test('computer: Metrics in the sidebar only with the mode on; KPIs and OKRs, fil
   await expect(page.locator('#mxPg')).not.toHaveClass(/on/);
   expect(await page.evaluate(sp => { const k = S.kpis.find(x => x.name === 'Calls'); return k && String(k.space) === String(sp); }, sp2)).toBe(true);
   await expect(page.locator('#metricsPg .mt-k')).toHaveCount(3);
-  // By space: one card per space; computer sidebar groups Habits, Goals and Metrics under Modes
+  // By space: one card per space; computer sidebar groups Habits and Metrics under Modes
   await page.locator('#metricsPg [data-mtview="space"]').click();
   await expect(page.locator('#metricsPg .mt2-sp')).toHaveCount(await page.evaluate(() => S.spaces.length));
   await page.locator('#metricsPg [data-mtview="list"]').click();
@@ -59,26 +59,15 @@ test('computer: Metrics in the sidebar only with the mode on; KPIs and OKRs, fil
   noErrors(errors);
 });
 
-test('phone: Goals | Metrics switch on the flag tab; Metrics is its own tab when Goals is off', async ({ page }) => {
+test('phone: Metrics has its own tab when the mode is on', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   const errors = await openApp(page);
-  await page.evaluate(() => { S.cfg.goals = true; S.cfg.mx = true; applySettings(); goHome(); });
+  await page.evaluate(() => { S.cfg.mx = true; applySettings(); goHome(); render(); });
   await page.evaluate(seed);
-  const ids = await page.locator('#tbIn button').evaluateAll(b => b.map(x => x.id));
-  expect(ids).toContain('tbGoals'); expect(ids).not.toContain('tbMetrics');
-  await page.locator('#tbGoals').click();
-  await expect(page.locator('#goalsPg .mt-sw')).toBeVisible();
-  await page.locator('#goalsPg [data-mtsw="metrics"]').click();
-  await expect(page.locator('#metricsPg')).toHaveClass(/on/);
-  await expect(page.locator('#tbGoals')).toHaveAttribute('aria-current', 'page');
-  await page.locator('#metricsPg [data-mtsw="goals"]').click();
-  await expect(page.locator('#goalsPg')).toHaveClass(/on/);
-  await expect(page.locator('#metricsPg')).not.toHaveClass(/on/);
-  await page.locator('#tbHome').click();
-  await page.evaluate(() => { setCfg('goals', false); });
-  await expect(page.locator('#tbMetrics')).toBeVisible();
   await page.locator('#tbMetrics').click();
   await expect(page.locator('#metricsPg')).toHaveClass(/on/);
-  await expect(page.locator('#metricsPg .mt-sw')).toHaveCount(0);
+  await expect(page.locator('#tbMetrics')).toHaveAttribute('aria-current', 'page');
+  await page.locator('#tbHome').click();
+  await expect(page.locator('#metricsPg')).not.toHaveClass(/on/);
   noErrors(errors);
 });

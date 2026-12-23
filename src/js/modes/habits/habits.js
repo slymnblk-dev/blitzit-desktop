@@ -69,7 +69,6 @@ function ciCard__core(){
 function rhythmSide(){return hkCall('rhythmSide',rhythmSide__core,this,arguments)}
 function rhythmSide__core(){let h='';
   if(habitsOn()){const n=hbOpenToday().length;h+=`<button class="s-list s-home s-inbox ${rhOn?'on':''}" id="sRhythm" title="Habits">${RH_ICON}<span class="s-name">Habits</span>${n?`<span class="n">${n}</span>`:''}</button>`}
-  if(goalsOn()){const n=gAll().length;h+=`<button class="s-list s-home s-inbox ${typeof glOn!=='undefined'&&glOn?'on':''}" id="sGoals" title="Goals">${G_FLAG}<span class="s-name">Goals</span>${n?`<span class="n">${n}</span>`:''}</button>`}
   return h}
 function hbOpenHabits(){openRhythm()}
 
@@ -77,7 +76,7 @@ function hbOpenHabits(){openRhythm()}
 document.body.insertAdjacentHTML('beforeend','<div class="inbox-pg rh-pg" id="rhythmPg" role="region" aria-label="Habits"><div class="ib-in" id="rhIn"></div></div>');
 function openRhythm(){
   if(!habitsOn())return;
-  if(ibOn)closeInbox();if(typeof closeGoals==='function')closeGoals();if(typeof closeSearch==='function')closeSearch();
+  if(ibOn)closeInbox();if(typeof closeSearch==='function')closeSearch();
   rhOn=true;drawRhythm();$('rhythmPg').classList.add('on');document.body.classList.add('ib-open');
   $('rhythmPg').scrollTop=0;haptic(5);if(typeof renderDesk==='function')renderDesk();
 }
@@ -186,7 +185,7 @@ $('hbDel').onclick=()=>{const d=hbDraft;if(!d||!d.id)return;const h=hbById(d.id)
     onYes:()=>{closeSheets();const inSet=settingsOpen();commit(()=>{S.habits=S.habits.filter(x=>x!==h)},`${h.name} deleted`);if(inSet)drawSettings()}})};
 
 /* ---------- Settings → Modes ---------- */
-function modesSummary(){const on=[habitsOn()&&'Habits',goalsOn()&&'Goals'].filter(Boolean);return on.length?`${on.join(' and ')} on`:'All off'}
+function modesSummary(){const on=[habitsOn()&&'Habits'].filter(Boolean);return on.length?`${on.join(' and ')} on`:'All off'}
 function habitsSetPage(){
   const hs=hbAll();
   const row=h=>`<button class="link-row" data-hbe="${h.id}"><span class="hs-n">${hbName(h)}</span><span class="hint">${daysLabel(h.days)}${CHEV}</span></button>`,free=hs.filter(h=>!h.space);

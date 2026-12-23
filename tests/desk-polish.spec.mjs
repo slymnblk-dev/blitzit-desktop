@@ -3,7 +3,7 @@
 import { test, expect } from '@playwright/test';
 import { openApp, noErrors } from './helpers.mjs';
 test.use({ viewport: { width: 1440, height: 900 } });
-const on = page => page.evaluate(() => { Object.assign(S.cfg, { ui: 'flow', habits: true, goals: true, mx: true, wins: true }); save(); applySettings(); render() });
+const on = page => page.evaluate(() => { Object.assign(S.cfg, { habits: true, mx: true }); save(); applySettings(); render() });
 
 test('② sidebar: Spaces come before Modes, mode rows are shorter, and a folded section stays folded on a mode page', async ({ page }) => {
   const errs = await openApp(page); await on(page);
@@ -21,10 +21,10 @@ test('② sidebar: Spaces come before Modes, mode rows are shorter, and a folded
   noErrors(errs);
 });
 
-test('③ Habits, Goals and Metrics share one width and title size; empty states are one calm card', async ({ page }) => {
+test('③ Habits and Metrics share one width and title size; empty states are one calm card', async ({ page }) => {
   const errs = await openApp(page); await on(page);
   const shell = [];
-  for (const [open, pg, h] of [['openRhythm', '#rhythmPg', '.hp-h'], ['openGoals', '#goalsPg', '.ib-h,.hp-h'], ['openMetrics', '#metricsPg', '.mt2-h,.hp-h']]) {
+  for (const [open, pg, h] of [['openRhythm', '#rhythmPg', '.hp-h'], ['openMetrics', '#metricsPg', '.mt2-h,.hp-h']]) {
     await page.evaluate(f => window[f](), open); await expect(page.locator(pg)).toHaveClass(/on/);
     shell.push(await page.evaluate(([pg, h]) => { const i = document.querySelector(pg + ' .ib-in').getBoundingClientRect(), t = document.querySelector(pg + ' h1'); return [Math.round(i.width), Math.round(i.x), getComputedStyle(t).fontSize] }, [pg, h]));
   }
@@ -46,15 +46,15 @@ test('④ Today column: thin frame, Win the day stays coral like live (0.340) in
     const go = page.locator('#colGo'); await expect(go).toBeVisible();
     const [bg, text, frame] = await page.evaluate(() => [getComputedStyle($('colGo')).backgroundColor, getComputedStyle(document.body).color, getComputedStyle(document.querySelector('.col[data-s="today"]')).boxShadow]);
     expect(bg).not.toBe(text);                                // 0.340: coral again, the board must not change
-    expect(frame).toMatch(/0px 0px 0px 1px inset/);
+    expect(frame).toMatch(/0px 0px 0px 1\.5px inset/);
   }
   noErrors(errs);
 });
 
 // ---------- 0.336 round 2 ----------
-test('⑤ Plan, Wins, Routines, Journal and Funnel: no date line above the title; the date sits in the line under it', async ({ page }) => {
-  const errs = await openApp(page); await page.evaluate(() => { Object.assign(S.cfg, { ui: 'flow', plan: true, wins: true, routines: true, journal: true, funnel: true }); save(); applySettings(); render() });
-  for (const [f, pg, head] of [['openPlan', '#planPg', '.pn-head'], ['openWins', '#winsPg', '.wn-head'], ['openRoutines', '#routinesPg', '.rt-head'], ['openJournal', '#journalPg', '.jr-head'], ['openFunnel', '#funnelPg', '.fn-head']]) {
+test('⑤ Journal and Funnel: no date line above the title; the date sits in the line under it', async ({ page }) => {
+  const errs = await openApp(page); await page.evaluate(() => { Object.assign(S.cfg, { journal: true, funnel: true }); save(); applySettings(); render() });
+  for (const [f, pg, head] of [['openJournal', '#journalPg', '.jr-head'], ['openFunnel', '#funnelPg', '.fn-head']]) {
     await page.evaluate(f => window[f](), f); await expect(page.locator(pg)).toHaveClass(/on/);
     await expect(page.locator(`${pg} ${head} .pg-eye`)).toHaveCount(0);
     await expect(page.locator(`${pg} ${head} .pg-sum`)).not.toBeEmpty();
@@ -73,13 +73,9 @@ test('⑥ Vision on a computer: title first, board picker under it still opens, 
   noErrors(errs);
 });
 
-test('⑦⑧ use the width: Wins jar full width when empty, 3 routine cards in a row, funnel shapes 2×2, Inbox halves equal', async ({ page }) => {
-  const errs = await openApp(page); await page.evaluate(() => { Object.assign(S.cfg, { wins: true, routines: true, funnel: true, inbox: true }); save(); applySettings(); render() });
+test('⑦⑧ use the width: funnel shapes 2×2, Inbox halves equal', async ({ page }) => {
+  const errs = await openApp(page); await page.evaluate(() => { Object.assign(S.cfg, { funnel: true, inbox: true }); save(); applySettings(); render() });
   const w = sel => page.locator(sel).first().evaluate(e => Math.round(e.getBoundingClientRect().width));
-  await page.evaluate(() => openWins()); expect(await w('#winsPg .wn-l')).toBe(await w('#winsPg .wn-grid'));
-  await page.evaluate(() => openRoutines());
-  const ys = await page.locator('#routinesPg .rt-tpl').evaluateAll(es => es.map(e => Math.round(e.getBoundingClientRect().y)));
-  expect(new Set(ys).size).toBe(1);
   await page.evaluate(() => openFunnel());
   const fy = await page.locator('#funnelPg .fn-tpl').evaluateAll(es => es.map(e => Math.round(e.getBoundingClientRect().y)));
   expect(new Set(fy).size).toBe(2);

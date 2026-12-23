@@ -3,20 +3,17 @@ import { test, expect } from '@playwright/test';
 import { openApp, noErrors } from './helpers.mjs';
 
 const seedHome = () => {
-  S.cfg.habits = true; S.cfg.goals = true; S.cfg.routines = true;
+  S.cfg.habits = true;
   const k = today();
   S.habits = ['Drink water', 'Read 10 pages', 'Walk'].map((n, i) => ({ id: 'h' + i, name: n, e: '', space: null, days: [0, 1, 2, 3, 4, 5, 6], done: i ? {} : { [k]: 1 }, created: Date.now() - 864e6 }));
-  S.goals = [{ id: 'g1', name: 'Run a half marathon', e: '', space: null, why: '', due: '', created: Date.now(), star: true, ms: [{ id: 'm1', t: '10 km', done: true }, { id: 'm2', t: '15 km', done: false }] }];
   save(); applySettings(); goHome(); render();
 };
 
-test('⑰ phone Home: Also today is one card by default — goal ring with what is next, habit ticks you can tap; spaces are two-up tiles', async ({ page }) => {
+test('⑰ phone Home: Also today is one card by default — habit ticks you can tap; spaces are two-up tiles', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   const errs = await openApp(page);
   await page.evaluate(seedHome);
   const card = page.locator('#homeView .also-in');
-  await expect(card.locator('.ns-card .dh-ring')).toHaveCount(1);
-  await expect(card.locator('.ns-card')).toContainText('Next: 15 km');
   await expect(card.locator('.hw-ticks .hw-tk')).toHaveCount(3);
   await expect(card.locator('.hw-ticks .hw-tk.on')).toHaveCount(1);
   await card.locator('.hw-ticks .hw-tk:not(.on)').first().click();
@@ -38,14 +35,12 @@ test('⑰ a habits style picked before (one at a time) is kept', async ({ page }
   noErrors(errs);
 });
 
-test('⑱ computer Home: goal and habits are cards side by side; habits tick right there; the hero names what comes next', async ({ page }) => {
+test('⑱ computer Home: habits are a card; they tick right there; the hero names what comes next', async ({ page }) => {
   await page.setViewportSize({ width: 1400, height: 900 });
   const errs = await openApp(page);
   await page.evaluate(seedHome);
   const cards = page.locator('#dHome .cm-grid .cm-card');
-  expect(await cards.count()).toBeGreaterThanOrEqual(2);
-  const [a, b] = await cards.evaluateAll(c => c.slice(0, 2).map(x => x.getBoundingClientRect().top));
-  expect(Math.abs(a - b)).toBeLessThan(2);
+  expect(await cards.count()).toBeGreaterThanOrEqual(1);
   await page.locator('#dHome .cm-hab .cm-hb:not(.on)').first().click();
   await expect.poll(() => page.evaluate(() => S.habits.filter(h => h.done[today()]).length)).toBe(2);
   await expect(page.locator('#dHome .cm-up .cm-ut small')).toContainText('then');
@@ -129,26 +124,4 @@ test('QA 0.343: ending the quick tour right after a step no longer throws when t
   noErrors(errs);
 });
 
-test('㉙ Flow Today card E1: "1 of N today · Then <next> +N" and Start shows the time; Done and Later still work', async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 844 });
-  const errs = await openApp(page);
-  await page.evaluate(() => { S.cfg.ui = 'flow'; save(); applySettings(); goHome(); render(); });
-  const acts = page.locator('#homeView .fl-acts');
-  await expect(acts.locator('.fl-then')).toContainText('Then');
-  const est = await page.evaluate(() => { const id = +document.querySelector('#homeView .fl-acts').dataset.flt; return fmt(S.tasks.find(t => t.id === id).est); });
-  await expect(acts.locator('.fl-go')).toContainText(`Start · ${est}`);
-  const id = +(await acts.getAttribute('data-flt'));
-  await acts.locator('[data-fllater]').click();
-  expect(await page.evaluate(i => S.tasks.find(t => t.id === i).stage, id)).toBe('week');
-  noErrors(errs);
-});
 
-test('Modes page: the Moments card reads as on while its switch is on (0.345 fix)', async ({ page }) => {
-  const errs = await openApp(page);
-  await page.evaluate(() => { openSettings(); setView = 'modes'; drawSettings(); });
-  const mo = page.locator('#setIn .md-card[data-md="moments"]');
-  await expect(mo).toHaveClass(/\bon\b/);
-  await page.evaluate(() => { S.cfg.moments = false; drawSettings(); });
-  await expect(mo).not.toHaveClass(/\bon\b/);
-  noErrors(errs);
-});

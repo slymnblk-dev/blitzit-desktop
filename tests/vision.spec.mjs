@@ -124,29 +124,6 @@ test('areas filter the board; a new area can be added; 40 cards is the most', as
   noErrors(errors);
 });
 
-test('goal cards show progress and an Achieved stamp; "Also make it a goal" links the new goal', async ({ page }) => {
-  await desk(page);
-  const errors = await openApp(page);
-  await on(page, { goals: true });
-  await page.evaluate(() => { S.goals = [{ id: 'g1', name: 'Run a half marathon', e: '', space: S.spaces[0].id, why: '', due: '', created: Date.now(), ms: [{ id: 'm0', t: 'A', done: true }, { id: 'm1', t: 'B', done: false }] }]; save(); openVision(); });
-  await page.locator('#visionPg [data-vbnew]').first().click();
-  await page.locator('#vbSheet [data-vbk="goal"]').click();
-  await page.locator('#vbSheet [data-vbg="g1"]').click();
-  await page.locator('#vbSave').click();
-  await expect(page.locator('#visionPg .vb-goal .vb-gn')).toHaveText('Run a half marathon');
-  await expect(page.locator('#visionPg .vb-goal .vb-gs')).toContainText('Next: B');
-  await page.evaluate(() => { S.goals[0].done = true; save(); render(); });
-  await expect(page.locator('#visionPg .vb-goal .vb-stamp')).toHaveText('Achieved');
-  // a quote becomes a goal: the goal setup opens with its words, and the new goal is linked back
-  await page.evaluate(() => openVbCard(null, 'quote'));
-  await page.locator('#vbText').fill('Learn Spanish');
-  await page.locator('#vbSheet [data-vbmk]').click();
-  await expect.poll(() => page.evaluate(() => typeof gsOn !== 'undefined' && gsOn)).toBe(true);
-  expect(await page.evaluate(() => gsD.name)).toBe('Learn Spanish');
-  await page.evaluate(() => { S.goals.push({ id: 'g2', name: 'Learn Spanish', e: '', space: null, why: '', due: '', created: Date.now(), ms: [] }); closeSetup(); render(); });
-  expect(await page.evaluate(() => S.vision.find(c => c.t === 'Learn Spanish').g)).toBe('g2');
-  noErrors(errors);
-});
 
 test('Morning look plays the board full screen (next, pause, Esc); Home shows today\'s vision', async ({ page }) => {
   await phone(page);

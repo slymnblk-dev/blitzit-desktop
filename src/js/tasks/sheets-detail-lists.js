@@ -93,7 +93,6 @@ function drawDetail(){
     P('est',`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>${fmt(t.est)}`)+
     P('repeat',`${I_REP}${t.repeat==='none'?'Repeat':rp.name}`,t.repeat==='none')+
     (priOn()?P('pri',priOf(t)?`${priIcon(priOf(t).n)}${priOf(t).name}`:`${priIcon(0)}Priority`,!priOf(t)):'')+impPill(t,P)+
-    (goalPill(t,P))+
     (typeof mxPill==='function'?mxPill(t,P):'')+
     (secOn()&&t.stage!=='done'&&secsForTask(t).length?P('sec',`${I_SEC}${secOfTask(t)?esc(secOfTask(t).name):'Section'}`,!secOfTask(t)):'')+
     (tagsOn()?P('tags',tagsOf(t).length?`${I_TAG}${tagsOf(t).map(n=>`<span class="pl-tg">#${esc(n)}</span>`).join('')}`:`${I_TAG}Tags`,!tagsOf(t).length):'');
@@ -103,7 +102,7 @@ function drawDetail(){
     const q=(k,v,label,on)=>`<button class="dq${on?' on':''}" data-dq="${k}|${v}" aria-pressed="${on}">${label}</button>`;
     const r=(lbl,c)=>`<div class="dt-row"><span class="dt-l">${lbl}</span>${c}</div>`;
     const more=(t.repeat==='none'?P('repeat',`${I_REP}Repeat`,true):P('repeat',`${I_REP}${rp.name}`))+
-      (priOn()?P('pri',priOf(t)?`${priIcon(priOf(t).n)}${priOf(t).name}`:`${priIcon(0)}Priority`,!priOf(t)):'')+impPill(t,P)+goalPill(t,P)+
+      (priOn()?P('pri',priOf(t)?`${priIcon(priOf(t).n)}${priOf(t).name}`:`${priIcon(0)}Priority`,!priOf(t)):'')+impPill(t,P)+
       (typeof mxPill==='function'?mxPill(t,P):'')+
       (secOn()&&t.stage!=='done'&&secsForTask(t).length?P('sec',`${I_SEC}${secOfTask(t)?esc(secOfTask(t).name):'Section'}`,!secOfTask(t)):'')+
       (tagsOn()?P('tags',tagsOf(t).length?`${I_TAG}${tagsOf(t).map(n=>`<span class="pl-tg">#${esc(n)}</span>`).join('')}`:`${I_TAG}Tags`,!tagsOf(t).length):'');
@@ -123,7 +122,6 @@ function drawDetail(){
       repeat:()=>REPEATS.map(r=>pk(t.repeat===r.id,r.id,r.name)).join(''),
       pri:()=>pk(!priOf(t),'','None')+PRIS.map(p=>`<button class="pk pk-pri ${t.pri===p.id?'on':''}" data-v="${p.id}">${priIcon(p.n)}${p.name}</button>`).join(''),
       imp:()=>impPicks(t,pk),
-      goal:()=>goalPicks(t,pk),
       mx:()=>mxPicks(t),
       sec:()=>pk(!secOfTask(t),'','No section')+secsForTask(t).map(s=>pk((secOfTask(t)||{}).id===s.id,s.id,s.name)).join(''),
       tags:()=>{const lt=ltags(l),on=n=>tagsOf(t).some(x=>tagKey(x)===tagKey(n));
@@ -170,7 +168,6 @@ function dApply(k,v,t){
   else if(k==='pri'){if(v)t.pri=v;else delete t.pri}
   else if(k==='imp'){if(+v)t.imp=+v;else delete t.imp}
   else if(k==='sec'){if(v)t.sec=v;else delete t.sec}
-  else if(k==='goal'){if(String(v)!==String(t.goal))delete t.ms;if(v)t.goal=v;else delete t.goal}
   if(k!=='stage'){save();render()}
   drawDetail();
 }
@@ -435,14 +432,8 @@ function checkNewDay(){
   runCleanup(false);
   const d=today();if(S.lastDay===d)return;
   S.lastDay=d;
-  const left=S.tasks.filter(t=>t.stage==='today'&&shown(t)&&!(t.showFrom===d));
   render();
-  if(!left.length||anyOpen()||!S.cfg.checkin)return;
-  $('resetTxt').textContent=`${left.length} ${left.length===1?'task':'tasks'} left over from yesterday. Keep ${left.length===1?'it':'them'} for today?`;
-  openSheet('resetSheet');
-  $('keepBtn').onclick=()=>{closeSheets();haptic(6)};
-  $('weekBtn').onclick=()=>{closeSheets();commit(()=>left.forEach(t=>t.stage='week'),`Moved ${left.length} to ${STAGES[1].name}`)};
 }
-document.addEventListener('visibilitychange',()=>{if(!document.hidden){checkNewDay();if(F.on){if(F.tide)tideTick();else step();if(S.cfg.wake)lockScreen()}}});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){checkNewDay();if(F.on){step();if(S.cfg.wake)lockScreen()}}});
 
 

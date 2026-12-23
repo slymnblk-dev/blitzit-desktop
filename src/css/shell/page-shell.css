@@ -35,10 +35,6 @@
   #vbIn .vb-head2 .vb-tools{margin-left:0;flex-wrap:nowrap}
   #vbIn .vb-add{background:var(--text)!important;color:var(--bg)!important;box-shadow:none!important}
   /* ⑦ use the width */
-  #winsPg .wn-grid:has(>.wn-r:empty){grid-template-columns:minmax(0,1fr)}
-  #routinesPg .rt-grid.rt-one,#routinesPg .rt-one .rt-l{max-width:none;width:100%;display:block}
-  #routinesPg .rt-empty .rt-tpls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
-  #routinesPg .rt-empty .rt-tpl{flex-direction:column;align-items:flex-start;justify-content:space-between;gap:14px;min-height:132px;padding:18px}
   #funnelPg .ib-in{max-width:980px!important;margin-left:auto;margin-right:auto;padding-left:40px;padding-right:40px}
   #funnelPg .fn-setup{max-width:none}
   #funnelPg .fn-tpls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}

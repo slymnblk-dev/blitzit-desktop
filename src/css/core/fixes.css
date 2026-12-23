@@ -4,7 +4,7 @@
 .title,.f-title,.d-title,.pv-t{overflow-wrap:anywhere}
 .d-title{overflow:hidden;scrollbar-width:none} /* it grows with the text, so never a scrollbar */
 .s-list .s-name{flex:1;min-width:0}.s-list .n{flex:none}
-.focus.sum .fsw,.focus.sum .pip-btn{visibility:hidden}
+.focus.sum .pip-btn{visibility:hidden}
 .in-step{touch-action:pan-y}
 .top{gap:10px}.top-l{flex:none}.top-r{min-width:0;flex:1;justify-content:flex-end}.top .icon-btn{flex:none}.top .chip{min-width:0;flex:0 1 auto}
 .dsheet .subs{overscroll-behavior:auto}
@@ -16,15 +16,8 @@
   .f-time{font-size:56px!important;margin:10px 0 8px!important}
   .f-steps{margin-top:8px}.fs-list{max-height:34vh}.fs-r{min-height:40px}
   .f-next{display:none}
-  .f-btn{width:50px;height:50px}.f-done{height:50px}
-  .tide .t-main .f-title{font-size:24px;-webkit-line-clamp:1}
-  .tide .t-orb{width:min(120px,30vh)!important;height:min(120px,30vh)!important;margin:4px auto!important}
-  .tide .t-main .f-up{display:none}.tide .f-steps{margin-top:6px}.tide .t-cap{margin-top:4px}
-  .tide .t-ctl .f-btn{width:46px;height:46px}.tide .t-ctl .f-done{height:46px}
-  .tide .t-time{font-size:34px!important}
-  .tide .t-ch{margin-top:6px}
-  .tide{overflow-y:auto}.tide .t-main{flex:none;justify-content:flex-start}.tide .t-main>*,.tide .t-ctl,.tide .t-top{flex-shrink:0}
-  .tide .t-ctl{margin-top:10px}
+  .f-btn{width:50px;height:50px}.f-done{height:50px}.tide .f-steps{margin-top:6px}
+  .tide{overflow-y:auto}
 }
 .pv-badge{position:fixed;left:50%;top:calc(8px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:95;padding:5px 12px;border-radius:999px;background:#FF5C8A;color:#fff;font:700 11px/1.2 system-ui,sans-serif;letter-spacing:.04em;text-transform:uppercase;pointer-events:none;opacity:.92;box-shadow:0 4px 14px rgba(0,0,0,.25)}
 /* ---------- full width (computers) ---------- */
@@ -379,14 +372,7 @@ body.idle .col-add.typing{opacity:1!important}
 .sec-add-row .ca-in{flex:1;min-width:0;border:0;padding:0;background:none;color:var(--text);font:inherit;font-weight:500;outline:none}
 
 /* Settings → Focus: a Wave preview when the Wave look is chosen */
-.fc-prev.wave{justify-content:flex-start;gap:16px;height:110px}
-.fw-orb{position:relative;flex:none;width:78px;height:78px;border-radius:50%;border:2px solid color-mix(in srgb,var(--pi) 22%,transparent);overflow:hidden;display:grid;place-items:center;background:color-mix(in srgb,var(--pi) 6%,transparent)}
-.fw-orb i{position:absolute;left:-50%;top:42%;width:200%;height:200%;border-radius:42%;background:color-mix(in srgb,var(--pi) 16%,transparent);animation:fwWave 6s linear infinite}
-.fw-orb b{position:relative;display:flex;align-items:baseline;gap:2px;font-size:28px;font-weight:800;letter-spacing:-.04em}
-.fw-orb small{font-size:12px;font-weight:800;opacity:.6;letter-spacing:0}
-.fw-t{flex:1;min-width:0;font-size:17px;font-weight:800;letter-spacing:-.02em;opacity:.9}
 @keyframes fwWave{to{transform:rotate(360deg)}}
-@media (prefers-reduced-motion:reduce){.fw-orb i{animation:none}}
 
 /* Settings → Lists: each space is a titled group with its own tinted card */
 .set-lists .lg{margin-top:30px}
@@ -402,24 +388,7 @@ body.idle .col-add.typing{opacity:1!important}
 .set-lists .lg-new svg{width:14px;height:14px}
 
 /* focus sounds: 🎧 button + menu */
-.amb-btn{position:relative}
-.amb-btn svg{width:19px;height:19px}
-.amb-dot{position:absolute;top:7px;right:7px;width:7px;height:7px;border-radius:50%;background:currentColor;transform:scale(0);transition:transform .25s cubic-bezier(.3,1.6,.5,1)}
-.amb-btn.playing .amb-dot{transform:scale(1);animation:ambPulse 2.4s ease-in-out infinite}
 @keyframes ambPulse{50%{opacity:.35}}
-body.no-amb .amb-btn{display:none!important}
-.amb-pop{position:fixed;z-index:1500;width:min(320px,calc(100vw - 20px));padding:14px;border-radius:20px;background:rgba(18,19,22,.86);backdrop-filter:blur(18px) saturate(1.3);-webkit-backdrop-filter:blur(18px) saturate(1.3);color:#F3F2EE;box-shadow:0 24px 60px rgba(0,0,0,.4);border:1px solid rgba(255,255,255,.08);
-  opacity:0;transform:translateY(-6px) scale(.98);transform-origin:top right;transition:opacity .18s,transform .22s cubic-bezier(.2,.8,.2,1)}
-.amb-pop.on{opacity:1;transform:none}
-.amb-h{font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:rgba(243,242,238,.55);margin:2px 4px 10px}
-.amb-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
-.amb-o{display:flex;align-items:center;gap:9px;padding:10px 11px;border-radius:14px;background:rgba(255,255,255,.05);font-size:15px;font-weight:600;color:inherit;text-align:left;transition:background .15s,box-shadow .15s}
-.amb-o:hover{background:rgba(255,255,255,.1)}
-.amb-o.on{background:rgba(255,255,255,.16);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.55)}
-.amb-i{width:22px;text-align:center;font-size:17px;line-height:1}
-.amb-vol{display:flex;align-items:center;gap:10px;margin:12px 4px 2px;color:rgba(243,242,238,.7)}
-.amb-vol svg{width:18px;height:18px;flex:none}
-.amb-vol input{flex:1;accent-color:#F3F2EE;height:4px}
 
 /* list editor: show every space as a choice (wrap, no sideways scrolling) */
 
@@ -479,35 +448,6 @@ body.no-amb .amb-btn{display:none!important}
 
 /* ---------- themes: picker cards with a tiny board drawn in each look ---------- */
 @media (min-width:900px){.side{background:var(--side,transparent)}}
-.thp{margin:-2px 0 12px}
-.thg{display:flex;flex-direction:column;gap:10px;margin-bottom:18px}
-.thg:last-child{margin-bottom:4px}
-.thg-h{display:flex;align-items:baseline;justify-content:space-between;gap:10px;font-size:13px;font-weight:800}
-.thg-h small{font-size:12px;font-weight:500;color:var(--muted)}
-.thg-h em{font-style:normal;font-size:12px;font-weight:800;letter-spacing:.04em;color:var(--today-ink);display:flex;align-items:center;gap:6px}
-.thg-h em::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
-.thg-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
-.thc{position:relative;display:flex;flex-direction:column;gap:8px;padding:6px 6px 10px;border-radius:14px;background:var(--surface);box-shadow:0 0 0 1px var(--line);text-align:left;color:var(--text);transition:transform .2s cubic-bezier(.2,.8,.2,1),box-shadow .2s}
-.thc:hover{transform:translateY(-2px);box-shadow:0 0 0 1px var(--line),0 10px 24px -14px rgba(0,0,0,.45)}
-.thc:active{transform:scale(.98)}
-.thc.on{box-shadow:0 0 0 2px var(--text)}
-.thc:focus-visible{outline:2px solid var(--today);outline-offset:2px}
-.thc-pv{display:flex;height:66px;border-radius:14px;overflow:hidden}
-.thc-sd{width:24%;display:flex;flex-direction:column;gap:4px;padding:8px 5px}
-.thc-sd i{display:block;height:3px;border-radius:2px;opacity:.7}.thc-sd i:first-child{width:80%;opacity:1}.thc-sd i:nth-child(2){width:60%}.thc-sd i:nth-child(3){width:70%}
-.thc-bd{flex:1;display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:8px 6px 6px}
-.thc-c{display:flex;flex-direction:column;gap:4px;border-radius:5px;padding:2px}
-.thc-c b{display:block;height:3px;border-radius:2px}
-.thc-c i{display:block;height:7px;border-radius:2px}
-.thc-c em{display:block;height:6px;border-radius:4px;margin-top:auto}
-.thc-n{display:flex;flex-direction:column;gap:1px;padding:0 4px}
-.thc-n b{font-size:15px;font-weight:800;letter-spacing:-.01em}
-.thc-n small{font-size:12px;color:var(--muted)}
-.thc-ok{position:absolute;top:12px;right:12px;width:20px;height:20px;border-radius:50%;background:var(--text);display:grid;place-items:center;opacity:0;transform:scale(.6);transition:opacity .2s,transform .2s}
-.thc-ok svg{width:13px;height:13px;fill:none;stroke:var(--bg);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
-.thc.on .thc-ok{opacity:1;transform:none}
-@media (max-width:420px){.thg-row{gap:7px}.thc-n small{display:none}.thc-pv{height:56px}}
-.thc.on:hover{box-shadow:0 0 0 2px var(--text),0 10px 24px -14px rgba(0,0,0,.45)}
 /* Account tab: a small dot when tasks aren't backed up yet */
 .you-tabs button{position:relative}
 .yt-dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--week);margin-left:6px;vertical-align:2px}
@@ -853,12 +793,6 @@ body.no-amb .amb-btn{display:none!important}
 @media (prefers-reduced-motion:reduce){.inbox-pg,.ib-p{transition:none!important}}
 
 /* ---------- Weekly review ---------- */
-.rv-card{display:flex;align-items:center;gap:14px;margin:0 0 16px;padding:14px 14px 14px 16px;border-radius:20px;background:var(--surface);box-shadow:0 0 0 1px var(--line);animation:cardIn .45s cubic-bezier(.2,.8,.2,1) both}
-.app .rv-card{margin:0 0 12px}
-.rv-ic{width:38px;height:38px;border-radius:14px;display:grid;place-items:center;flex:none;background:color-mix(in srgb,var(--done) 16%,transparent);color:var(--done)}
-.rv-ic svg{width:19px;height:19px}
-.rv-t{flex:1;min-width:0;display:flex;flex-direction:column}
-.rv-t b{font-size:15px;font-weight:800}.rv-t small{font-size:13px;color:var(--muted);margin-top:1px}
 .rv-skip{height:38px;padding:0 12px;border-radius:14px;color:var(--muted);font-weight:600;font-size:15px}
 .rv-skip:hover{color:var(--text);background:var(--surface2)}
 .rv-go{height:38px;padding:0 16px;border-radius:14px;background:var(--text);color:var(--bg);font-weight:800;font-size:15px}
@@ -867,37 +801,6 @@ body.no-amb .amb-btn{display:none!important}
 .review-pg .ib-in{max-width:560px;padding-bottom:0}
 .rv-eye{font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-top:14px}
 .rv-h{font-size:44px;font-weight:800;letter-spacing:-.045em;margin:8px 0 10px;line-height:1}
-.rv-sum{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin:0;color:var(--muted);font-size:15px}
-.rv-sum b{color:var(--text);font-weight:800;font-variant-numeric:tabular-nums}
-.rv-sum i{width:4px;height:4px;border-radius:50%;background:var(--muted);opacity:.5}
-.rv-sec{margin-top:30px}
-.rv-sec h3{display:flex;align-items:center;gap:8px;margin:0 0 8px 2px;font-size:12px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
-.rv-sec h3 span{letter-spacing:0;font-size:12px;padding:2px 7px;border-radius:999px;background:var(--surface2);color:var(--text)}
-.rv-p{margin:-2px 2px 12px;color:var(--muted);font-size:15px;line-height:1.5}
-.rv-card2{background:var(--surface);border-radius:20px;overflow:hidden}
-.rv-fin{padding:6px 16px}
-.rv-fr{display:flex;align-items:center;gap:12px;padding:9px 0;font-size:15px;color:var(--muted);min-width:0}
-.rv-fr span:last-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.rv-ck{width:18px;height:18px;border-radius:50%;background:var(--done);color:#0F1013;display:grid;place-items:center;flex:none}.rv-ck svg{width:11px;height:11px}
-.rv-more{padding:4px 0 10px 30px;font-size:13px;color:var(--muted)}
-.rv-row{display:flex;align-items:center;gap:12px;padding:13px 10px 13px 16px;border-top:1px solid var(--line);transition:opacity .26s,transform .26s,height .26s}
-.rv-row:first-child{border-top:0}
-.rv-row.leaving{opacity:0;transform:translateX(14px)}
-.rv-tt{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
-.rv-tt b{font-size:15px;font-weight:600;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.rv-tt small{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden}
-.rv-tt small i{width:7px;height:7px;border-radius:2px;flex:none}
-.rv-acts{display:flex;gap:2px;flex:none}
-.rv-acts button{width:38px;height:38px;border-radius:14px;display:grid;place-items:center;color:var(--muted);transition:background .15s,color .15s}
-.rv-acts button svg{width:18px;height:18px}
-.rv-acts button:hover{background:var(--surface2);color:var(--text)}
-.rv-link{display:flex;align-items:center;gap:14px;width:100%;padding:14px 16px;border-radius:20px;background:var(--surface);text-align:left;transition:background .15s}
-.rv-link:hover{background:var(--surface2)}
-.rv-li{width:38px;height:38px;border-radius:14px;background:var(--surface2);display:grid;place-items:center;flex:none}.rv-li svg{width:19px;height:19px}
-.rv-lt{flex:1;display:flex;flex-direction:column}.rv-lt b{font-size:15px;font-weight:800}.rv-lt small{font-size:13px;color:var(--muted)}
-.rv-link>svg{width:16px;height:16px;color:var(--muted)}
-.rv-foot{position:sticky;bottom:0;margin-top:30px;padding:16px 0 calc(20px + env(safe-area-inset-bottom,0px));background:linear-gradient(to bottom,transparent,var(--bg) 30%)}
-.rv-done{margin-top:0!important;background:var(--text)!important;color:var(--bg)!important}
 
 .is-idea .d-complete{background:var(--text);color:var(--bg)}
 

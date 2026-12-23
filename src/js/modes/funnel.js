@@ -135,7 +135,7 @@ function drawFunnel(){if(!fnOn)return;const pg=$('funnelPg'),y=pg.scrollTop,sp=f
   const pill=(on,attr,ic,lbl)=>on?`<button class="icon-btn fn-pill" ${attr} aria-label="${lbl}" title="${lbl}">${ic}</button>`:'';
   $('fnIn').innerHTML=`${top}<div class="fn-head"><div>${fnDayNav()}<h1 class="ib-h wn-h">Funnel</h1><div class="pg-sum">${sum}</div></div>
       <div class="fn-tools">${past?`<button class="fn-soft fn-today" data-fnday="0">Back to today</button>`:''}
-      <span class="fn-tr">${past?'':pill(typeof planOn==='function'&&planOn(),'data-fnplan',FN_SUN,'Plan the day')+pill(typeof journalOn==='function'&&journalOn(),'data-fnjr',FN_MOON,'Close the day')}
+      <span class="fn-tr">${past?'':pill(typeof journalOn==='function'&&journalOn(),'data-fnjr',FN_MOON,'Evening line')}
       <button class="icon-btn fn-gear" data-fnedit aria-label="Edit steps">${FN_GEAR}</button></span></div></div>
     <div class="fn-grid"><div class="fn-l"><div class="fn-bars" role="group" aria-label="Steps">${m.steps.map((s,i)=>fnRow(s,i,m)).join('')}</div>${fnAsk?fnAskHTML(m):''}${fnGoalsHTML()}</div>${fnPanel(m)}</div>`;
   pg.scrollTop=y}
@@ -161,7 +161,6 @@ function fnTick(id){const t=S.tasks.find(x=>String(x.id)===String(id));if(!t)ret
   drawFunnel()}
 /* the whole funnel done today: one Win in the jar (Wins mode), once a day */
 function fnWin(){const c=fnCfg(),sp=fnSpace();if(!c||!sp||c.won===today())return;c.won=today();
-  if(typeof winsOn==='function'&&winsOn()){S.wins=S.wins||[];const n=fnSteps().reduce((a,s)=>a+fnSum(fnDoneTasks(s.list)),0);S.wins.push({id:newId(),t:`Funnel done · ${sp.name}`,sub:`${n} finished across ${fnSteps().length} steps`,at:Date.now(),kind:'big'})}
   save();try{sfx('done')}catch(e){}}
 /* after a tick: say quietly what changed (a step filled, the next one opened) and let the new step glow once */
 function fnAfterTick(m0,m1){const filled=m1.stats.findIndex((s,k)=>s.full&&m0.stats[k]&&!m0.stats[k].full),opened=m1.open.findIndex((o,k)=>o&&!m0.open[k]);
@@ -186,7 +185,6 @@ $('funnelPg').addEventListener('click',e=>{const T=x=>e.target.closest(x);
   const tp=T('[data-fntpl]');if(tp)return fnFromTpl(FN_TPL[+tp.dataset.fntpl]);
   const dy=T('[data-fnday]');if(dy){const d=+dy.dataset.fnday;if(!d){fnDay=null}else{const x=new Date(fnKey()+'T12:00:00');x.setDate(x.getDate()+d);const k=dkey(x);fnDay=k>=today()?null:k}
     fnAsk=null;fnShowDone=false;haptic(4);return drawFunnel()}
-  if(T('[data-fnplan]'))return openPlan();
   if(T('[data-fnjr]'))return openJournal();
   if(T('[data-fnedit]')){fnEdit=!fnEdit;haptic(4);drawFunnel();$('funnelPg').scrollTop=0;return}
   if(T('[data-fnfree]')){haptic(5);setCfg('fnFree',!S.cfg.fnFree);return drawFunnel()}

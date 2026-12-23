@@ -7,27 +7,17 @@ const hlWide=()=>matchMedia('(min-width:1100px)').matches;
 const hlLay=()=>{const v=C().homeAlso;return v==='tiles'||v==='list'?v:'switch'};
 /* the parts we have today, in pill order */
 function hlParts(){const hw=hbWidget(),one=!!hw&&(hwStyle()==='one'||hwStyle()==='ticks');
-  return {hw,one,parts:[one?{k:'hb',l:'Habits',h:hw}:null,{k:'goal',l:'Goal',h:nsCard()},{k:'mx',l:'KPIs',h:typeof mxHome==='function'?mxHome():''}].filter(x=>x&&x.h)}}
-/* a small tile for the starred goal and for the next habit (Tiles look) */
-function hlGoalTile(){const g=gStarred();if(!g)return '';const pr=gProg(g),left=gLeft(g,true);
-  return `<button class="hl-tile hl-goal" data-gopen="${g.id}" aria-label="Goal: ${esc(g.name)}"><span class="hl-eye">Goal</span><b>${gName(g)}</b>
-    <small>${pr.of?`${pr.n} of ${pr.of}`:'No milestones yet'}${left?` · ${left}`:''}</small><span class="ns-bar"><i style="width:${Math.round(pr.p*100)}%"></i></span></button>`}
-function hlHabitTile(){const hs=hbAll(),due=hs.filter(h=>{const s=hbStats(h);return s.due||s.dt}),dn=due.filter(h=>hbStats(h).dt),open=due.filter(h=>!hbStats(h).dt),nx=open[0];
-  const C2=2*Math.PI*17,p=due.length?dn.length/due.length:1;
-  return `<div class="hl-tile hl-hab"><button class="hl-ht" data-hbopen aria-label="Open habits"><span class="hl-eye">Habits</span>
-    <span class="hl-hr"><span class="hl-ring"><svg viewBox="0 0 40 40" aria-hidden="true"><circle class="r0" cx="20" cy="20" r="17"/><circle class="r1" cx="20" cy="20" r="17" style="stroke-dasharray:${(C2*p).toFixed(1)} ${C2.toFixed(1)}"/></svg><b>${dn.length}/${due.length}</b></span>
-    <b class="hl-hn">${nx?`${nx.e?esc(nx.e)+' ':''}${esc(nx.name)}`:due.length?'All done':'Rest day'}</b></span></button>
-    ${nx?`<button class="hw-done hl-done" data-hbt="${nx.id}" aria-pressed="false">Done</button>`:`<small class="hl-nd">${due.length?'See you tomorrow':'Nothing due today'}</small>`}</div>`}
+  return {hw,one,parts:[one?{k:'hb',l:'Habits',h:hw}:null,{k:'mx',l:'KPIs',h:typeof mxHome==='function'?mxHome():''}].filter(x=>x&&x.h)}}
 const _homeAlsoLay=homeAlso;
 homeAlso=function(){
   if(hlWide()||hlLay()==='list')return _homeAlsoLay();
-  const {hw,one,parts}=hlParts(),nd=ciCard()||reviewCard(),bk=nd?'':backupCard();
+  const {hw,one,parts}=hlParts(),nd=ciCard(),bk=nd?'':backupCard();
   const ndH=nd?`<div class="also-in hl-nd-c">${nd}</div>`:'';
   const tail=(one?'':hw)+bk;
   if(!parts.length)return (nd?`<section class="also" aria-label="Also today"><h2 class="sec-h">Also today</h2>${ndH}</section>`:'')+tail;
   if(hlLay()==='tiles'){
-    const g=parts.find(x=>x.k==='goal'),h=parts.find(x=>x.k==='hb'),m=parts.find(x=>x.k==='mx');
-    const pair=g&&h?`<div class="hl-pair">${hlGoalTile()}${hlHabitTile()}</div>`:(g||h)?`<div class="also-in">${(g||h).h}</div>`:'';
+    const h=parts.find(x=>x.k==='hb'),m=parts.find(x=>x.k==='mx');
+    const pair=h?`<div class="also-in">${h.h}</div>`:'';
     return `<section class="also hl-tiles" aria-label="Also today"><h2 class="sec-h">Also today</h2>${pair}${m?`<div class="also-in">${m.h}</div>`:''}${ndH}</section>${tail}`}
   /* switch */
   let on=parts.find(x=>x.k===S.homeTab)||parts[0];
