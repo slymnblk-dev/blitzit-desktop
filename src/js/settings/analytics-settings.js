@@ -242,7 +242,7 @@ function settingsPage(id){
     ${row('Default estimate',`<div class="segc">${[15,30,60,120].map(m=>sOpt('defEst',m,fmt(m))).join('')}</div>`)}
     </div><div class="set-sec"><h3>Display</h3>
     ${row('Show time estimates',tg('showEst'))}
-    ${row('Search & filter',tg('search'),'A search button at the top. Find any task'+(c.pri!==false||c.tags!==false?` and filter the board by ${[c.pri!==false?'priority':'',c.tags!==false?'tags':''].filter(Boolean).join(' or ')}`:'')+'.')}
+    ${row('Search & filter',tg('search'),(matchMedia('(min-width:1100px)').matches?'A search button at the top. Find any task':'Find it under Profile → Search. Find any task')+(c.pri!==false||c.tags!==false?` and filter the board by ${[c.pri!==false?'priority':'',c.tags!==false?'tags':''].filter(Boolean).join(' or ')}`:'')+'.')}
     ${row('Sections',tg('sections'),'Group tasks into named sections you can fold away.')}
     </div><div class="set-sec"><h3>Task details</h3><p class="sub-p">Extras you can add to a task. Turn one off and it disappears everywhere. What you set stays safe and comes back when you turn it on again.</p>
     <div class="md-list">${tfCards()}</div>
