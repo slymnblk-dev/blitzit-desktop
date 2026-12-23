@@ -248,3 +248,8 @@ html:root #setIn .cm-hint{display:none}
 .cm-hint[hidden]{display:none}
 .under.to-focus span::before{content:"";display:inline-block;width:26px;height:26px;margin-right:10px;vertical-align:-6px;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48' fill='none' stroke='black' stroke-width='4' stroke-linecap='round'%3E%3Cpath d='M13 34a11 11 0 0 1 22 0M6 34h36M24 9v7M10 17l5 5M38 17l-5 5'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48' fill='none' stroke='black' stroke-width='4' stroke-linecap='round'%3E%3Cpath d='M13 34a11 11 0 0 1 22 0M6 34h36M24 9v7M10 17l5 5M38 17l-5 5'/%3E%3C/svg%3E") center/contain no-repeat}
 @media (max-width:1099px){html:root body.board-min #goBtn{display:none}}
+/* 0.353: with the stats cell hidden the name takes its whole row, so the 7 circles stay under their days */
+@media (max-width:699px){html:root #rhythmPg .hg-n{grid-column:1/-1}}
+/* 0.353: phone Vision header as in the mockup: back and ··· on top, board name under the title */
+html:root #vbIn .vb-top0 .cm-more,html:root #vbIn .vb-top0 .vb-tools{margin-left:auto}
+html:root #vbIn .vb-head .cm-yr .vb-yb{background:none;border:0;padding:0;min-height:44px;color:var(--muted);font-size:15px;font-weight:500}

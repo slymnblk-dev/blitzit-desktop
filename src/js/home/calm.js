@@ -158,7 +158,10 @@ drawFunnel=function(){const r=_cmFn.apply(this,arguments);const el=$('fnIn');
 /* ---------- Vision and Habits: the quieter tools sit under ··· ---------- */
 let cmVbMore=false,cmHabitWeeks=false;
 const _cmVb=drawVision;
-drawVision=function(){const r=_cmVb.apply(this,arguments);const t=$('vbIn').querySelector('.vb-tools');
+drawVision=function(){const r=_cmVb.apply(this,arguments);
+  /* phone: the board picker reads as a subtitle under "Vision" */
+  const vh=$('vbIn').querySelector('.vb-head:not(.vb-head2)'),vy=$('vbIn').querySelector('.vb-top0>:not(#vbBack):not(.vb-tools)');
+  if(vh&&vy){vy.classList.add('cm-yr');vh.appendChild(vy);vh.style.cssText='flex-direction:column;align-items:flex-start;gap:0'}const t=$('vbIn').querySelector('.vb-tools');
   if(t)t.insertAdjacentHTML('afterbegin',`<button class="vb-tb cm-more" data-cmmore aria-expanded="${cmVbMore}" aria-label="More: morning look, filters">···</button>`);
   $('vbIn').classList.toggle('cm-open',cmVbMore||!!vbArea);return r};
 $('visionPg').addEventListener('click',e=>{if(!e.target.closest('[data-cmmore]'))return;e.stopPropagation();cmVbMore=!cmVbMore;haptic(4);drawVision()},true);
