@@ -228,6 +228,7 @@ html:root #setIn[data-view="appearance"] .lay-pick::before{content:"Sidebar in s
   html:root #dHome .hm-sp b{width:auto!important}
   html:root body #inboxPg #ibIn,html:root body #jrIn,html:root body #fnIn{max-width:560px!important;margin-left:auto!important;margin-right:auto!important}
   html:root body #rhythmPg #rhIn{max-width:640px!important}
+  html:root body #funnelPg #fnIn:not(.cm-setup){max-width:860px!important} /* steps and tasks sit side by side: 560px squeezed the tasks to nothing */
 }
 html:root #setIn .you-bk .you-bkb{line-height:52px;height:52px}
 @media (min-width:1100px){html:root body #dHome .hm-sp>b,html:root body #dHome .hm-sp>small{align-self:center!important;grid-area:auto!important;position:static}}

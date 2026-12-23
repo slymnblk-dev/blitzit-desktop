@@ -5,6 +5,8 @@ const svgL=p=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke
 /* Board style: Minimal (default) or Bold (the earlier board, unchanged) */
 function cmBoardApply(){document.body.classList.toggle('board-min',S.cfg.boardStyle!=='bold')}
 onRender('calm',function(){cmBoardApply();cmHome();cmList();cmHint()});
+/* renderDesk can redraw computer Home without a full render (opening a mode page, the funnel): keep it calm there too */
+const _cmDesk=hkBelow('renderDesk','calm',renderDesk__core);hkLayer('renderDesk','calm',function(){_cmDesk.apply(this,arguments);try{cmHome()}catch(err){console.error(err)}});
 {const L=hkL('render');L.splice(L.findIndex(l=>l.name==='page-motion'),0,L.pop())} // page-motion stays last, or phones skip this while a page slides
 
 /* list view on phones: big list name, then the count */

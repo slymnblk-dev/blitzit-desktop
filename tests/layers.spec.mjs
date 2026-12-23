@@ -2,7 +2,7 @@
 import { test, expect } from '@playwright/test';
 import { openApp, noErrors } from './helpers.mjs';
 
-const LAYERED = { render: 21, renderDesk: 7, applySettings: 5, setStage: 3, tbGo: 7, tabNow: 4, tabsList: 5, rhythmSide: 5, modesPage: 4, ciCard: 1 };
+const LAYERED = { render: 21, renderDesk: 8, applySettings: 5, setStage: 3, tbGo: 7, tabNow: 4, tabsList: 5, rhythmSide: 5, modesPage: 4, ciCard: 1 };
 
 test('every layered function runs through its named layers, nobody replaced it', async ({ page }) => {
   const errors = await openApp(page);

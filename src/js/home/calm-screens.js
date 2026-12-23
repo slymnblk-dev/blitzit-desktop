@@ -60,3 +60,6 @@ $('setIn').addEventListener('click',e=>{if(e.target.closest('[data-cmstats]')){e
   if(e.target.closest('[data-yt="stats"],#youBackP'))cmStatsFull=false},true);
 const _cm2Draw=drawSettings;drawSettings=function(){const r=_cm2Draw.apply(this,arguments);if(!(setView==='you'&&youTab==='stats'))$('setIn').classList.remove('cm-one');return r};
 const _cm2Youo=openYou;openYou=function(){cmStatsFull=false;return _cm2Youo.apply(this,arguments)};
+
+/* turning a tablet or resizing a window crosses the phone/computer line: redraw so the open screen matches its size */
+matchMedia('(min-width:1100px)').addEventListener('change',()=>{try{render();if(fnOn)drawFunnel()}catch(err){console.error(err)}});

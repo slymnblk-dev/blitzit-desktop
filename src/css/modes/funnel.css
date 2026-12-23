@@ -59,6 +59,7 @@
 .fn-tt b{font-size:15px;font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .fn-task.now .fn-tt b{font-size:16px}
 .fn-task.done .fn-tt b{color:var(--muted);font-weight:500;text-decoration:line-through}
+@media (min-width:1100px){.fn-tt b{white-space:normal;overflow-wrap:anywhere}}
 .fn-amt{flex:none;font-style:normal;font-size:12px;font-weight:600;color:var(--muted);padding:2px 7px;border-radius:8px;background:color-mix(in srgb,var(--text) 6%,transparent)}
 .fn-go{flex:none;width:38px;height:38px;border-radius:12px;border:0;display:grid;place-items:center;cursor:pointer;background:color-mix(in srgb,var(--text) 8%,transparent);color:var(--text)}
 .fn-go svg{width:15px;height:15px}

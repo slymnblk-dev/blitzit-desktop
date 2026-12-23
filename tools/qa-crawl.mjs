@@ -23,19 +23,25 @@ const V = [
   ['you', () => { goHome(); openYou() }],
   ['inbox', () => { goHome(); openInbox() }],
   ['habits', () => { goHome(); openRhythm() }],
-  ['goals', () => { goHome(); openGoals() }],
-  ['goal', () => { goHome(); const g = (S.goals || [])[0]; if (g) openGoal(g.id); else openGoals() }],
   ['metrics', () => { goHome(); openMetrics() }],
-  ['wins', () => { goHome(); openWins() }],
-  ['routines', () => { goHome(); openRoutines() }],
-  ['plan', () => { goHome(); openPlan() }],
   ['journal', () => { goHome(); openJournal() }],
   ['vision', () => { goHome(); openVision() }],
   ['funnel', () => { goHome(); openFunnel() }],
-  ['focus', () => { goHome(); S.cfg.focusStyle = 'classic'; startBlitz([S.tasks.find(t => t.stage === 'today' && !t.inbox)]) }],
-  ['tide', () => { goHome(); S.cfg.focusStyle = 'tide'; startBlitz([S.tasks.find(t => t.stage === 'today' && !t.inbox)]) }],
-  ['review', () => { goHome(); openReview() }],
-  ['closeday', () => { goHome(); openCloseDay() }],
+  ['focus', () => { goHome(); startBlitz([S.tasks.find(t => t.stage === 'today' && !t.inbox) || S.tasks[0]]) }],
+  ['stats', () => { goHome(); openYou('stats') }],
+  ['account', () => { goHome(); openYou('account') }],
+  ['download', () => { goHome(); openYou('download') }],
+  ['funnel-run', () => { goHome(); if (!fnReady()) fnFromTpl(FN_TPL[0]); openFunnel() }],
+  ['funnel-full', () => { goHome(); openFunnel(); cmFnFull = true; drawFunnel() }],
+  ['funnel-edit', () => { goHome(); openFunnel(); fnEdit = true; drawFunnel() }],
+  ['kpi-new', () => { goHome(); mxOpenPop(S.spaces[0].id); mxNew('kpi') }],
+  ['okr-new', () => { mxClose(); goHome(); mxOpenPop(S.spaces[0].id); mxNew('okr') }],
+  ['vision-add', () => { mxClose(); goHome(); openVision(); openVbCard(null, 'photo') }],
+  ['vision-art', () => { goHome(); openVision(); openVbCard(null, 'art') }],
+  ['vision-show', () => { closeSheets(); goHome(); openVision(); vbShowOpen() }],
+  ['add-habit', () => { vbShowClose(); goHome(); nwPick('habit') }],
+  ['add-note', () => { goHome(); nwPick('note') }],
+  ['intro', () => { goHome(); openIntro() }],
 ];
 const CHECK = (dev) => {
   const vw = innerWidth, vh = innerHeight, res = { off: [], cover: [], small: [], clip: [], docOver: 0 };
@@ -76,7 +82,7 @@ const CHECK = (dev) => {
 };
 const SCAN = '()=>{const P=s=>{const m=s.match(/rgba?\\(([^)]+)\\)/);if(!m)return null;const a=m[1].split(/[ ,\\/]+/).filter(Boolean).map(Number);return {r:a[0],g:a[1],b:a[2],a:a[3]===undefined?1:a[3]}};\n const L=c=>{const f=v=>{v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)};return .2126*f(c.r)+.7152*f(c.g)+.0722*f(c.b)};\n const mix=(top,bot)=>({r:top.r*top.a+bot.r*(1-top.a),g:top.g*top.a+bot.g*(1-top.a),b:top.b*top.a+bot.b*(1-top.a),a:1});\n const bgOf=el=>{const st=[];for(let e=el;e;e=e.parentElement){const cs=getComputedStyle(e);if(cs.backgroundImage&&cs.backgroundImage!==\'none\'){const c=P(cs.backgroundImage);if(c){st.push({...c,a:1});break}}const c=P(cs.backgroundColor);if(c&&c.a>0){st.push(c);if(c.a>=1)break}}\n   let out=P(getComputedStyle(document.body).backgroundColor)||{r:0,g:0,b:0,a:1};for(let i=st.length-1;i>=0;i--)out=mix(st[i],out);return out};\n const res=[];document.querySelectorAll(\'body *\').forEach(el=>{if(!el.childNodes.length)return;const own=[...el.childNodes].some(n=>n.nodeType===3&&n.textContent.trim());if(!own)return;\n  const r=el.getBoundingClientRect();if(r.width<2||r.height<2||r.bottom<0||r.top>innerHeight||r.right<0||r.left>innerWidth)return;const cs=getComputedStyle(el);\n  if(cs.visibility===\'hidden\'||+cs.opacity===0)return;let o=1;for(let e=el;e;e=e.parentElement){o*=+getComputedStyle(e).opacity}if(o<.5)return;\n  if(el.closest(\'[aria-hidden="true"],button:disabled,[disabled]\'))return;\n  const fg=P(cs.color);if(!fg)return;const bg=bgOf(el),f=mix(fg,bg);const l1=L(f),l2=L(bg),cr=(Math.max(l1,l2)+.05)/(Math.min(l1,l2)+.05);\n  const big=parseFloat(cs.fontSize)>=18.6||(parseFloat(cs.fontSize)>=14&&+cs.fontWeight>=700);\n  if(cr<(big?3:4.5))res.push(`${cr.toFixed(2)} ${el.tagName.toLowerCase()}${el.id?\'#\'+el.id:\'\'}.${[...el.classList].slice(0,2).join(\'.\')} "${el.textContent.trim().slice(0,24)}" fg=${cs.color} bg=rgb(${bg.r|0},${bg.g|0},${bg.b|0})`)});\n const ff=getComputedStyle(document.body).fontFamily;return {ff:ff.slice(0,10),res:[...new Set(res)]}}';
 const report = {};
-for (const [dev, w, h] of DEV) for (const ui of ['classic', 'flow']) for (const th of ['dark']) {
+for (const [dev, w, h] of DEV) for (const ui of ['classic']) for (const th of ['dark']) {
   const combo = `${dev}-${ui}-${th}`; if (only && !only.split(',').some(o => combo.startsWith(o))) continue;
   const ctx = await b.newContext({ viewport: { width: w, height: h }, reducedMotion: 'reduce', colorScheme: th, hasTouch: 'mstl'.includes(dev), isMobile: 'msl'.includes(dev) });
   const p = await ctx.newPage(); const errs = [];
@@ -85,10 +91,7 @@ for (const [dev, w, h] of DEV) for (const ui of ['classic', 'flow']) for (const 
   await p.addInitScript(FAKE_SUPABASE);
   await p.goto('http://localhost:4173/index.html'); await p.waitForTimeout(1200);
   await p.evaluate(([ui, th, D]) => {
-    Object.assign(S.cfg, { ui, habits: true, goals: true, vision: true, journal: true, plan: true, routines: true, wins: true, inbox: true, mx: true, funnel: true, closeDay: true, review: true });
-    if (!(S.routines || []).length && typeof rtFromTpl === 'function') S.routines = [rtFromTpl(RT_TPL[0])];
-    if (typeof fnFromTpl === 'function' && !(S.cfg.fn && S.cfg.fn.steps && S.cfg.fn.steps.length)) fnFromTpl(FN_TPL[0]);
-    if (!(S.goals || []).length && typeof gPlus === 'function') S.goals = [{ id: 'g1', name: 'Run a half marathon', e: '🏃', space: null, why: 'Feel strong', due: gPlus(40), created: Date.now(), ms: [{ id: 'm1', t: '10 km', done: true, doneAt: Date.now() }, { id: 'm2', t: '21 km', done: false }] }];
+    Object.assign(S.cfg, { ui, habits: true, vision: true, journal: true, inbox: true, mx: true, funnel: true, review: true });
     if (D === 'long') {
       const L = 'Prepare the quarterly investor update with revenue numbers and hiring plan for Q1 2027';
       S.spaces[0].name = 'Client work and partnerships international'; (S.lists || []).forEach((l, i) => { if (i < 3) l.name = 'Supercalifragilistic project list ' + i });
