@@ -1,0 +1,88 @@
+/* ---------- 0.347 declutter: phone screens match the approved mockups ---------- */
+.ad-chips,.ak-hold,#dMoreOpts,.sp-n,.hg-rest{display:none}
+.hg-rest{font-style:normal}
+@media (min-width:601px){.hg-rest{display:inline}}
+@media (max-width:1099px){
+  html:root .top-r #ttPhone,html:root .top-r #modesBtn{display:none}
+  html:root #homeView .home-date{display:none}
+  html:root #homeView .home-hero h1{font-size:32px;line-height:1.1;margin:8px 0 4px}
+  html:root #homeView .also>.sec-h,html:root #homeView .spaces>.sec-h,html:root #homeView .home-spaces>.sec-h,html:root #homeView section>.sec-h,html:root #homeView>.sec-h:not(.hl2-h){display:none}
+  html:root #homeView .demo-chip{display:none}
+  /* Up next */
+  html:root body #homeView .td-card{display:flex;align-items:center;gap:16px;min-height:0;padding:24px;background:color-mix(in srgb,var(--today) 13%,var(--surface));color:var(--text);box-shadow:none}
+  html:root body #homeView .td-card.td-empty{display:block}
+  html:root body #homeView .td-card:not(.td-empty) .td-head,html:root #homeView .td-card .up-chip,html:root #homeView .td-card .hglint,html:root #homeView .td-ring,html:root #homeView .td-sun{display:none}
+  html:root body #homeView .td-next{flex:1;min-width:0;margin:0;padding:0;background:none}
+  html:root body #homeView .td-up{display:block;font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:var(--today);opacity:1}
+  html:root body #homeView .td-title{display:block;font-size:20px;font-weight:600;line-height:1.3;margin-top:8px;color:var(--text)}
+  html:root body #homeView .td-card.td-empty .td-lbl,html:root body #homeView .td-card.td-empty p,html:root body #homeView .td-card.td-empty .td-link{color:var(--text)}
+  html:root body #homeView .td-go{position:relative;inset:auto;flex:none;width:80px;height:80px;min-height:0;margin:0;padding:0;border-radius:50%;display:grid;place-items:center;background:var(--today);color:#0E0F12;box-shadow:none}
+  html:root body #homeView .td-go .td-gl{font-size:15px;font-weight:800;color:inherit}
+  /* habits: ring + name */
+  html:root body #homeView .also,html:root body #homeView .also-in:has(>.hw-rows:only-child){background:none;border:0;box-shadow:none;padding:0}
+  .hw-rows{border-radius:20px;background:var(--surface);padding:0 8px;margin-bottom:12px;width:100%}
+  .hw-rw{display:flex;align-items:center;gap:6px;min-height:64px}
+  .hw-rw+.hw-rw{border-top:1px solid var(--line)}
+  .hw-ck{width:44px;height:44px;display:grid;place-items:center;flex:none}
+  .hw-ck i{width:24px;height:24px;border-radius:50%;border:2px solid var(--today);box-sizing:border-box}
+  .hw-ck.on i{background:var(--today)}
+  .hw-nm{flex:1;text-align:left;font-size:15px;font-weight:600;min-height:44px}
+  /* spaces: name and today's count */
+  html:root body #homeView .sp-grid,html:root body #homeView .sp-list{display:block}
+  html:root body #homeView .sp-row{display:flex;flex-direction:row;align-items:center;gap:12px;min-height:56px;padding:0 4px;margin:0;border-radius:0;background:none;box-shadow:none!important;border-bottom:1px solid var(--line)}
+  html:root body #homeView .sp-row:last-of-type{border-bottom:0}
+  html:root body #homeView .sp-row .sp-ico,html:root body #homeView .sp-row .sp-sub,html:root body #homeView .sp-row .sp-bar,html:root body #homeView .sp-row .sp-more,html:root body #homeView #spNew.sp-row-new{display:none}
+  html:root body #homeView .sp-row .sp-rt{flex:1;min-width:0}
+  html:root body #homeView .sp-row .sp-name{font-size:15px;font-weight:600}
+  html:root body #homeView .sp-n{display:block;color:var(--muted);font-size:15px;font-weight:600}
+}
+html:root #setIn .cats.dc-quick{margin-top:12px}
+@media (max-width:600px){
+  /* Add task */
+  html:root #addSheet[data-kind="task"] .ad-chips,html:root #addSheet:not([data-kind]) .ad-chips{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0}
+  .ad-chips button{height:44px;padding:0 18px;border-radius:22px;background:var(--surface2);font-size:15px;font-weight:600}
+  .ad-chips button[aria-expanded="true"]{box-shadow:inset 0 0 0 2px var(--today)}
+  html:root #addSheet #addKinds,html:root #addSheet .ak-tip,html:root #addSheet #adCard #adWhere{display:none}
+  html:root #addSheet[data-kind="task"]:not([data-pick]) #adCard,html:root #addSheet:not([data-kind]):not([data-pick]) #adCard{display:none}
+  html:root #addSheet[data-pick="when"] #adCard>:not(:has(#optStage)),html:root #addSheet[data-pick="est"] #adCard>:not(:has(#optEst)),html:root #addSheet[data-pick="where"] #adCard>.ad-row{display:none}
+  .ak-hold{display:block;margin:12px 0 0;text-align:center;font-size:13px;color:var(--muted)}
+  .ak-hold[hidden]{display:none}
+  /* Task details */
+  html:root #detailSheet #dClose,html:root #detailSheet #dWide{display:none}
+  html:root #detailSheet .d-top{justify-content:flex-end}
+  html:root #detailSheet .d-top #dMore{order:2}
+  html:root #detailSheet .d-menu{left:auto;right:0}
+  html:root #dMoreOpts{display:block}
+  html:root #detailSheet .pills{display:flex;flex-wrap:wrap;gap:8px}
+  html:root #detailSheet .pills .pill{min-height:44px;padding:0 18px;border-radius:22px;background:var(--surface2);font-size:15px;font-weight:600}
+  html:root #detailSheet:not(.wide) .dt-steps{background:none!important;padding:0!important;box-shadow:none}
+  html:root #detailSheet .dt-steps .sub-add{background:none!important;border-radius:0;padding:0;margin:8px 0 0;min-height:48px;border:0;border-bottom:1px solid var(--line)}
+  html:root #detailSheet .sub-add i{box-shadow:none;border:0;width:20px;height:20px}
+  html:root #detailSheet:not(.wide) #dNotes.d-notes{margin-top:0!important;border-radius:0!important;background:none!important;padding:12px 0!important;border:0;box-shadow:none;min-height:48px}
+  html:root #detailSheet:not(.wide) #dNotes.d-notes:placeholder-shown:not(:focus){flex:none;height:48px!important;min-height:48px!important}
+  html:root #detailSheet:not(.wide) #dNotes.d-notes:focus,html:root #detailSheet:not(.wide) #dNotes.d-notes:not(:placeholder-shown){min-height:96px}
+  html:root #detailSheet .d-foot2{gap:12px;border-top:0}
+  html:root #detailSheet .d-foot2 button{flex:1;height:56px;border-radius:28px;justify-content:center;font-size:15px;box-shadow:none!important}
+  html:root #detailSheet #dFocus{order:-1;background:var(--today);color:#0E0F12;font-weight:800}
+  html:root #detailSheet #dFocus[hidden]{display:none}
+  html:root #detailSheet #dFocus svg{display:none}
+  html:root #detailSheet #dComplete:not(.undo):not(.send){background:var(--surface2);color:var(--text);font-weight:600}
+  /* mode pages: title, content, one + */
+  html:root #inboxPg .mh-sum,html:root #rhythmPg .mh-sum,html:root .mh .mh-sum,html:root .hp-meta,html:root .hp-tots,html:root .hg-foot,html:root #rhythmPg .hp-new,html:root #rhythmPg .hg-sh,html:root #rhythmPg .hg-s,html:root .mh-go[data-jrwrite]{display:none}
+  html:root #metricsPg .mt2-new{position:fixed;right:16px;bottom:90px;opacity:0;pointer-events:none}
+  html:root #rhIn:not([data-past="1"]) .hp-nav{display:none}
+  html:root #rhythmPg .hp-head{display:flex;flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:space-between}
+  html:root #rhythmPg .hp-acts{margin:0 0 0 auto;width:auto}
+  html:root #rhythmPg .hg-d b{display:none}
+  html:root body:not(.ib-capopen) #inboxPg .ib3-cap{display:none}
+  /* Focus: title, timer, steps, pause and done */
+  html:root #focus #fMode,html:root #focus #fList,html:root #focus #fNext,html:root #focus .pip-btn,html:root #focus .f-bar,html:root #focus .f-cap,html:root #focus #fSkip{display:none}
+  html:root #focus.brk .f-cap{display:block;text-align:center}
+  html:root #focus .f-top{justify-content:flex-end}
+  html:root #focus .f-main{text-align:center;align-items:center;justify-content:center}
+  html:root #focus .f-title{font-size:24px;letter-spacing:-.02em}
+  html:root #focus .f-time{font-size:104px;letter-spacing:-.06em;margin-top:28px;order:2}
+  html:root #focus .f-steps{order:3;margin-top:16px;align-self:center}
+  html:root #focus .f-steps:not(.has){display:flex;justify-content:center;width:100%}
+  html:root #focus .f-steps:not(.has) .fs-add{margin:0 auto}
+}

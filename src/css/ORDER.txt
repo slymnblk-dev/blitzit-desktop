@@ -38,3 +38,4 @@ shell/page-shell.css
 shell/mode-header.css
 theme/polish-modes.css
 theme/polish-r3.css
+home/declutter.css

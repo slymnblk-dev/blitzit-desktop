@@ -106,7 +106,7 @@ function modesPage__core(){
   const card=(k,ic,name,sub,on,body)=>`<div class="md-card${on?' on':''}" data-md="${k}"><div class="md-head"><span class="md-ic">${ic}</span><span class="md-t"><b>${name}</b><small>${sub}</small></span>${tg(k)}</div>
     ${on?`<div class="md-body${mdJust===k?' in':''}">${body}</div>`:''}</div>`;
   const link=(page,label,hint)=>`<button class="link-row md-link" data-page="${page}">${label}<span class="hint">${hint}${CHEV}</span></button>`;
-  const ev=hOn&&c.hbCi!==false;
+  const ev=hOn&&!!c.homeCi;
   const html=`<p class="sub-p">Extra ways to use Windaday. Turn a mode off and it disappears everywhere. Your data stays safe and comes back when you turn it on again.</p>
   <div class="md-list">
   ${card('inbox',IB_ICON,'Inbox','A calm place for loose tasks and notes',c.inbox!==false,
@@ -114,7 +114,7 @@ function modesPage__core(){
   ${card('habits',RH_ICON,'Habits','Small daily wins with gentle sunrise streaks',hOn,
     `${hbStarters()}${link('habits','Your habits',n?`${n} of ${HB_MAX}`:'None yet')}
      ${row('Page view',`<div class="segc">${sOpt('hbView','grid','Week grid')}${sOpt('hbView','sun','Sunrise')}</div>`)}
-     ${row('Evening check-in',tg('hbCi'),'A short card on Home when habits are left')}
+     ${row('Evening check-in',tg('homeCi'),'A short card on Home when habits are left')}
      ${row('On Home',tg('wHabits'),'A habits card on Home. Tap to tick.')}
      ${c.wHabits?row('Widget style',`<div class="segc">${sOpt('hwStyle','auto','Default')}${sOpt('hwStyle','one','One at a time')}${sOpt('hwStyle','tiles','Big tiles')}${sOpt('hwStyle','pills','Pills')}</div>`,'On phones. Default: a row of ticks in the Also today card'):''}`)}
   ${card('mx',MX_ICON,'KPIs & OKRs','Key numbers and quarterly results for each space',mxOn(),

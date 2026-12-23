@@ -20,7 +20,7 @@ for (const [name, w, h] of [['phone', 390, 844], ['computer', 1300, 860]]) {
     expect(left).toEqual([]);
     for (const id of ['#goalsPg', '#winsPg', '#routinesPg', '#planPg', '#tide', '.ns-card', '#tbGoals', '#tbWins']) await expect(page.locator(id)).toHaveCount(0);
     expect(await page.evaluate(() => tabsList().map(t => t[0]).filter(k => ['goals', 'wins', 'routines'].includes(k)))).toEqual([]);
-    expect(await page.evaluate(() => [document.documentElement.dataset.lt, document.documentElement.dataset.dt])).toEqual(['sand', 'ember']);
+    expect(await page.evaluate(() => [document.documentElement.dataset.lt, document.documentElement.dataset.dt])).toEqual(['sand', 'graphite']);
     await page.evaluate(() => openSettings());
     await expect(page.locator('#setIn')).not.toContainText(/Flow|Wave|Goals|Routines|Weekly review/);
     noErrors(errors);

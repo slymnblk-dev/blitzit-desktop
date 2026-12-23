@@ -61,7 +61,7 @@ function modesRender(){
 /* ---------- Home: evening check-in card, sidebar ---------- */
 function ciCard(){return hkCall('ciCard',ciCard__core,this,arguments)}
 function ciCard__core(){
-  if(!habitsOn()||C().hbCi===false||S.ciSkip===today())return '';
+  if(!habitsOn()||!C().homeCi /* 0.347: off unless turned on in Settings */||S.ciSkip===today())return '';
   const at=+C().hbCiAt;if(new Date().getHours()<(Number.isFinite(at)?at:19))return '';
   const n=hbOpenToday().length;if(!n)return '';
   return `<div class="ci-home"><span class="ci-hi">${hbSun(3,false)}</span><span class="ci-ht"><b>Evening check-in</b><small>${n} ${n===1?'habit':'habits'} left today</small></span>

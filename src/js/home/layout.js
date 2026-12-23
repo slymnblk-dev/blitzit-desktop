@@ -6,7 +6,7 @@
 const hlWide=()=>matchMedia('(min-width:1100px)').matches;
 const hlLay=()=>{const v=C().homeAlso;return v==='tiles'||v==='list'?v:'switch'};
 /* the parts we have today, in pill order */
-function hlParts(){const hw=hbWidget(),one=!!hw&&(hwStyle()==='one'||hwStyle()==='ticks');
+function hlParts(){const hw=hbWidget(),one=!!hw&&['one','ticks','rows'].includes(hwStyle());
   return {hw,one,parts:[one?{k:'hb',l:'Habits',h:hw}:null,{k:'mx',l:'KPIs',h:typeof mxHome==='function'?mxHome():''}].filter(x=>x&&x.h)}}
 const _homeAlsoLay=homeAlso;
 homeAlso=function(){

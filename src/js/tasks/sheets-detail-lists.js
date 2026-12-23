@@ -77,8 +77,10 @@ function toggleTaskTag(t,name){const has=tagsOf(t).some(x=>tagKey(x)===tagKey(na
 /* moving a task to another list brings its tags along */
 function carryTags(t){if(!tagsOf(t).length)return;const l=listOf(t.list);t.tags=tagsOf(t).map(n=>addListTag(l,n)).filter(Boolean)}
 const tagChips=(t,max)=>{const a=tagsOn()?tagsOf(t):[];if(!a.length)return '';return a.slice(0,max).map(n=>`<span class="ttag">#${esc(n)}</span>`).join('')+(a.length>max?`<span class="ttag more">+${a.length-max}</span>`:'')};
+var dtMore=null; // the task whose extra options are showing (phones)
 function drawDetail(){
   const t=cur;if(!t)return;
+  $('dNotes').placeholder=matchMedia('(max-width:600px)').matches?'+ Add a note':'Add notes';
   {const full=t.subs.length>=SUB_MAX;$('dSubIn').closest('.sub-add').classList.toggle('full',full);$('dSubIn').placeholder=full?`${SUB_MAX} steps, the most for one task`:'Add a step'}
   $('detailSheet').style.setProperty('--accent',t.inbox?'var(--done)':color(t.stage==='done'?'done':t.stage));$('detailSheet').classList.toggle('is-idea',!!t.inbox);
   const l=listOf(t.list),st=STAGES[idx(t.stage)],rp=REPEATS.find(r=>r.id===t.repeat);
@@ -97,20 +99,16 @@ function drawDetail(){
     (secOn()&&t.stage!=='done'&&secsForTask(t).length?P('sec',`${I_SEC}${secOfTask(t)?esc(secOfTask(t).name):'Section'}`,!secOfTask(t)):'')+
     (tagsOn()?P('tags',tagsOf(t).length?`${I_TAG}${tagsOf(t).map(n=>`<span class="pl-tg">#${esc(n)}</span>`).join('')}`:`${I_TAG}Tags`,!tagsOf(t).length):'');
   if(!t.inbox&&matchMedia('(max-width:600px)').matches){
-    /* 0.341 phones: one card like the Add sheet — When and Time as chips, Where opens the list picker, the rest under More (same pills) */
-    const sp=spaceOf(l.space),ests=[...new Set([15,30,60,120,t.est])].filter(m=>m>0).sort((a,b)=>a-b);
-    const q=(k,v,label,on)=>`<button class="dq${on?' on':''}" data-dq="${k}|${v}" aria-pressed="${on}">${label}</button>`;
-    const r=(lbl,c)=>`<div class="dt-row"><span class="dt-l">${lbl}</span>${c}</div>`;
-    const more=(t.repeat==='none'?P('repeat',`${I_REP}Repeat`,true):P('repeat',`${I_REP}${rp.name}`))+
-      (priOn()?P('pri',priOf(t)?`${priIcon(priOf(t).n)}${priOf(t).name}`:`${priIcon(0)}Priority`,!priOf(t)):'')+impPill(t,P)+
-      (typeof mxPill==='function'?mxPill(t,P):'')+
-      (secOn()&&t.stage!=='done'&&secsForTask(t).length?P('sec',`${I_SEC}${secOfTask(t)?esc(secOfTask(t).name):'Section'}`,!secOfTask(t)):'')+
-      (tagsOn()?P('tags',tagsOf(t).length?`${I_TAG}${tagsOf(t).map(n=>`<span class="pl-tg">#${esc(n)}</span>`).join('')}`:`${I_TAG}Tags`,!tagsOf(t).length):'');
-    $('dPills').innerHTML=`<div class="dt-card">
-      ${r('When',`<div class="dt-ch">${['backlog','week','today'].map(id=>q('stage',id,esc(STAGES[idx(id)].name),t.stage===id)).join('')}</div>`)}
-      ${r('Where',`<button class="pill dt-where ${pickOpen==='list'?'open':''}" data-p="list"><i style="background:${l.c}"></i><span>${sp&&!inSpaceMode()?`${esc(sp.name)} <em>›</em> `:''}${esc(l.name)}</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 10l5 5 5-5"/></svg></button>`)}
-      ${r('Time',`<div class="dt-ch">${ests.map(m=>q('est',m,fmt(m),t.est===m)).join('')}</div>`)}
-      ${more?r('More',`<div class="dt-more">${more}</div>`):''}</div>`;
+    /* 0.347 phones: three chips (when, where, time) plus anything already set; ··· → "Repeat and more" shows the rest */
+    const sp=spaceOf(l.space),multi=S.lists.filter(x=>x.space===l.space).length>1,more=dtMore===t.id;
+    const where=sp&&!inSpaceMode()?`${esc(sp.name)}${multi?` <em>›</em> ${esc(l.name)}`:''}`:esc(l.name);
+    $('dPills').innerHTML=P('stage',esc(st.name))+P('list',where)+P('est',fmt(t.est))+
+      (t.repeat!=='none'?P('repeat',`${I_REP}${rp.name}`):more?P('repeat',`${I_REP}Repeat`,true):'')+
+      (priOn()&&(priOf(t)||more)?P('pri',priOf(t)?`${priIcon(priOf(t).n)}${priOf(t).name}`:`${priIcon(0)}Priority`,!priOf(t)):'')+
+      (more||t.imp?impPill(t,P):'')+
+      (typeof mxPill==='function'&&(more||(t.mx&&t.mx.length))?mxPill(t,P):'')+
+      (secOn()&&t.stage!=='done'&&secsForTask(t).length&&(more||secOfTask(t))?P('sec',`${I_SEC}${secOfTask(t)?esc(secOfTask(t).name):'Section'}`,!secOfTask(t)):'')+
+      (tagsOn()&&(more||tagsOf(t).length)?P('tags',tagsOf(t).length?`${I_TAG}${tagsOf(t).map(n=>`<span class="pl-tg">#${esc(n)}</span>`).join('')}`:`${I_TAG}Tags`,!tagsOf(t).length):'');
   }
   const pk=(on,v,label,dot)=>`<button class="pk ${on?'on':''}" data-v="${v}">${dot?`<i style="background:${dot}"></i>`:''}${esc(label)}</button>`;
   const pick=$('dPicker');
@@ -140,7 +138,7 @@ function drawDetail(){
   $('dSubs').querySelectorAll('.s-t').forEach(grow);
   const done=t.stage==='done';
   requestAnimationFrame(subsFade);
-  if(t.inbox||done)$('dComplete').textContent=t.inbox?'Send to a list':'Mark as not done';else $('dComplete').innerHTML=`${CHECK}Complete`;
+  if(t.inbox||done)$('dComplete').textContent=t.inbox?'Send to a list':'Mark as not done';else $('dComplete').innerHTML=matchMedia('(max-width:600px)').matches?'Done':`${CHECK}Complete`;
   $('dComplete').classList.toggle('undo',done);$('dComplete').classList.toggle('send',!!t.inbox);
   $('dFocus').hidden=done||!!t.inbox;
   save();
@@ -171,9 +169,6 @@ function dApply(k,v,t){
   if(k!=='stage'){save();render()}
   drawDetail();
 }
-/* phones: When / Time chips right in the card */
-$('dPills').addEventListener('click',e=>{const q=e.target.closest('[data-dq]');if(!q||!cur)return;e.stopImmediatePropagation();
-  const [k,v]=q.dataset.dq.split('|');pickOpen=null;haptic(6);dApply(k,v,cur)},true);
 $('dTitle').oninput=e=>{cur.title=e.target.value.replace(/\n/g,' ');grow(e.target);save()};
 $('dTitle').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('dSubIn').focus()}};
 $('dNotes').oninput=e=>{cur.notes=e.target.value;grow(e.target);save()};

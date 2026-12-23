@@ -126,10 +126,16 @@ document.addEventListener('keydown',e=>{if(!nwOn)return;
   if(k&&addKinds().some(x=>x[0]===k)){e.preventDefault();e.stopImmediatePropagation();nwPick(k)}},true);
 const _nwShut=closeSheets;
 closeSheets=function(){const r=_nwShut.apply(this,arguments);setTimeout(()=>{if(!$('addSheet').classList.contains('on'))$('addSheet').classList.remove('nw-fab-on');nwFabPaint()},380);nwFabPaint();return r};
-/* phones (0.278): a tap on the + opens the same menu as the computer's floating +.
-   Pages with their own kind keep their direct add: Habits (+ habit), Goals (+ goal), and Wins / Routines / Journal (their own handlers run first).
-   Code that "clicks" the + itself (N key, "Add a task" buttons, a menu pick) still opens the task card straight away. */
+/* phones (0.347): a tap on the + adds a task straight away; hold it for the menu (note, list, space, habit…).
+   Computers keep the menu on click. */
+const nwWide=()=>matchMedia('(min-width:1100px)').matches;
+var nwHoldT=0,nwHeld=false;
+document.addEventListener('pointerdown',e=>{nwHeld=false;clearTimeout(nwHoldT);const b=e.target.closest('#addBtn,#tbAdd');
+  if(!b||nwWide()||(typeof rhOn!=='undefined'&&rhOn))return;nwHoldT=setTimeout(()=>{nwHeld=true;nwFromFab=false;openNw(b)},450)},true);
+['pointerup','pointercancel'].forEach(ev=>document.addEventListener(ev,()=>clearTimeout(nwHoldT),true));
+document.addEventListener('contextmenu',e=>{if(!nwWide()&&e.target.closest('#addBtn,#tbAdd'))e.preventDefault()});
 document.addEventListener('click',e=>{const b=e.target.closest('#addBtn,#tbAdd');if(!b||!e.isTrusted)return;
   if((typeof rhOn!=='undefined'&&rhOn))return;
+  if(!nwWide()){if(nwHeld){nwHeld=false;e.preventDefault();e.stopImmediatePropagation()}return}
   e.preventDefault();e.stopImmediatePropagation();if(nwOn)return closeNw();nwFromFab=false;openNw(b)},true);
 nwFabPaint();

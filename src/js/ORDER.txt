@@ -54,5 +54,6 @@ home/home-places.js
 shell/sidebar-fold.js
 tasks/cap-dialog.js
 shell/page-motion.js
+home/declutter.js
 core/startup.js
 shell/mode-header.js

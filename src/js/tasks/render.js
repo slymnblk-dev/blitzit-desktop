@@ -137,6 +137,7 @@ function spaceRows(){
       <span class="sp-ico">${sp.e?esc(sp.e):esc((sp.name[0]||'?').toUpperCase())}</span>
       <span class="sp-rt"><span class="sp-name">${esc(sp.name)}${sp.pinned?PIN_I:''}</span><span class="sp-sub">${sub}</span></span>
       <span class="sp-bar" aria-hidden="true"><i style="width:${Math.round(pT*100)}%"></i></span>
+      <span class="sp-n">${S.tasks.filter(t=>shown(t)&&t.stage==='today'&&!t.inbox&&listOf(t.list).space===sp.id).length}</span>
       <button class="sp-more" data-more="${sp.id}" aria-label="Space options">${DOTS3}</button>
       <div class="sp-pop" data-pop="${sp.id}"><button data-pin="${sp.id}">${sp.pinned?'Unpin':'Pin to top'}</button><button data-edit="${sp.id}">Edit space</button>${S.spaces.length>1?`<button data-sparc="${sp.id}">Archive</button>`:''}<button class="warn" data-del="${sp.id}">Delete space</button></div>
     </div>`}).join('')+`<button class="sp-new sp-row-new" id="spNew">${PLUS_S}<span>New space</span></button>`;
@@ -174,15 +175,15 @@ const upChip=sp=>sp?`<span class="up-chip">${sp.e?`<i>${esc(sp.e)}</i>`:''}${esc
 function homeHTML(){
   const all=S.tasks.filter(shown),td=bySpaceOrder(all.filter(t=>t.stage==='today')),m=td.reduce((a,t)=>a+t.est,0);
   return `<section class="home-hero"><div class="home-date pg-eye">${new Date().toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long'})}</div>
-    <h1>Home</h1>
-    <div class="summary">${td.length?`<span><b>${td.length}</b> ${td.length===1?'task':'tasks'} today</span><span><b>${fmt(m)}</b> planned</span>`:(S.tasks.length?'<span>Nothing planned for today</span>':'<span>Tap <b>+</b> to add your first task</span>')}</div>
+    <h1>${hlWide()?'Home':new Date().toLocaleDateString(undefined,{weekday:'long'})}</h1>
+    <div class="summary">${td.length&&!hlWide()?`<span><b>${td.length}</b> ${td.length===1?'task':'tasks'} · <b>${fmt(m)}</b></span>`:td.length?`<span><b>${td.length}</b> ${td.length===1?'task':'tasks'} today</span><span><b>${fmt(m)}</b> planned</span>`:(S.tasks.length?'<span>Nothing planned for today</span>':'<span>Tap <b>+</b> to add your first task</span>')}</div>
     <button class="all-link d-only" id="allTasks">See all tasks${CHEV}</button></section>
     ${todayCard(td,m)}${homeAlso()}${homeSpaces()}`;
 }
 /* phones: what else today holds, as rows in one card (north star, the next habit, tonight's or this week's nudge).
    Tiles or pills (a habits style you can pick) and the backup reminder keep their own card. */
 function homeAlso(){
-  const hw=hbWidget(),one=!!hw&&(hwStyle()==='one'||hwStyle()==='ticks'),nd=ciCard(),bk=nd?'':backupCard();
+  const hw=hbWidget(),one=!!hw&&['one','ticks','rows'].includes(hwStyle()),nd=ciCard(),bk=nd?'':backupCard();
   const rows=[one?hw:'',typeof mxHome==='function'?mxHome():'',nd].filter(Boolean);
   return (rows.length?`<section class="also" aria-label="Also today"><h2 class="sec-h">Also today</h2><div class="also-in">${rows.join('')}</div></section>`:'')+(one?'':hw)+bk;
 }
