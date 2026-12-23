@@ -15,7 +15,6 @@ test('off by default; Settings → Modes (Beta) turns it on: a phone tab and a s
   expect(await page.evaluate(() => [!!S.cfg.vision, tabsList().some(t => t[0] === 'vision')])).toEqual([false, false]);
   await page.evaluate(() => { S.cfg.vSeeded = 1; save(); }); // the sample board has its own test
   await page.evaluate(() => { openSettings(); setView = 'modes'; drawSettings(); });
-  await page.locator('#setIn [data-btgrp]').click();
   await page.locator('#setIn .md-card[data-md="vision"] [data-tg="vision"]').click();
   await expect.poll(() => page.evaluate(() => S.cfg.vision)).toBe(true);
   await page.evaluate(() => { closeSettings(); goHome(); });
@@ -271,11 +270,11 @@ test('Pinned cards (0.318): the word is pinned by default, up to 3 pins, pins si
   await page.locator('#vbSave').click();
   await expect(page.locator('#visionPg .vb-pins [data-vbe="d"]')).toBeVisible();
   expect(await page.evaluate(() => S.vision.find(c => c.id === 'w').pin)).toBe(false);  // stays unpinned (saved, so it syncs)
-  // Home card: off by default, a switch under Settings → Modes → Vision board
+  // Home card: off by default, a switch under Settings → Modes → Vision board (its own page since 0.351)
   await page.evaluate(() => { closeVision(); goHome(); render(); });
   await expect(page.locator('#homeView .vb-home')).toHaveCount(0);
-  await page.evaluate(() => { openSettings(); setView = 'modes'; drawSettings(); });
-  await page.locator('[data-md="vision"] [data-tg="vHome"]').evaluate(b => b.click());       // (it sits under the phone tab bar in this small window)
+  await page.evaluate(() => { openSettings(); setView = 'md-vision'; drawSettings(); });
+  await page.locator('#setIn [data-tg="vHome"]').evaluate(b => b.click());       // (it sits under the phone tab bar in this small window)
   await expect.poll(() => page.evaluate(() => S.cfg.vHome)).toBe(true);
   noErrors(errors);
 });

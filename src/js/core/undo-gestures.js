@@ -91,13 +91,15 @@ window.addEventListener('pointermove',e=>{
     else return;
   }
   const t=S.tasks.find(x=>x.id===+d.row.dataset.id),i=idx(t.stage);
-  const tgt=dx>0?(i<3?STAGES[i+1]:null):(i>0?STAGES[i===3?2:i-1]:null);
+  // 0.351: on the Minimal board (phones), a right swipe on a Today task starts Focus instead of completing it
+  const foc=dx>0&&t.stage==='today'&&cmSwipeFocus();
+  const tgt=foc?{id:'focus',name:'Focus'}:dx>0?(i<3?STAGES[i+1]:null):(i>0?STAGES[i===3?2:i-1]:null);
   d.dx=tgt?dx:dx*.2;d.tgt=tgt;
   d.inner.style.transform=`translateX(${d.dx}px)`;
   const u=d.row.querySelector('.under'),armed=!!tgt&&Math.abs(dx)>90;
   if(armed!==!!d.armed){d.armed=armed;if(armed)haptic(10)}
   u.classList.toggle('armed',armed);
-  u.style.background=tgt?color(tgt.id):'transparent';
+  u.classList.toggle('to-focus',foc);u.style.background=foc?'var(--today)':tgt?color(tgt.id):'transparent';
   u.style.opacity=armed?1:Math.min(.7,Math.abs(dx)/120);
   u.style.justifyContent=dx>0?'flex-start':'flex-end';
   u.firstElementChild.textContent=tgt?(tgt.id==='done'?'Complete':tgt.name):'';
@@ -123,7 +125,9 @@ function endDrag(){
     return;
   }
   d.inner.classList.remove('drag');
-  if(d.armed&&d.tgt){
+  if(d.armed&&d.tgt&&d.tgt.id==='focus'){
+    d.inner.style.transform='';d.row.querySelector('.under').style.opacity=0;cmSwipeStart(+d.row.dataset.id)}
+  else if(d.armed&&d.tgt){
     d.row.dataset.busy=1;
     d.inner.style.transform=`translateX(${d.dx>0?'110%':'-110%'})`;
     setTimeout(()=>{d.row.querySelector('.under').style.opacity=0;moveRow(d.row,d.tgt.id,d.dx>0?400:-400)},200);

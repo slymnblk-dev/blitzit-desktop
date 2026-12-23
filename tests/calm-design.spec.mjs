@@ -24,7 +24,7 @@ for (const desk of [false, true]) {
     if (!desk) {
       await expect(page.locator('#cmListHead h1')).toBeVisible();
       await expect(page.locator('#hero > h1')).toBeHidden();
-      expect((await page.locator('#goBtn').boundingBox()).width).toBeLessThan(70);
+      await expect(page.locator('#goBtn')).toBeHidden();
     }
     await page.evaluate(() => { openSettings(); });
     await page.locator('[data-page="appearance"]').first().click();
@@ -83,3 +83,58 @@ test('Welcome is one screen: Get started makes Work and Personal', async ({ page
   expect(await page.evaluate(() => S.spaces.map(s => s.name))).toEqual(['Work', 'Personal']);
   noErrors(errors);
 });
+
+// 0.351: Modes as one plain list; no Start button on the phone's Minimal board; swipe right to focus
+const swipeRight = async (page, n) => {
+  const b = await page.locator('#list .row-in').nth(n).boundingBox(), y = b.y + b.height / 2;
+  await page.mouse.move(b.x + 100, y); await page.mouse.down();
+  await page.mouse.move(b.x + 260, y, { steps: 8 }); await page.mouse.up();
+};
+
+test('phone: swipe right on a Today task focuses on it first, without completing it', async ({ page }) => {
+  const errors = await start(page, false);
+  await openWork(page);
+  await expect(page.locator('#goBtn')).toBeHidden();
+  await expect(page.locator('#cmHint')).toBeVisible();
+  const second = await page.locator('#list .row-in').nth(1).innerText();
+  await swipeRight(page, 1);
+  await expect(page.locator('#focus')).toHaveClass(/on/);
+  const got = await page.evaluate(() => ({ first: F.q[0].title, n: F.q.length, done: S.tasks.filter(t => t.stage === 'done').length }));
+  expect(second).toContain(got.first);
+  expect(got.n).toBeGreaterThan(1);
+  expect(got.done).toBe(0);
+  await expect(page.locator('#cmHint')).toBeHidden();
+  noErrors(errors);
+});
+
+test('phone Bold board keeps its button and swipe right still completes', async ({ page }) => {
+  const errors = await start(page, false);
+  await page.evaluate(() => { S.cfg.boardStyle = 'bold'; save(); });
+  await openWork(page);
+  await expect(page.locator('#goBtn')).toBeVisible();
+  await expect(page.locator('#cmHint')).toBeHidden();
+  await swipeRight(page, 0);
+  await expect.poll(() => page.evaluate(() => S.tasks.filter(t => t.stage === 'done').length)).toBe(1);
+  expect(await page.evaluate(() => F.on)).toBe(false);
+  noErrors(errors);
+});
+
+for (const desk of [false, true]) {
+  test(`${desk ? 'computer' : 'phone'}: Modes is one list; options sit one tap away and Back returns`, async ({ page }) => {
+    const errors = await start(page, desk);
+    await page.evaluate(() => { openSettings(); setView = 'modes'; drawSettings(); });
+    await expect(page.locator('#setIn .cm-md')).toHaveCount(6);
+    await expect(page.locator('#setIn [data-k="hwStyle"]')).toHaveCount(0);
+    await page.locator('#setIn [data-page="md-habits"]').click();
+    await expect(page.locator('#setIn h1')).toHaveText('Habits');
+    await expect(page.locator('#setIn')).toContainText('Show on Home');
+    await page.locator('#setIn [data-page="habits"]').click();
+    await page.locator('#subBack').click();
+    await expect(page.locator('#setIn h1')).toHaveText('Habits');
+    await page.locator('#subBack').click();
+    await expect(page.locator('#setIn h1')).toHaveText('Modes');
+    await page.locator('#setIn [data-md="journal"] [data-tg]').click();
+    await expect.poll(() => page.evaluate(() => S.cfg.journal)).toBe(false); // switches apply after their slide
+    noErrors(errors);
+  });
+}

@@ -4,7 +4,7 @@ const svgL=p=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke
 
 /* Board style: Minimal (default) or Bold (the earlier board, unchanged) */
 function cmBoardApply(){document.body.classList.toggle('board-min',S.cfg.boardStyle!=='bold')}
-onRender('calm',function(){cmBoardApply();cmHome();cmList()});
+onRender('calm',function(){cmBoardApply();cmHome();cmList();cmHint()});
 
 /* list view on phones: big list name, then the count */
 function cmList(){
@@ -14,6 +14,20 @@ function cmList(){
   const l=S.list!=='all'&&listOf(S.list),sp=spaceOf(S.space),name=l&&l.name&&S.lists.filter(x=>x.space===l.space).length>1?l.name:sp?sp.name:'All tasks';
   const q=visible().filter(t=>t.stage===S.stage),m=q.reduce((a,t)=>a+t.est,0);
   h.firstChild.textContent=name;h.lastChild.textContent=q.length?`${q.length} ${q.length===1?'task':'tasks'}${S.stage==='done'?'':' · '+fmt(m)}`:'No tasks';
+}
+
+/* 0.351: no Start button on the phone's Minimal board; swipe a Today task right to focus on it */
+function cmSwipeFocus(){return !cmDesk()&&S.cfg.boardStyle!=='bold'}
+function cmSwipeStart(id){
+  let q=visible().filter(t=>t.stage==='today');q=inSpaceMode()?priSorted(q):bySpaceOrder(q);
+  const i=q.findIndex(t=>t.id===id);if(i<0)return;
+  if(!S.cfg.swipedFocus){S.cfg.swipedFocus=true;save();cmHint()}
+  startBlitz([q[i],...q.slice(i+1),...q.slice(0,i)]); // the swiped one first, the rest of Today follows
+}
+function cmHint(){
+  let h=$('cmHint');
+  if(!h){$('list').insertAdjacentHTML('afterend','<p id="cmHint" class="cm-hint" hidden>Swipe right to focus</p>');h=$('cmHint')}
+  h.hidden=!(S.space&&S.stage==='today'&&cmSwipeFocus()&&!S.cfg.swipedFocus&&visible().some(t=>t.stage==='today'));
 }
 
 /* computer Home: the day as the title */
@@ -42,7 +56,9 @@ settingsMain=function(){
 };
 const _cmPage=settingsPage;
 settingsPage=function(id){
+  if(String(id).startsWith('md-'))return cmModePage(id.slice(3));
   let h=_cmPage.apply(this,arguments);const c=C();
+  if(id==='modes'){const at=h.indexOf('<p class="sub-p">');return h.slice(0,at)+cmModesList(h.slice(at))}
   if(id==='appearance'){
     const bold=c.boardStyle==='bold';
     h=h.replace('<div class="md-list set-cards">',`<div class="set-sec cm-board">${row('Board style',`<div class="segc">${sOpt('boardStyle','minimal','Minimal').replace('class="',bold?'class="':'class="on ')}${sOpt('boardStyle','bold','Bold')}</div>`)}</div><div class="md-list set-cards">`);
@@ -53,6 +69,44 @@ settingsPage=function(id){
   if(id==='data')h+=link('id="replayIntro"','Quick tour');
   return h;
 };
+
+/* ---------- 0.351: Modes is one plain list; a mode's options are one tap away ---------- */
+const CM_MD={inbox:'Inbox',habits:'Habits',mx:'KPIs & OKRs',journal:'Journal',vision:'Vision board',funnel:'Funnel'};
+Object.entries(CM_MD).forEach(([k,n])=>PAGES.push({id:'md-'+k,name:n,hidden:true}));
+/* widget styles are gone: Home always uses the default look */
+if(S.cfg.hwStyle&&S.cfg.hwStyle!=='auto'||S.cfg.mxHw&&S.cfg.mxHw!=='auto'){S.cfg.hwStyle=S.cfg.mxHw='auto';save()}
+function cmModeCards(html){const t=document.createElement('template');t.innerHTML=html;return t.content}
+function cmModeBody(card){
+  const b=card&&card.querySelector('.md-body');if(!b)return null;
+  b.querySelectorAll('[data-k="hwStyle"],[data-k="mxHw"]').forEach(x=>{const r=x.closest('.set-row,.row')||x.closest('.segc').parentElement;r.remove()});
+  const rowOf=sel=>{let x=b.querySelector(sel);while(x&&x.parentElement!==b)x=x.parentElement;return x};
+  const home=rowOf('[data-tg="wHabits"],[data-tg="wMx"]');
+  if(home){const w=document.createTreeWalker(home,4);let n;while((n=w.nextNode()))if(n.nodeValue.trim()==='On Home')n.nodeValue='Show on Home'}
+  const ci=rowOf('[data-tg="homeCi"]'),view=rowOf('[data-k="hbView"]');
+  if(home&&ci&&view){b.insertBefore(home,view);b.insertBefore(ci,view)}
+  return b;
+}
+function cmModesList(html){
+  const src=cmModeCards(html);
+  const rows=Object.keys(CM_MD).map(k=>{const c=src.querySelector(`.md-card[data-md="${k}"]`);if(!c)return '';
+    const sw=c.querySelector('.md-head [data-tg]'),on=c.classList.contains('on'),b=cmModeBody(c);
+    const beta=BETA_MD.includes(k)?'<small class="cm-beta">Beta</small>':'',name=`${esc(CM_MD[k])}${beta}`;
+    return `<div class="md-card cm-md${on?' on':''}" data-md="${k}"><div class="md-head">${on&&b&&b.children.length?`<button class="md-t" data-page="md-${k}">${name}${CHEV}</button>`:`<span class="md-t">${name}</span>`}${sw?sw.outerHTML:''}</div></div>`}).join('');
+  return `<div class="cm-modes">${rows}</div><p class="cm-note">Turning a mode off keeps your data.</p>`;
+}
+function cmModePage(k){
+  const src=cmModeCards(modesPage()),b=cmModeBody(src.querySelector(`.md-card[data-md="${k}"]`));
+  const ev=k==='habits'&&[...src.querySelectorAll('.md-plain')].find(x=>x.querySelector('[data-k="hbCiAt"]'));
+  return `<div class="set-top"><button class="icon-btn" id="subBack" aria-label="Back">${BACK_SVG}</button></div><h1 class="sub-h">${esc(CM_MD[k])}</h1>
+  <div class="cm-mdopts">${b?b.innerHTML:''}${ev?ev.innerHTML:''}</div>`;
+}
+let cmFromMd=false;
+$('setIn').addEventListener('click',e=>{
+  const pg=e.target.closest('[data-page="habits"]');if(pg)cmFromMd=setView==='md-habits';
+  if(!e.target.closest('#subBack'))return;
+  const to=String(setView).startsWith('md-')?'modes':setView==='habits'&&cmFromMd?'md-habits':null;
+  if(to){e.preventDefault();e.stopImmediatePropagation();setView=to;haptic(5);drawSettings();$('settings').scrollTop=0}
+},true);
 
 /* ---------- Profile ---------- */
 let cmGoalOpen=false;

@@ -231,3 +231,20 @@ html:root #setIn[data-view="appearance"] .lay-pick::before{content:"Sidebar in s
 }
 html:root #setIn .you-bk .you-bkb{line-height:52px;height:52px}
 @media (min-width:1100px){html:root body #dHome .hm-sp>b,html:root body #dHome .hm-sp>small{align-self:center!important;grid-area:auto!important;position:static}}
+
+/* 0.351: Modes is one plain list; options one tap away */
+html:root #setIn .cm-modes{display:flex;flex-direction:column}
+html:root #setIn .cm-md,html:root #setIn .cm-md.on{background:none;border:0;border-bottom:1px solid var(--line);border-radius:0;box-shadow:none;margin:0;padding:0}
+html:root #setIn .cm-md:last-child{border-bottom:0}
+html:root #setIn .cm-md .md-head{display:flex;align-items:center;gap:14px;min-height:64px;padding:0}
+html:root #setIn .cm-md .md-t{flex:1;display:flex;flex-direction:row;align-items:center;gap:8px;min-height:64px;text-align:left;font-size:17px;font-weight:600;background:none;border:0;padding:0}
+html:root #setIn .cm-md .md-t svg{width:16px;height:16px;color:var(--muted)}
+html:root #setIn .cm-beta{font-size:13px;font-weight:600;color:var(--muted)}
+html:root #setIn .cm-md .tg[aria-pressed="true"],html:root #setIn .cm-mdopts .tg[aria-pressed="true"]{background:var(--today)}
+html:root #setIn .cm-note{margin:28px 0 0;text-align:center;font-size:13px;color:var(--muted)}
+html:root #setIn .cm-mdopts small,html:root #setIn .cm-mdopts .md-note{display:none}
+html:root #setIn .cm-hint{display:none}
+.cm-hint{margin:16px 0 0;text-align:center;font-size:13px;color:var(--muted)}
+.cm-hint[hidden]{display:none}
+.under.to-focus span::before{content:"";display:inline-block;width:26px;height:26px;margin-right:10px;vertical-align:-6px;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48' fill='none' stroke='black' stroke-width='4' stroke-linecap='round'%3E%3Cpath d='M13 34a11 11 0 0 1 22 0M6 34h36M24 9v7M10 17l5 5M38 17l-5 5'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48' fill='none' stroke='black' stroke-width='4' stroke-linecap='round'%3E%3Cpath d='M13 34a11 11 0 0 1 22 0M6 34h36M24 9v7M10 17l5 5M38 17l-5 5'/%3E%3C/svg%3E") center/contain no-repeat}
+@media (max-width:1099px){html:root body.board-min #goBtn{display:none}}
