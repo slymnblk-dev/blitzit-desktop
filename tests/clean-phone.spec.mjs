@@ -16,8 +16,15 @@ const phone = async page => {
 test('phone Home: weekday, Up next, habit ring, plain spaces, two top buttons; dark is graphite', async ({ page }) => {
   const errors = await phone(page);
   await expect(page.locator('#homeView h1')).toHaveText(await page.evaluate(() => new Date().toLocaleDateString(undefined, { weekday: 'long' })));
-  for (const s of ['#ttPhone', '#modesBtn', '#homeView .home-date', '#homeView .demo-chip', '#homeView .sp-ico >> nth=0', '#spNew', '#homeView .sec-h >> nth=0']) await expect(page.locator(s)).toBeHidden();
+  for (const s of ['#ttPhone', '#modesBtn', '.top .srch-btn', '#homeView .td-gl', '#homeView .home-date', '#homeView .demo-chip', '#homeView .sp-ico >> nth=0', '#spNew', '#homeView .sec-h >> nth=0']) await expect(page.locator(s)).toBeHidden();
   await expect(page.locator('#homeView .sp-n').first()).toBeVisible();
+  await expect(page.locator('#homeView .td-sun')).toBeVisible();
+  await page.evaluate(() => openSpace(S.spaces[0].id));
+  await expect(page.locator('.top .srch-btn')).toBeHidden();
+  await page.evaluate(() => { goHome(); openSettings(); });
+  await page.locator('[data-qk="search"]').click();
+  await expect(page.locator('#srch')).toHaveClass(/on/);
+  await page.keyboard.press('Escape');
   await page.locator('#homeView .hw-ck').click();
   expect(await page.evaluate(() => !!S.habits[0].done[today()])).toBe(true);
   expect(await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--bg').trim())).toBe('#0E0F12');

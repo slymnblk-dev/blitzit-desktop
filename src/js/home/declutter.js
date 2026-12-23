@@ -47,10 +47,10 @@ settingsMain=function(){
   const h=_dcMain.apply(this,arguments);if(matchMedia('(min-width:1100px)').matches)return h;
   const row=(k,label,svg)=>`<button class="cat dc-q" data-qk="${k}"><span class="cat-ic" aria-hidden="true">${svg}</span><span class="cat-t">${esc(label)}</span>${CHEV}</button>`;
   const line=p=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
-  const items=tbHidden().map(([k,l,ic])=>row('mode:'+k,l,TB_I[k]||ic)).join('')+row('theme',modeNow()==='dark'?'Switch to light mode':'Switch to dark mode',line(SET_IC.appearance))
+  const items=(srchOn()?row('search','Search',line('<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>')):'')+tbHidden().map(([k,l,ic])=>row('mode:'+k,l,TB_I[k]||ic)).join('')+row('theme',modeNow()==='dark'?'Switch to light mode':'Switch to dark mode',line(SET_IC.appearance))
     +row('space','New space',line('<path d="M12 5v14M5 12h14"/>'))+(demoShown()?row('demo','Clear example tasks',line('<path d="M4 7h16M6 7l1 13h10l1-13M9 7V4h6v3"/>')):'');
   const i=h.indexOf('<h3 class="cat-cap">');return h.slice(0,i)+`<div class="cats dc-quick">${items}</div>`+h.slice(i)};
 $('setIn').addEventListener('click',e=>{const b=e.target.closest('[data-qk]');if(!b)return;e.stopPropagation();haptic(5);const k=b.dataset.qk;
   if(k==='theme'){setCfg('theme',modeNow()==='dark'?'light':'dark');ttPaint();themeMeta();return drawSettings()}
   closeSettings();
-  setTimeout(()=>{if(k==='space')openSpaceSheet(null);else if(k==='demo')sfOpen();else tbGo(k.slice(5))},260)},true);
+  setTimeout(()=>{if(k==='search')openSearch();else if(k==='space')openSpaceSheet(null);else if(k==='demo')sfOpen();else tbGo(k.slice(5))},260)},true);
