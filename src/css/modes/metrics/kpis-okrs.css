@@ -123,7 +123,6 @@
 .mx-f input{width:100%;box-sizing:border-box;height:48px;padding:0 16px;border-radius:14px;background:var(--surface);color:var(--text);border:0;outline:none;font:inherit;font-size:17px}
 .mx-f input:focus{box-shadow:0 0 0 1.5px color-mix(in srgb,var(--text) 30%,transparent)}
 .mx-f input[type=date]{color-scheme:dark}
-:root[data-theme="light"] .mx-f input[type=date]{color-scheme:light}
 .mx-two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .mx-seg{display:flex;width:100%}.mx-seg button{flex:1}
 .mx-krf{padding:10px 12px;border-radius:14px;background:var(--surface);margin-bottom:8px}

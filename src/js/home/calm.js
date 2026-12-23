@@ -47,11 +47,9 @@ settingsMain=function(){
   const row=(attr,label,right=CHEV)=>`<button class="cm-row" ${attr}><span>${label}</span><span class="cm-end">${right}</span></button>`;
   const pg=(id,label)=>row(`data-page="${id}"`,label);
   const modes=cmDesk()?'':tbHidden().map(([k,l])=>`<button class="cm-chip" data-qk="mode:${k}">${esc(l)}</button>`).join('');
-  const dark=modeNow()==='dark';
   return `<div class="set-top"><button class="icon-btn" id="setBack" aria-label="Close settings">${BACK_SVG}</button></div>
   <h1>Settings</h1>${modes?`<div class="cm-chips">${modes}</div>`:''}
   <div class="cm-rows">${cmDesk()?row('id="youOpen"','Your profile'):(srchOn()?row('data-qk="search"','Search'):'')}
-  <button class="cm-row" data-qk="theme" role="switch" aria-checked="${dark}"><span>Dark mode</span><span class="cm-sw${dark?' on':''}"><i></i></span></button>
   ${pg('modes','Modes')}${pg('appearance','Appearance')}${pg('tasks','Tasks and stages')}${pg('focus','Focus')}${pg('lists','Lists and spaces')}${HAS_KEYS()?pg('shortcuts','Keyboard shortcuts'):''}${pg('data','Data and backup')}</div>
   ${demoShown()?'<button class="cm-link" data-qk="demo">Clear example tasks</button>':''}`;
 };
@@ -159,11 +157,9 @@ drawFunnel=function(){const r=_cmFn.apply(this,arguments);const el=$('fnIn');
 let cmVbMore=false,cmHabitWeeks=false;
 const _cmVb=drawVision;
 drawVision=function(){const r=_cmVb.apply(this,arguments);
-  /* phone: the board picker reads as a subtitle under "Vision" */
-  const vh=$('vbIn').querySelector('.vb-head:not(.vb-head2)'),vy=$('vbIn').querySelector('.vb-top0>:not(#vbBack):not(.vb-tools)');
-  if(vh&&vy){vy.classList.add('cm-yr');vh.appendChild(vy);vh.style.cssText='flex-direction:column;align-items:flex-start;gap:0'}const t=$('vbIn').querySelector('.vb-tools');
-  if(t)t.insertAdjacentHTML('afterbegin',`<button class="vb-tb cm-more" data-cmmore aria-expanded="${cmVbMore}" aria-label="More: morning look, filters">···</button>`);
-  $('vbIn').classList.toggle('cm-open',cmVbMore||!!vbArea);return r};
+  const t=$('vbIn').querySelector('.vb-tools');
+  if(t)t.insertAdjacentHTML('afterbegin',`<button class="vb-tb cm-more" data-cmmore aria-expanded="${cmVbMore}" aria-label="More: morning look">···</button>`);
+  $('vbIn').classList.toggle('cm-open',cmVbMore);return r};
 $('visionPg').addEventListener('click',e=>{if(!e.target.closest('[data-cmmore]'))return;e.stopPropagation();cmVbMore=!cmVbMore;haptic(4);drawVision()},true);
 const _cmVbOpen=openVision;openVision=function(){cmVbMore=false;return _cmVbOpen.apply(this,arguments)};
 const _cmRh=drawRhythm;

@@ -23,7 +23,6 @@ modes/journal.css
 settings/onboard.css
 modes/metrics/kpi-cards.css
 modes/inbox/inbox-halves.css
-theme/theme-toggle.css
 settings/settings-trim.css
 tasks/loose-lists.css
 shell/page-motion.css

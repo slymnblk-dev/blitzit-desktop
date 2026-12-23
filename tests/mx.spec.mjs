@@ -22,6 +22,7 @@ test('KPIs: off by default, gauge on a space, create, link a task, done adds, re
   await expect(page.locator('#mxIn')).toHaveAttribute('data-look', 'cards');
   await page.locator('#mxPg [data-mxnew="kpi"]').first().click();
   await page.fill('#mxPg [data-mxf="name"]', 'Outreach messages');
+  if (await page.locator('#mxPg .cm-line').isVisible()) await page.locator('#mxPg .cm-line').click();
   await page.fill('#mxPg [data-mxf="target"]', '50');
   await page.locator('#mxPg [data-mxsave]').click();
   await expect.poll(() => page.evaluate(() => S.kpis.map(k => [k.name, k.target, k.period, k.src, k.space === S.space]))).toEqual([['Outreach messages', 50, 'week', 'both', true]]);

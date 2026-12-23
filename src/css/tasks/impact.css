@@ -1,7 +1,6 @@
 /* ===== Impact (tasks/render.js): how much a task matters. Violet, so it never reads as priority or done ===== */
 :root{--imp:#7A5AF8;--imp-s:#EEE9FF}
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--imp:#A996FF;--imp-s:#2A2540}}
-:root[data-theme="dark"]{--imp:#A996FF;--imp-s:#2A2540}
+:root{--imp:#A996FF;--imp-s:#2A2540}
 .imp-sp{display:inline-flex;gap:2px;color:var(--imp)}
 .imp-sp svg{width:13px;height:13px;flex:none}
 .imp-sp svg.o{opacity:.25}

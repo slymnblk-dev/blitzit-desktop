@@ -16,8 +16,7 @@
 .segc{display:flex;background:var(--surface2);border-radius:999px;padding:3px;gap:2px}
 .segc button{height:32px;padding:0 13px;border-radius:999px;font-size:15px;font-weight:500;color:var(--muted);transition:background .2s,color .2s}
 .segc button.on{background:var(--surface);color:var(--text);box-shadow:0 1px 4px rgba(0,0,0,.12)}
-:root[data-theme="dark"] .segc button.on{background:#3A3B42}
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .segc button.on{background:#3A3B42}}
+.segc button.on{background:#3A3B42}
 .tg{width:50px;height:30px;border-radius:999px;background:var(--surface2);position:relative;flex:none;transition:background .25s}
 .tg::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .25s cubic-bezier(.3,1.4,.5,1)}
 .tg[aria-pressed="true"]{background:var(--done)}

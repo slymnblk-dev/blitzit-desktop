@@ -149,16 +149,5 @@
 .intro[data-step="0"] .in-next{background:var(--today);color:#fff}
 @media (prefers-reduced-motion:reduce){.intro[data-step="0"] .in-col{animation:none}}
 
-/* ㉗ Light theme: white cards with a soft shadow on the warm page, and the darker coral for small coral text.
-   Only inside Home, mode pages, sheets and Settings — never the board (#board), which stays exactly as it is. */
-:root[data-lm="light"] :is(#homeView,#dHome,.inbox-pg,.review-pg,.settings,.sheet){--surface:#FFFFFF;--card-sh:0 1px 2px rgba(60,40,20,.06),0 10px 24px -18px rgba(60,40,20,.28)}
-:root[data-lm="light"] :is(#homeView .also-in,#homeView .sp-row,#homeView .ns-card,#homeView .hw,#homeView .ci-home:not(.also-in *),
-  #dHome .cm-card,#dHome .hm-sp,
-  .inbox-pg :is(.ga-cw,.hp-tot,.hp-grid,.rt-card,.rt-calm,.rt-next,.wn-jar,.wn-it,.ib2-half,.ib3-cap,.jr-card,.jr-cal,.mt2-body>.mt2-r,.pn-card,.pn-tray,.fn-list,.fn-trk,.fn-goal,.vb-chip),
-  .review-pg :is(.cd-stats,.cd-card,.rv-st,.rv-card2),
-  .settings :is(.cats,.you-st,.you-rows,.you-bk,.you-head .you-av,.set-sec)){box-shadow:var(--card-sh)}
-:root[data-lm="light"] #homeView .sp-row{box-shadow:var(--card-sh)}
-:root[data-lm="light"] :is(.td-up,.rt-ne,.gm-nk,.cd-sh small,.jr-card.now .jr-q,.pg-eye.coral){color:var(--today-ink)}
-
 /* ㉙ Flow · Today card = canvas E1 "Whisper" (0.344): nothing moves. A barely-there warm tint in the top-left corner,
    Done and Later as small round icons in the top-right corner, "1 of N today · Then …", one coral Start with the time. */   /* the Then chips already say what comes next */

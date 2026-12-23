@@ -75,7 +75,7 @@ test('a locked step asks first; "Open anyway" is remembered for today; "always o
   await page.setViewportSize({ width: 390, height: 844 });
   const errors = await openApp(page);
   await on(page); const steps = await sales(page);
-  await page.evaluate(() => { fnSel = null; openFunnel(); });
+  await page.evaluate(() => { fnSel = null; openFunnel(); cmFnFull = true; drawFunnel(); });
   await page.locator(`[data-fnstep="${steps[2].list}"]`).click();
   await expect(page.locator('.fn-ask')).toContainText('Replies opens after Outreach');
   await page.locator('[data-fnany]').click();
@@ -159,7 +159,7 @@ test('switching the mode off closes the page and keeps the space and tasks; a li
   await expect(page.locator('#funnelPg')).not.toHaveClass(/on/);
   expect(await page.evaluate(() => tabsList().some(t => t[0] === 'funnel'))).toBe(false);
   expect(await page.evaluate(() => !!fnSpace() && S.tasks.filter(t => fnSteps().some(s => s.list === t.list)).length)).toBe(16);
-  const left = await page.evaluate(l => { S.cfg.funnel = true; S.lists = S.lists.filter(x => x.id !== l); openFunnel(); return fnSteps().length; }, steps[6].list);
+  const left = await page.evaluate(l => { S.cfg.funnel = true; S.lists = S.lists.filter(x => x.id !== l); openFunnel(); cmFnFull = true; drawFunnel(); return fnSteps().length; }, steps[6].list);
   expect(left).toBe(6);
   await expect(page.locator('.fn-row')).toHaveCount(6);
   noErrors(errors);
@@ -191,7 +191,7 @@ test('phone: the task you are on has a coral Start that opens focus; Done moves 
   await page.setViewportSize({ width: 390, height: 844 });
   const errors = await openApp(page);
   await on(page); await sales(page);
-  await page.evaluate(() => { fnSel = null; openFunnel(); window.__blitz = []; startBlitz = q => window.__blitz.push(q[0].title); });
+  await page.evaluate(() => { fnSel = null; openFunnel(); cmFnFull = true; drawFunnel(); window.__blitz = []; startBlitz = q => window.__blitz.push(q[0].title); });
   await expect(page.locator('.fn-task.now .fn-tt')).toContainText('Research ICP accounts');
   await expect(page.locator('.fn-task.now .fn-go')).toContainText('Start');
   await page.locator('.fn-task.now [data-fntick]').click();
@@ -239,7 +239,7 @@ test('‹ past days ›: yesterday shows what was finished, read only; today has
   await page.setViewportSize({ width: 390, height: 844 });
   const errors = await openApp(page);
   await on(page); await sales(page);
-  await page.evaluate(() => { const l = fnSteps()[0].list, t = newTask('Old prospect', 'done', l, 15); t.doneAt = Date.now() - 864e5; S.tasks.push(t); save(); fnSel = null; openFunnel(); });
+  await page.evaluate(() => { const l = fnSteps()[0].list, t = newTask('Old prospect', 'done', l, 15); t.doneAt = Date.now() - 864e5; S.tasks.push(t); save(); fnSel = null; openFunnel(); cmFnFull = true; drawFunnel(); });
   await expect(page.locator('[data-fnday="1"]')).toBeDisabled();
   await page.locator('[data-fnday="-1"]').click();
   await expect(page.locator('.pg-sum')).toContainText('1 finished that day');

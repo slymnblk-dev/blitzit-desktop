@@ -77,7 +77,7 @@ test('㉔㉕ profile is one page: no tabs, three numbers, a backup card that ope
   await expect(page.locator('#setIn .you-tabs')).toHaveCount(0);
   await expect(page.locator('#setIn .you-st')).toHaveCount(3);
   await page.locator('#setIn [data-yt="stats"]').click();
-  await expect(page.locator('#setIn .you-subh')).toHaveText('Stats');
+  await expect(page.locator('#setIn h1.ib-h')).toHaveText('Stats');
   await page.locator('#youBackP').click();
   await page.locator('#setIn [data-yt="download"]').click();
   await expect(page.locator('#setIn .dl-card')).toHaveCount(3);
@@ -96,19 +96,6 @@ test('㉖ first launch: four columns with a task landing in Today; Next is coral
   await expect(page.locator('#intro .in-col i.on')).toHaveCount(1);
   const [bg, today] = await page.evaluate(() => [getComputedStyle($('inNext')).backgroundColor, getComputedStyle(document.documentElement).getPropertyValue('--today').trim()]);
   expect(bg).not.toBe('rgb(243, 242, 238)');
-  noErrors(errs);
-});
-
-test('㉗ light theme: Home spaces are plain rows; the board keeps no new shadow', async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 844 });
-  const errs = await openApp(page);
-  await page.evaluate(() => { S.cfg.theme = 'light'; save(); applySettings(); goHome(); render(); });
-  const [bg, sh] = await page.locator('#homeView .sp-row').first().evaluate(e => [getComputedStyle(e).backgroundColor, getComputedStyle(e).boxShadow]);
-  expect(bg).toBe('rgba(0, 0, 0, 0)');                                           // 0.347: no card around a space
-  expect(sh).toBe('none');
-  await page.evaluate(() => { openSpace(S.spaces[0].id); });
-  const row = await page.locator('#board .row').first().evaluate(e => getComputedStyle(e).boxShadow);
-  expect(row).toBe('none');
   noErrors(errs);
 });
 

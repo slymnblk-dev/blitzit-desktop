@@ -1,4 +1,4 @@
-// Visual safety net for refactors: node tools/shots.mjs <outdir> takes screenshots (phone/computer x light/dark), frozen clock, no animation.
+// Visual safety net for refactors: node tools/shots.mjs <outdir> takes screenshots (phone/computer), frozen clock, no animation.
 // Take a "before" set, change code, take an "after" set, then: python3 tools/shots-diff.py before after  (0 differ = pixel-identical).
 import {chromium} from 'playwright';import fs from 'fs';
 const out=process.argv[2];fs.mkdirSync(out,{recursive:true});
@@ -10,11 +10,11 @@ const views=[['home',p=>p.evaluate(()=>{goHome();render()})],
  ['add',p=>p.evaluate(()=>document.getElementById('addBtn').click())],
  ['detail',p=>p.evaluate(()=>openDetail(S.tasks.find(t=>t.stage!=='done').id))]];
 const tabs=['habits','vision','journal','metrics','inbox','funnel'];
-for(const [dev,w,h] of [['m',390,844],['d',1400,900]])for(const ui of ['classic'])for(const th of ['dark','light']){
+for(const [dev,w,h] of [['m',390,844],['d',1400,900]])for(const ui of ['classic'])for(const th of ['dark']){
  const ctx=await b.newContext({viewport:{width:w,height:h},reducedMotion:'reduce',colorScheme:th});const p=await ctx.newPage();
  await p.addInitScript(()=>{const D=Date;const t0=new D('2026-11-17T10:00:00').getTime();Date=class extends D{constructor(...a){super(...(a.length?a:[t0]))}static now(){return t0}};Math.random=()=>.42});
  await p.goto('http://localhost:4173/index.html');await p.waitForTimeout(900);
- await p.evaluate(([ui,th])=>{Object.assign(S.cfg,{ui,habits:true,vision:true,journal:true,funnel:true,inbox:true,mx:true});try{S.theme=th;S.cfg.theme=th}catch(e){};save();applySettings();render()},[ui,th]);
+ await p.evaluate(([ui,th])=>{Object.assign(S.cfg,{ui,habits:true,vision:true,journal:true,funnel:true,inbox:true,mx:true});save();applySettings();render()},[ui,th]);
  await p.addStyleTag({content:'*,*::before,*::after{animation:none!important;transition:none!important;caret-color:transparent!important}'});
  const shot=async n=>{await p.waitForTimeout(250);await p.screenshot({path:`${out}/${dev}-${ui}-${th}-${n}.png`})};
  for(const [n,f] of views){try{await p.keyboard.press('Escape');await p.evaluate(()=>{try{closeSheets()}catch(e){}});await f(p);await shot(n)}catch(e){}}

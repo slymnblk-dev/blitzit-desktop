@@ -42,18 +42,15 @@ test('add a quote, a word (only one a year), edit, move and delete with Undo; th
   await expect(page.locator('#vbSheet.on')).toBeVisible();
   await expect(page.locator('#vbSave')).toBeDisabled();
   await page.locator('#vbText').fill('Small steps, every day.');
-  await page.locator('#vbSheet [data-vbc="#7CE0A8"]').click();
   await page.locator('#vbSave').click();
-  expect(await page.evaluate(() => [S.vision[0].k, S.vision[0].t, S.vision[0].c])).toEqual(['quote', 'Small steps, every day.', '#7CE0A8']);
+  expect(await page.evaluate(() => [S.vision[0].k, S.vision[0].t, S.vision[0].c])).toEqual(['quote', 'Small steps, every day.', '#FF8A5B']);
   // the + in the tab bar adds a card while on the board
   await page.locator('#tbAdd:visible, #addBtn:visible').first().click();
   await expect(page.locator('#vbSheet.on')).toBeVisible();
   await page.locator('#vbSheet [data-vbk="word"]').click();
   await page.locator('#vbText').fill('Brave');
   await page.keyboard.press('Enter');
-  await expect(page.locator('#visionPg .vb-w')).toHaveText('Brave');
-  await expect(page.locator('#visionPg .pg-sum')).toHaveCount(0);                 // 0.318: no line under the title; the word card is pinned on top
-  await expect(page.locator('#visionPg .vb-pins .vb-word .vb-w')).toHaveText('Brave');
+  await expect(page.locator('#visionPg .vb-sub .vb-word')).toHaveText('Brave');
   // a second word is not offered
   await page.evaluate(() => openVbCard(null));
   await expect(page.locator('#vbSheet [data-vbk="word"]')).toBeDisabled();
@@ -63,10 +60,6 @@ test('add a quote, a word (only one a year), edit, move and delete with Undo; th
   await page.locator('#vbText').fill('Every day, a little.');
   await page.locator('#vbSave').click();
   expect(await page.evaluate(() => S.vision.find(c => c.k === 'quote').t)).toBe('Every day, a little.');
-  // move later
-  await page.locator('#visionPg .vb-quote').click();
-  await page.locator('#vbSheet [data-vbmv="1"]').click();
-  expect(await page.evaluate(() => vbCards(vbYear).map(c => c.k))).toEqual(['word', 'quote']);
   // delete, then Undo
   await page.locator('#visionPg .vb-word').click();
   await page.locator('#vbSheet [data-vbdel]').click();
@@ -84,11 +77,9 @@ test('a photo is shrunk, kept on this device, and still there after a reload; ot
   await page.locator('#visionPg [data-vbnew="photo"]').click();
   await page.locator('#vbFile').setInputFiles({ name: 'beach.png', mimeType: 'image/png', buffer: PNG });
   await expect(page.locator('#vbSheet .vb-pick img')).toBeVisible();
-  await expect(page.locator('#vbSheet .vb-kb')).toContainText('saved on this device');
-  await page.locator('#vbText').fill('Bali, summer');
-  await page.locator('#vbSheet [data-vbsz="l"]').click();
+  await expect(page.locator('#vbSheet #vbText')).toHaveCount(0);                  // no caption field
   await page.locator('#vbSave').click();
-  await expect(page.locator('#visionPg .vb-photo.sz-l img')).toBeVisible();
+  await expect(page.locator('#visionPg .vb-photo img')).toBeVisible();
   const id = await page.evaluate(() => S.vision[0].id);
   // the photo itself never goes into the synced data
   expect(await page.evaluate(() => JSON.stringify(localDoc()).includes('data:image'))).toBe(false);
@@ -103,27 +94,27 @@ test('a photo is shrunk, kept on this device, and still there after a reload; ot
   noErrors(errors);
 });
 
-test('areas filter the board; a new area can be added; 40 cards is the most', async ({ page }) => {
-  await desk(page);
+test('calm board (0.354): no areas, pins, sizes, colours, captions or ideas; older cards keep their data; 40 cards is the most', async ({ page }) => {
+  await phone(page);
   const errors = await openApp(page);
   await on(page);
-  await page.evaluate(() => { const y = new Date().getFullYear(); S.vision = [{ id: 1, k: 'quote', t: 'Run', area: 'Health', year: y, ord: 0 }, { id: 2, k: 'quote', t: 'Ship', area: 'Career', year: y, ord: 1 }]; save(); openVision(); });
-  await page.locator('#visionPg [data-cmmore]').click();                             // 0.350: filters and morning look sit under ···
-  await page.locator('#visionPg [data-vbarea="Health"]').click();
-  await expect(page.locator('#visionPg .vb-quote')).toHaveCount(1);
-  await page.locator('#visionPg [data-vbareas]').click();
-  await page.locator('#vbAreaNew').fill('Family');
-  await page.keyboard.press('Enter');
-  expect(await page.evaluate(() => S.cfg.vAreas.includes('Family'))).toBe(true);
-  await page.evaluate(() => { closeSheets(); vbArea = 'Family'; drawVision(); });
-  await expect(page.locator('#visionPg .vb-none')).toContainText('Nothing in Family yet');
-  await page.evaluate(() => { const y = new Date().getFullYear(); for (let i = 3; i <= 40; i++) S.vision.push({ id: i, k: 'quote', t: 'Q' + i, year: y, ord: i }); save(); vbArea = ''; drawVision(); });
-  await expect(page.locator('#visionPg .vb-addc')).toHaveCount(0);
-  await page.locator('#visionPg [data-vbnew]').first().click();
+  await page.evaluate(() => { const y = new Date().getFullYear(); S.vision = [
+    { id: 1, k: 'quote', t: 'Run', area: 'Health', pin: true, size: 'l', year: y, ord: 0 }, { id: 2, k: 'art', a: 'travel', t: 'Japan', size: 's', year: y, ord: 1 },
+    { id: 3, k: 'word', t: 'Grow', year: y, ord: 2 }]; save(); openVision(); });
+  await expect(page.locator('#visionPg .vb-sub .vb-word')).toHaveText('Grow');            // the word sits under the title, not on a card
+  await expect(page.locator('#visionPg .vb-grid .vb-c[data-vbe]')).toHaveCount(2);
+  await expect(page.locator('#visionPg :is(.vb-chips, .vb-pins, .vb-cap)')).toHaveCount(0);
+  const boxes = await page.locator('#visionPg .vb-grid .vb-c[data-vbe]').evaluateAll(c => c.map(e => [e.offsetHeight, e.offsetWidth, getComputedStyle(e).transform]));
+  expect(boxes[0]).toEqual(boxes[1]);
+  expect(boxes[0][2]).toBe('none');
+  await page.locator('#visionPg [data-vbe="1"]').click();
+  await expect(page.locator('#vbSheet :is([data-vbpin], [data-vba], [data-vbsz], [data-vbc], [data-vbq], select)')).toHaveCount(0);
+  await page.locator('#vbSave').click();
+  expect(await page.evaluate(() => [S.vision[0].area, S.vision[0].pin])).toEqual(['Health', true]);
+  await page.evaluate(() => { const y = new Date().getFullYear(); for (let i = 4; i <= 40; i++) S.vision.push({ id: i, k: 'quote', t: 'Q' + i, year: y, ord: i }); save(); drawVision(); openVbCard(null); });
   await expect(page.locator('#vbSheet.on')).toHaveCount(0);
   noErrors(errors);
 });
-
 
 test('Morning look plays the board full screen (next, pause, Esc); Home shows today\'s vision', async ({ page }) => {
   await phone(page);
@@ -150,7 +141,7 @@ test('Morning look plays the board full screen (next, pause, Esc); Home shows to
   await expect(page.locator('#visionPg .vb-head .pg-eye')).toHaveCount(0); // no "Your 2026" above the title
   // Classic and Flow both draw the board
   await page.evaluate(() => { S.cfg.ui = 'flow'; applySettings(); drawVision(); });
-  await expect(page.locator('#visionPg .vb-c[data-vbe]')).toHaveCount(2);
+  await expect(page.locator('#visionPg .vb-c[data-vbe]')).toHaveCount(1);         // the word reads under the title
   noErrors(errors);
 });
 
@@ -169,48 +160,27 @@ test('boards per year: a new board for next year starts empty; this year keeps i
   await page.locator('#vbYearBtn').click();
   await page.locator(`#visionPg .vb-ynew[data-vby="${y + 1}"]`).click();
   await expect(page.locator('#visionPg .vb-empty')).toBeVisible();
-  await expect(page.locator('#vbYearBtn')).toContainText(`${y + 1} board`);
+  await expect(page.locator('#vbYearBtn')).toContainText(`${y + 1}`);
   await page.locator('#vbYearBtn').click();
   await page.locator(`#visionPg .vb-ym [data-vby="${y}"]`).click();
   await expect(page.locator('#visionPg .vb-quote')).toHaveCount(1);
   noErrors(errors);
 });
 
-test('QA (0.310): the sheet uses chips (no native dropdowns), keeps what you typed, and areas can be removed', async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 844 });
+test('QA: no native dropdowns, switching kind keeps what you typed, a long word fits, no Back on phones', async ({ page }) => {
+  await phone(page);
   const errors = await openApp(page);
   await on(page);
   await page.evaluate(() => openVision());
   await expect(page.locator('#visionPg select')).toHaveCount(0);
   await page.locator('#visionPg [data-vbnew="quote"]').click();
-  await expect(page.locator('#vbSheet select')).toHaveCount(0);
   await page.locator('#vbText').fill('Keep me');
-  await page.locator('#vbSheet [data-vbc="#8FB4FF"]').click();
-  await page.locator('#vbSheet [data-vba="Health"]').click();
-  await page.locator('#vbSheet [data-vbsz="l"]').click();
+  await page.locator('#vbSheet [data-vbk="art"]').click();
+  await page.locator('#vbSheet [data-vbk="quote"]').click();
   await expect(page.locator('#vbText')).toHaveValue('Keep me');
   await page.locator('#vbSave').click();
-  expect(await page.evaluate(() => { const c = S.vision[0]; return [c.t, c.c, c.area, c.size]; })).toEqual(['Keep me', '#8FB4FF', 'Health', 'l']);
-  // remove the Health area: the card keeps going, with no area; Undo brings it back
-  await page.locator('#visionPg [data-cmmore]').click();                             // 0.350: filters and morning look sit under ···
-  await page.locator('#visionPg [data-vbareas]').click();
-  await page.locator('#vbAreaSheet [data-vbadel="Health"]').click();
-  expect(await page.evaluate(() => [vbAreas().includes('Health'), S.vision[0].area])).toEqual([false, '']);
-  await page.locator('#undoBtn').click();
-  expect(await page.evaluate(() => [vbAreas().includes('Health'), S.vision[0].area])).toEqual([true, 'Health']);
-  // rename: the cards follow
-  await page.locator('#vbAreaSheet [data-vbren="0"]').fill('Body & mind');
-  await page.keyboard.press('Enter');
-  expect(await page.evaluate(() => [vbAreas()[0], S.vision[0].area])).toEqual(['Body & mind', 'Body & mind']);
-  // a duplicate name is refused
-  await page.locator('#vbAreaSheet [data-vbren="1"]').fill('body & MIND');
-  await page.keyboard.press('Enter');
-  expect(await page.evaluate(() => vbAreas()[1])).not.toBe('body & MIND');
-  await page.evaluate(() => closeSheets());
-  // a long word fits on one line
-  await page.evaluate(() => { S.vision.push({ id: 77, k: 'word', t: 'Extraordinary', year: vbYear, ord: 9 }); save(); vbArea = ''; drawVision(); });
-  expect(await page.evaluate(() => { const w = document.querySelector('#visionPg .vb-w'); return w.scrollWidth <= w.parentElement.clientWidth + 1 && w.getClientRects().length === 1; })).toBe(true);
-  // phones: with Vision as a tab there's no Back button either
+  await page.evaluate(() => { S.vision.push({ id: 77, k: 'word', t: 'Extraordinary', year: vbYear, ord: 9 }); save(); drawVision(); });
+  expect(await page.evaluate(() => { const w = document.querySelector('#visionPg .vb-word'); return w.getBoundingClientRect().right <= innerWidth && w.getClientRects().length === 1; })).toBe(true);
   await expect(page.locator('#vbBack')).toBeHidden();
   noErrors(errors);
 });
@@ -219,7 +189,7 @@ test('first visit: a sample board of illustrations and quotes; Clear examples em
   await page.setViewportSize({ width: 390, height: 844 });
   const errors = await openApp(page);
   await page.evaluate(() => { Object.assign(S.cfg, { vision: true, motion: false }); delete S.cfg.vSeeded; S.vision = []; save(); applySettings(); openVision(); });
-  await page.locator('#visionPg [data-cmmore]').click();                             // 0.350: filters and morning look sit under ···
+  await page.locator('#visionPg [data-cmmore]').click();                             // the examples note sits under ···
   await expect(page.locator('#visionPg .vb-exb')).toBeVisible();
   expect(await page.evaluate(() => [S.vision.length, S.vision.every(c => c.sample), S.vision.filter(c => c.k === 'art').length])).toEqual([8, true, 5]);
   await expect(page.locator('#visionPg .vb-art svg').first()).toBeVisible();
@@ -233,52 +203,26 @@ test('first visit: a sample board of illustrations and quotes; Clear examples em
   // never seeded twice
   await page.evaluate(() => { S.vision = []; save(); closeVision(); openVision(); });
   expect(await page.evaluate(() => S.vision.length)).toBe(0);
-  // add an illustration card; quote ideas fill the text
+  // add an illustration card
   await page.locator('#visionPg [data-vbnew="photo"]').click();
   await page.locator('#vbSheet [data-vbk="art"]').click();
   await expect(page.locator('#vbSave')).toBeDisabled();
   await page.locator('#vbSheet [data-vbart="travel"]').click();
-  await page.locator('#vbText').fill('Japan in spring');
   await page.locator('#vbSave').click();
-  expect(await page.evaluate(() => [S.vision[0].k, S.vision[0].a, S.vision[0].t])).toEqual(['art', 'travel', 'Japan in spring']);
-  await page.evaluate(() => openVbCard(null, 'quote'));
-  await page.locator('#vbSheet [data-vbq="Start where you are."]').click();
-  await expect(page.locator('#vbText')).toHaveValue('Start where you are.');
+  expect(await page.evaluate(() => [S.vision[0].k, S.vision[0].a, S.vision[0].t])).toEqual(['art', 'travel', '']);
   noErrors(errors);
 });
 
-test('Pinned cards (0.318): the word is pinned by default, up to 3 pins, pins sit first in one column; Home card switch in Modes; long quotes wrap', async ({ page }) => {
+test('Home card switch in Modes; long quotes stay inside their tile', async ({ page }) => {
   await phone(page);
   const errors = await openApp(page);
   await on(page);
-  await page.evaluate(() => { const y = new Date().getFullYear(); S.vision = [
-    { id: 'w', k: 'word', t: 'Brave', year: y, ord: 0 }, { id: 'a', k: 'quote', t: 'Kdkdkdkdkdkdkdkdkdkdkdkdkdkdkd', year: y, ord: 1 },
-    { id: 'b', k: 'quote', t: 'Two', year: y, ord: 2, pin: true }, { id: 'c', k: 'quote', t: 'Three', year: y, ord: 3, pin: true }, { id: 'd', k: 'quote', t: 'Four', year: y, ord: 4 }]; save(); openVision(); });
-  await expect(page.locator('#visionPg .vb-pins .vb-c')).toHaveCount(3);
-  await expect(page.locator('#visionPg .vb-pins .vb-c').first()).toHaveClass(/vb-word/);
-  const w = await page.locator('#visionPg .vb-pins').boundingBox(), c = await page.locator('#visionPg .vb-pins .vb-c').first().boundingBox();
-  expect(Math.abs(c.width - w.width)).toBeLessThan(2);                               // one column, full width
-  const q = page.locator('#visionPg .vb-grid [data-vbe="a"]');                          // the long word wraps inside its card
-  expect(await q.evaluate(e => e.querySelector('.vb-qt').scrollWidth <= e.clientWidth + 1)).toBe(true);
-  // a 4th pin is not allowed
-  await page.locator('#visionPg [data-vbe="d"]').click();
-  await expect(page.locator('#vbSheet [data-vbpin]')).toBeDisabled();
-  await page.evaluate(() => closeSheets());
-  // unpin the word, then pin another
-  await page.evaluate(() => openVbCard('w'));
-  await page.locator('#vbSheet [data-vbpin]').click();
-  await page.locator('#vbSave').click();
-  await expect(page.locator('#visionPg .vb-pins .vb-word')).toHaveCount(0);
-  await page.evaluate(() => openVbCard('d'));
-  await page.locator('#vbSheet [data-vbpin]').click();
-  await page.locator('#vbSave').click();
-  await expect(page.locator('#visionPg .vb-pins [data-vbe="d"]')).toBeVisible();
-  expect(await page.evaluate(() => S.vision.find(c => c.id === 'w').pin)).toBe(false);  // stays unpinned (saved, so it syncs)
-  // Home card: off by default, a switch under Settings → Modes → Vision board (its own page since 0.351)
+  await page.evaluate(() => { const y = new Date().getFullYear(); S.vision = [{ id: 'a', k: 'quote', t: 'Kdkdkdkdkdkdkdkdkdkdkdkdkdkdkd', year: y, ord: 1 }]; save(); openVision(); });
+  expect(await page.locator('#visionPg [data-vbe="a"]').evaluate(e => e.querySelector('.vb-qt').scrollWidth <= e.clientWidth + 1)).toBe(true);
   await page.evaluate(() => { closeVision(); goHome(); render(); });
   await expect(page.locator('#homeView .vb-home')).toHaveCount(0);
   await page.evaluate(() => { openSettings(); setView = 'md-vision'; drawSettings(); });
-  await page.locator('#setIn [data-tg="vHome"]').evaluate(b => b.click());       // (it sits under the phone tab bar in this small window)
+  await page.locator('#setIn [data-tg="vHome"]').evaluate(b => b.click());
   await expect.poll(() => page.evaluate(() => S.cfg.vHome)).toBe(true);
   noErrors(errors);
 });

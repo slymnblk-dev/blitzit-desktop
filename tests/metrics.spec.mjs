@@ -41,6 +41,7 @@ test('computer: Metrics in the sidebar only with the mode on; KPIs and OKRs, fil
   await expect(page.locator('#mxPg [data-mtpick]')).toHaveCount(3); // two spaces, or no space
   await page.locator(`#mxPg [data-mtpick="${sp2}"]`).click();
   await page.fill('#mxPg [data-mxf="name"]', 'Calls');
+  if (await page.locator('#mxPg .cm-line').isVisible()) await page.locator('#mxPg .cm-line').click();
   await page.fill('#mxPg [data-mxf="target"]', '10');
   await page.locator('#mxPg [data-mxsave]').click();
   await expect(page.locator('#mxPg')).not.toHaveClass(/on/);

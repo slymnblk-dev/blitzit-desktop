@@ -18,7 +18,8 @@
         "minHeight": 560,
         "center": true,
         "visible": false,
-        "backgroundColor": "#0F1013"
+        "backgroundColor": "#0F1013",
+        "theme": "Dark"
       }
     ],
     "security": {

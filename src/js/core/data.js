@@ -7,7 +7,7 @@ const HANDOFF=(()=>{try{
   history.replaceState(null,'',location.pathname);return h;
 }catch(e){return null}})();
 /* ---------- version ---------- */
-const APP_VERSION=353; // bumped with every published update
+const APP_VERSION=354; // bumped with every published update
 /* ---------- layers (0.324): how features extend a shared function ----------
    Never write `fn=function(){...}` to patch a function. Instead:
      hkLayer('fn','my-feature',function(...){ ... })   adds a named layer (later = outer)
@@ -87,7 +87,7 @@ function demoSet(){
   return {spaces,lists,tasks,nid:n};
 }
 /* a brand-new Windaday starts with the demo (Work + Personal) and the quick tour (settings/onboard.js) */
-function freshState(){const d=demoSet();return {tasks:d.tasks,lists:d.lists,spaces:d.spaces,stage:'today',list:'all',theme:null,nid:d.nid,lastDay:today(),onboarded:false,demoOn:true}}
+function freshState(){const d=demoSet();return {tasks:d.tasks,lists:d.lists,spaces:d.spaces,stage:'today',list:'all',nid:d.nid,lastDay:today(),onboarded:false,demoOn:true}}
 const KEY='blitzit-v1';
 let S;
 try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}

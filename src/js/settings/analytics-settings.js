@@ -45,14 +45,16 @@ function drawStats(){
 }
 /* ---------- settings ---------- */
 const STAGE_PALETTE=['#9C95FF','#5AB8F5','#34D399','#A3E635','#FFB547','#F5A35A','#FF5B47','#F472B6','#E879C8','#C4B5FD'];
-const DEF_CFG={fullWidth:true,trayKeep:true,welcome:true,priSort:true,impStyle:'levels',pri:false,imp:false,tags:false,jRemAt:'21:00',search:true,idleHide:true,priStyle:'ring',celebrate:false,celebEvery:3,celebStyle:'halo',uiSounds:true,sfxStyle:'glass',sfxVol:'normal',doneFold:false,doneOpen:false,sections:false,collapseLong:false,collapseAt:5,theme:'dark',size:'large',density:'comfortable',motion:true,haptics:true,showEst:true,weekStart:1,addTo:'top',
+const DEF_CFG={fullWidth:true,trayKeep:true,welcome:true,priSort:true,impStyle:'levels',pri:false,imp:false,tags:false,jRemAt:'21:00',search:true,idleHide:true,priStyle:'ring',celebrate:false,celebEvery:3,celebStyle:'halo',uiSounds:true,sfxStyle:'glass',sfxVol:'normal',doneFold:false,doneOpen:false,sections:false,collapseLong:false,collapseAt:5,size:'large',density:'comfortable',motion:true,haptics:true,showEst:true,weekStart:1,addTo:'top',
   defEst:30,defList:null,backupRemind:true,pipFade:true,todayGlint:true,fsShow:'1',homeLayout:'calm',sideN:true,homeAlso:'list',navStyle:'float',homeShow:'spaces',inbox:true,ibBadge:true,mx:false,mxPh:'focus',mxDk:'board',wMx:true,mxHw:'auto',review:true,reviewDay:0,habits:false,hbView:'grid',hwStyle:'auto',hbChains:false,hbCi:true,hbCiAt:19,wHabits:true,bars:'tabs',showDone:true,cleanup:'never',cleanupAfter:7,focusMode:'free',pipMode:'compact',focusColor:'red',focusShuffle:true,pomoWork:25,pomoBreak:5,wake:true,sound:true,
   names:{backlog:'Backlog',week:'My week',today:'Today',done:'Done'},colors:{backlog:null,week:null,today:null,done:null}};
 S.cfg=Object.assign({},DEF_CFG,S.cfg||{});
 /* 0.267: text is always large and spacing always roomy (the two settings are gone) */
 S.cfg.size='large';S.cfg.density='comfortable';
-/* 0.268: everyone starts once on dark mode (Ember), Sand for light, and the Calm column Home; after that, your choices are kept */
-if(S.cfg.lookV!==268){Object.assign(S.cfg,{theme:'dark',homeLayout:'calm',lookV:268})}
+/* 0.268: everyone starts once on the Calm column Home */
+if(S.cfg.lookV!==268){Object.assign(S.cfg,{homeLayout:'calm',lookV:268})}
+/* 0.354: the app is dark only; drop the old appearance choice wherever it was saved */
+delete S.cfg.theme;delete S.theme;
 /* Impact used to be switched off with impStyle 'off'; now it has its own switch (cfg.imp) and impStyle is only the scale */
 if(S.cfg.impStyle==='off'){S.cfg.imp=false;S.cfg.impStyle='levels'}
 /* 0.260: Priorities, Impact and Tags start off for everyone (once); after that your own choice is kept */
@@ -60,7 +62,6 @@ if(!S.cfg.tdOff){S.cfg.pri=false;S.cfg.imp=false;S.cfg.tags=false;S.cfg.tdOff=tr
 /* Full width became the default: turn it on once, then the choice you make in Settings is remembered */
 if(S.cfg.fwDefault!==1){S.cfg.fullWidth=true;S.cfg.fwDefault=1}
 S.cfg.names=Object.assign({},DEF_CFG.names,S.cfg.names);S.cfg.colors=Object.assign({},DEF_CFG.colors,S.cfg.colors);
-if(S.theme&&S.cfg.theme==='system'){S.cfg.theme=S.theme;delete S.theme}
 if(!S.cfg.shuffleDefault){S.cfg.shuffleDefault=1;S.cfg.focusShuffle=true}
 if(!S.cfg.fadeDefault){S.cfg.fadeDefault=1;S.cfg.pipFade=true} // see-through mini timer is on for everyone once
 if(S.pomo!==undefined){S.cfg.focusMode=S.pomo?'pomo':'free';delete S.pomo}
@@ -124,7 +125,6 @@ function applySettings__core(){try{srchApply()}catch(e){}
   if(DESK()){trayInit();traySync();try{window.__TAURI__.core.invoke('set_sounds',{on:S.cfg.uiSounds!==false}).catch(()=>{});window.__TAURI__.core.invoke('set_splash',{on:S.cfg.welcome!==false}).catch(()=>{})}catch(e){}}
   if(DESK()&&!window.__updT){window.__updT=1;setTimeout(()=>checkUpdate(false),4000);setInterval(()=>checkUpdate(false),6*3600e3)}
   const c=C();
-  if(c.theme==='system')delete root.dataset.theme;else root.dataset.theme=c.theme;
   try{themeApply()}catch(e){}
   root.dataset.size=c.size;root.dataset.density=c.density;
   root.dataset.done=c.showDone?'on':'off';if(!c.showDone&&S.stage==='done')S.stage='today';
@@ -182,7 +182,7 @@ function pageSummary(id){
   return {
     account:!CLOUD?'Preview here, works in the installed app':user?esc(user.email||'Signed in'):'Sign in to sync your devices',
     stats:`${wk} done in the last 7 days`,
-    appearance:`${{system:'Auto',light:'Light',dark:'Dark'}[c.theme]}`,
+    appearance:'Home, board and layout',
     stages:`<span class="cat-dots">${STAGES.map(s=>`<i style="background:var(--${s.id})"></i>`).join('')}</span>`,
     tasks:`${fmt(c.defEst)} default, new tasks on ${c.addTo}`,
     focus:`${c.focusMode==='pomo'?'Pomodoro':'Free timer'}, ${c.pomoWork} / ${c.pomoBreak} min`,

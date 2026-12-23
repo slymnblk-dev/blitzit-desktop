@@ -141,14 +141,6 @@
 .mi.pri.high{color:#FF6B6B}
 .mi.pri.med{color:#F5A524}
 .mi.pri.low{color:#6DA8FF}
-:root[data-theme="light"] .mi.pri.high{color:#D93636}
-:root[data-theme="light"] .mi.pri.med{color:#C27803}
-:root[data-theme="light"] .mi.pri.low{color:#2F6FDB}
-@media (prefers-color-scheme: light){
-  :root:not([data-theme="dark"]) .mi.pri.high{color:#D93636}
-  :root:not([data-theme="dark"]) .mi.pri.med{color:#C27803}
-  :root:not([data-theme="dark"]) .mi.pri.low{color:#2F6FDB}
-}
 .pk-pri{display:inline-flex;align-items:center;gap:7px}
 .pk-pri .pri-i{width:14px;height:14px}
 #dPills .pill .pri-i{width:14px;height:14px}
@@ -178,8 +170,6 @@
 
 /* priority looks: Bars (label), Dot (a small dot after the title), Ring (the circle takes the colour) */
 :root{--p-high:#FF6B6B;--p-med:#F5A524;--p-low:#6DA8FF}
-:root[data-theme="light"]{--p-high:#D93636;--p-med:#C27803;--p-low:#2F6FDB}
-@media (prefers-color-scheme: light){:root:not([data-theme="dark"]){--p-high:#D93636;--p-med:#C27803;--p-low:#2F6FDB}}
 .row.pr-high .check{border-color:var(--p-high);border-width:2.5px;background:color-mix(in srgb,var(--p-high) 18%,transparent)}
 .row.pr-med .check{border-color:var(--p-med);border-width:2.5px;background:color-mix(in srgb,var(--p-med) 22%,transparent)}
 .row.pr-low .check{border-color:var(--p-low);border-style:dashed;background:color-mix(in srgb,var(--p-low) 12%,transparent)}

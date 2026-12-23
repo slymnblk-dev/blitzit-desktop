@@ -160,9 +160,6 @@
 #visionPg .vb-exb{background:none;padding:0 4px;margin:0 0 14px;font-size:13px}
 #visionPg .vb-exb b{font-weight:600}
 #visionPg .vb-exb button{height:30px;padding:0 12px;border-radius:999px;background:var(--surface);font-size:13px;font-weight:600}
-#visionPg .vb-chip{height:38px;padding:0 16px}
-#visionPg .vb-addc{box-shadow:none;border:1.5px dashed color-mix(in srgb,var(--text) 16%,transparent);border-radius:20px;min-height:120px;font-weight:600}
-@media (hover:hover){#visionPg .vb-addc:hover{background:var(--surface)}}
 
 /* ⑯ Weekly review (phone + computer): the week in numbers, two columns on a computer, Keep · Backlog · Let go per task */
 @media (min-width:1100px){.review-pg .ib-in:has(.rv-cols){max-width:1040px}}

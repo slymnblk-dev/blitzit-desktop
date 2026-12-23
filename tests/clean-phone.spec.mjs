@@ -6,7 +6,7 @@ const phone = async page => {
   await page.setViewportSize({ width: 390, height: 844 });
   const errors = await openApp(page);
   await page.evaluate(() => {
-    Object.assign(S.cfg, { habits: true, wHabits: true, inbox: true, mx: true, theme: 'dark' });
+    Object.assign(S.cfg, { habits: true, wHabits: true, inbox: true, mx: true });
     S.habits = [{ id: 'h1', name: 'Drink water', e: '', space: null, days: [0, 1, 2, 3, 4, 5, 6], done: {}, created: Date.now() }];
     save(); applySettings(); goHome();
   });
@@ -16,7 +16,7 @@ const phone = async page => {
 test('phone Home: weekday, Up next, habit ring, plain spaces, two top buttons; dark is graphite', async ({ page }) => {
   const errors = await phone(page);
   await expect(page.locator('#homeView h1')).toHaveText(await page.evaluate(() => new Date().toLocaleDateString(undefined, { weekday: 'long' })));
-  for (const s of ['#ttPhone', '#modesBtn', '.top .srch-btn', '#homeView .td-gl', '#homeView .home-date', '#homeView .demo-chip', '#homeView .sp-ico >> nth=0', '#spNew', '#homeView .sec-h >> nth=0']) await expect(page.locator(s)).toBeHidden();
+  for (const s of ['#modesBtn', '.top .srch-btn', '#homeView .td-gl', '#homeView .home-date', '#homeView .demo-chip', '#homeView .sp-ico >> nth=0', '#spNew', '#homeView .sec-h >> nth=0']) await expect(page.locator(s)).toBeHidden();
   await expect(page.locator('#homeView .sp-n').first()).toBeVisible();
   await expect(page.locator('#homeView .td-sun')).toBeVisible();
   await page.evaluate(() => openSpace(S.spaces[0].id));
@@ -76,8 +76,6 @@ test('phone mode pages and Focus are bare; Settings holds what left the top bar'
   await page.locator('#tbAdd').click();
   await expect(page.locator('#ibNew')).toBeFocused();
   await page.evaluate(() => { closeInbox(); openSettings(); });
-  await page.locator('[data-qk="theme"]').click();
-  expect(await page.evaluate(() => S.cfg.theme)).toBe('light');
   await expect(page.locator('[data-qk="demo"]')).toBeVisible();
   await page.evaluate(() => { closeSettings(); openSpace(S.spaces[0].id); S.stage = 'today'; render(); document.getElementById('goBtn').click(); });
   await expect(page.locator('#fPause')).toBeVisible();

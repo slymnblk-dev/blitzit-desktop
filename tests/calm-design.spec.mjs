@@ -7,7 +7,7 @@ const start = async (page, desk) => {
   const errors = await openApp(page);
   await page.evaluate(() => {
     const d = demoSet(); S.spaces = d.spaces; S.lists = d.lists; S.tasks = d.tasks;
-    Object.assign(S.cfg, { habits: true, journal: true, inbox: true, mx: true, funnel: true, theme: 'dark' });
+    Object.assign(S.cfg, { habits: true, journal: true, inbox: true, mx: true, funnel: true });
     save(); applySettings(); goHome(); render();
   });
   return errors;

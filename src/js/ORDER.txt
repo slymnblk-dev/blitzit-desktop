@@ -47,7 +47,6 @@ sync/cloud-sync-signin.js
 settings/onboard.js
 modes/metrics/kpi-cards.js
 modes/inbox/inbox-halves.js
-theme/theme-toggle.js
 settings/settings-trim.js
 tasks/loose-lists.js
 home/home-places.js
@@ -58,3 +57,4 @@ home/declutter.js
 core/startup.js
 shell/mode-header.js
 home/calm.js
+home/calm-screens.js

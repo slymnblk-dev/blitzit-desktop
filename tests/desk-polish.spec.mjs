@@ -39,11 +39,11 @@ test('③ Habits and Metrics share one width and title size; empty states are on
   noErrors(errs);
 });
 
-test('④ Today column: thin frame, Win the day stays coral like live (0.340) in dark and light', async ({ page }) => {
+test('④ Today column: thin frame, Win the day stays coral like live (0.340)', async ({ page }) => {
   const errs = await openApp(page); await on(page);
-  for (const theme of ['dark', 'light']) {
-    await page.evaluate(t => { S.cfg.theme = t; S.cfg.boardStyle = 'bold'; save();   // 0.350: the earlier board is "Bold"
-    applySettings(); goHome(); render(); openSpace(S.spaces[0].id) }, theme);
+  {
+    await page.evaluate(() => { S.cfg.boardStyle = 'bold'; save();   // 0.350: the earlier board is "Bold"
+    applySettings(); goHome(); render(); openSpace(S.spaces[0].id) });
     const go = page.locator('#colGo'); await expect(go).toBeVisible();
     const [bg, text, frame] = await page.evaluate(() => [getComputedStyle($('colGo')).backgroundColor, getComputedStyle(document.body).color, getComputedStyle(document.querySelector('.col[data-s="today"]')).boxShadow]);
     expect(bg).not.toBe(text);                                // 0.340: coral again, the board must not change

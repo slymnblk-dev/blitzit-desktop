@@ -18,11 +18,11 @@ for (const width of [320, 360, 390]) {
   });
 }
 
-test('phone Vision shows the board name under the title', async ({ page }) => {
+test('phone Vision shows the year under the title, and it opens the boards', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await openApp(page);
   await page.evaluate(() => { S.cfg.vision = true; openVision(); });
-  await expect(page.locator('#vbIn .vb-head .cm-yr')).toBeVisible();
+  await expect(page.locator('#vbIn .vb-head .vb-sub #vbYearBtn')).toBeVisible();
   await page.locator('#vbYearBtn').click();
   await expect(page.locator('#vbIn .vb-ym')).toBeVisible();
 });

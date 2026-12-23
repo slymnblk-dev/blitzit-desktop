@@ -4,8 +4,7 @@
 /* ① Home on phones:
    the floating tab pill shows small names under its icons */
 @media (max-width:1099px){
-  /* the theme switch stays on the phone top bar (Suly, 0.318): left of the modes button, then the profile */
-  .top-r > #ttPhone{order:-2}.top-r > #modesBtn{order:-1}
+  .top-r > #modesBtn{order:-1}
   :root:not([data-nav="labels"]) .tb{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
   :root:not([data-nav="labels"]) .tb svg{width:21px;height:21px}
   :root:not([data-nav="labels"]) .tb-l{display:block;font-size:10px;font-weight:600;line-height:1;color:var(--muted)}
@@ -60,7 +59,7 @@
 .pl-empty .dh-empty{display:flex;flex-direction:column;align-items:center;gap:8px}
 .pl-empty .pl-eb{width:auto;max-width:260px;padding:0 28px;margin-top:12px;align-self:center}
 @media (min-width:1100px){.pl-empty{max-width:680px}}
-/* ④+⑥ Flow: text on the accent pill uses the Flow ink (dark on coral in dark mode, white in light mode) */
+/* ④+⑥ Flow: text on the accent pill uses the Flow ink (dark on coral) */
 :root[data-ui="flow"] :is(.primary,.pl-eb){color:var(--fl-ink)}
 :root[data-ui="flow"] :is(.rv-done,.gs-next,.ci-end .primary){color:var(--fl-ink)!important}
 
@@ -77,22 +76,6 @@ body.srch-on::before{content:"";position:fixed;inset:0;z-index:690;background:rg
 /* 0.318: switching tabs on phones is instant: pages swap with no fade or slide (the old and new page crossing looked like a flash) */
 @media (max-width:1099px){.tb-snap :is(.inbox-pg,.inbox-pg.on,#homeView,.view,.hero h1,.home-hero){transition:none!important;animation:none!important}}
 
-/* ---------- Light mode QA (0.321) ----------
-   1) Selected chips were heavy black pills (add sheet tabs, Space/List/When/Estimate chips, habit options, Goals|Metrics switch,
-      Vision "All"). In light mode the selected one is now a white chip with a thin dark ring and bold text: clear, but light.
-   2) Text on the accent colour was near-black on red ("Add task"). In light mode it is white, except on the amber week colour.
-   3) Metrics "New" was a black pill: it is the page's main action, so it uses the accent like every other main button.
-   4) Faint grey labels (tab names, Settings link on the profile) are a step darker. */
-:root[data-lm="light"] :is(.opt.on,#addKinds [data-ak].on,.vb-chip.on,.mt-sw button[aria-selected="true"]){
-  background:var(--surface);color:var(--text);box-shadow:inset 0 0 0 1.5px var(--text),0 1px 3px rgba(0,0,0,.08);font-weight:800}
-:root[data-lm="light"] #addKinds [data-ak].on svg{color:var(--text)}
-:root[data-lm="light"]{--ink:#fff}
-:root[data-lm="light"][data-stg="week"]{--ink:#1F1608}
-:root[data-lm="light"] .mt2-new{background:var(--accent,var(--today));color:#fff}
-:root[data-lm="light"] .tb-l{color:color-mix(in srgb,var(--text) 62%,transparent)}
-:root[data-lm="light"] .you-set{color:color-mix(in srgb,var(--text) 72%,transparent)}
-/* Flow light Focus: Done is the coral main action, not a black pill */
-:root[data-ui="flow"][data-lm="light"][data-focuscol="red"] .focus .f-done{background:var(--today);color:#fff}
 /* ④ 0.321: Settings → Modes "Pick a few" is a main action: accent pill (was black in light, white in dark) */
 .st-go{background:var(--today)!important;color:var(--ink)!important}
 :root[data-ui="flow"] .st-go{color:var(--fl-ink)!important}

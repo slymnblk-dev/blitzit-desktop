@@ -3,7 +3,7 @@
 .hg-rest{font-style:normal}
 @media (min-width:601px){.hg-rest{display:inline}}
 @media (max-width:1099px){
-  html:root .top-r #ttPhone,html:root .top-r #modesBtn{display:none}
+  html:root .top-r #modesBtn{display:none}
   html:root #homeView .home-date{display:none}
   html:root #homeView .home-hero h1{font-size:32px;line-height:1.1;margin:8px 0 4px}
   html:root #homeView .also>.sec-h,html:root #homeView .spaces>.sec-h,html:root #homeView .home-spaces>.sec-h,html:root #homeView section>.sec-h,html:root #homeView>.sec-h:not(.hl2-h){display:none}

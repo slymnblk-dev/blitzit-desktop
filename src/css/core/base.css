@@ -4,38 +4,16 @@
   --backlog:#9C95FF; --week:#FFB547; --today:#FF5B47; --done:#34D399;
   --font:"Bricolage Grotesque",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
   /* readable versions of the stage colours: -ink for small text, -lg for big headings, --on-* for text on a filled button,
-     --cta for a coral button with white text. They follow the theme (lighter on dark, deeper on light). */
+     --cta for a coral button with white text. The app is dark only. */
   --today-ink:color-mix(in srgb,var(--today) 78%,var(--text));--week-ink:color-mix(in srgb,var(--week) 62%,var(--text));
   --done-ink:color-mix(in srgb,var(--done) 70%,var(--text));--backlog-ink:color-mix(in srgb,var(--backlog) 78%,var(--text));
   --backlog-lg:var(--backlog);--week-lg:var(--week);--today-lg:var(--today);--done-lg:var(--done);
   --on-backlog:#0F1013;--on-week:#0F1013;--on-today:#fff;--on-done:#0F1013;
   --cta:color-mix(in srgb,var(--today) 80%,#000);
+  color-scheme:dark;
   box-sizing:border-box;
   padding-top:env(safe-area-inset-top,0px);
   padding-bottom:env(safe-area-inset-bottom,0px);
-}
-@media (prefers-color-scheme: light){
-  :root:not([data-theme="dark"]){
-    --bg:#F4F4F0; --surface:#FFFFFF; --surface2:#ECECE7; --line:rgba(0,0,0,.08);
-    --text:#121316; --muted:#5F6068;
-    --backlog:#6B61F0; --week:#E8930C; --today:#EE3E2A; --done:#12A877;
-    --week-lg:color-mix(in srgb,var(--week) 75%,var(--text)); --done-lg:color-mix(in srgb,var(--done) 82%,var(--text));
-    --on-backlog:#fff; --cta:color-mix(in srgb,var(--today) 88%,#000);
-  }
-}
-:root[data-theme="light"]{
-  --bg:#F4F4F0; --surface:#FFFFFF; --surface2:#ECECE7; --line:rgba(0,0,0,.08);
-  --text:#121316; --muted:#5F6068;
-  --backlog:#6B61F0; --week:#E8930C; --today:#EE3E2A; --done:#12A877;
-  --week-lg:color-mix(in srgb,var(--week) 75%,var(--text)); --done-lg:color-mix(in srgb,var(--done) 82%,var(--text));
-  --on-backlog:#fff; --cta:color-mix(in srgb,var(--today) 88%,#000);
-}
-:root[data-theme="dark"]{
-  --bg:#0F1013; --surface:#1A1B20; --surface2:#24252B; --line:rgba(255,255,255,.07);
-  --text:#F3F2EE; --muted:#8C8D96;
-  --backlog:#9C95FF; --week:#FFB547; --today:#FF5B47; --done:#34D399;
-  --backlog-lg:var(--backlog); --week-lg:var(--week); --done-lg:var(--done);
-  --on-backlog:#0F1013; --cta:color-mix(in srgb,var(--today) 80%,#000);
 }
 *,*::before,*::after{box-sizing:border-box}
 html{scroll-padding-top:env(safe-area-inset-top,0px);height:100%}
